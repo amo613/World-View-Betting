@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "skills": {
+    "axum-web-framework": {
+      "source": "manutej/luxor-claude-marketplace",
+      "sourceType": "github",
+      "skillPath": "plugins/luxor-backend-toolkit/skills/axum-web-framework/SKILL.md",
+      "computedHash": "4bf0bf5ad32cdcf46aa63c14a85f29f2059d6e885764b5c487bcfa3d167bdf7f"
+    },
+    "boy-scout-rule": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/boy-scout-rule/SKILL.md",
+      "computedHash": "2b6c048968914ec6dfd077b6868a7685505b2f81f796ca872a620b5eb09b3bc9"
+    },
+    "convention-over-configuration": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/convention-over-configuration/SKILL.md",
+      "computedHash": "4870fc67fde8e49af083b0e6ef1e3b8b1c5332d11869e8e30c469d995389bc99"
+    },
+    "deckgl": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl/SKILL.md",
+      "computedHash": "d5b0e0626c4f91f0a5492508a22dcbe929fef4375ff6208b1560cd854f3043b6"
+    },
+    "deckgl-basemap": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl-basemap/SKILL.md",
+      "computedHash": "87272c34cf91d6c369ed24053c5aab19a295fe6b3fbc1f10da073c1a393b68fb"
+    },
+    "deckgl-core": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl-core/SKILL.md",
+      "computedHash": "3583081b43197e0303b886443d4a97b8469fe53e973d90352d73fcb2405257b6"
+    },
+    "deckgl-custom-layer": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl-custom-layer/SKILL.md",
+      "computedHash": "80079c5aaa9d9d4f076f81b08b8b7f917596d1da768f185399c584fba251655d"
+    },
+    "deckgl-layers": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl-layers/SKILL.md",
+      "computedHash": "42e59daa243514abe88f38585dedcf1a85490521bc89653a9a934048a5e9f96d"
+    },
+    "deckgl-react": {
+      "source": "karlaugustnybo/deckgl-skill",
+      "sourceType": "github",
+      "skillPath": "skills/deckgl-react/SKILL.md",
+      "computedHash": "a5d4a2744ec7a9954c1afd402f96a05904768d7859da0be15f2e78eabb124908"
+    },
+    "detect-stack": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/detect-stack/SKILL.md",
+      "computedHash": "465c0de20a7d50b2f4aa00ac622f6aa2d0c834a5698585078b2b04f05a0beb62"
+    },
+    "drizzle-orm-patterns": {
+      "source": "giuseppe-trisciuoglio/developer-kit",
+      "sourceType": "github",
+      "skillPath": "plugins/developer-kit-typescript/skills/drizzle-orm-patterns/SKILL.md",
+      "computedHash": "d63e6d73a9f579b505a5694af2f3b3200c2b5eeea147e88b9b6d1e5fce23bcbb"
+    },
+    "dry": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/dry/SKILL.md",
+      "computedHash": "149ae7a01fba8121a2031808acaccdd4f0b7a2f62577c8973cfb094427fa4fed"
+    },
+    "karpathy-guidelines": {
+      "source": "szkocot/andrej-karpathy-skills",
+      "sourceType": "github",
+      "skillPath": "skills/karpathy-guidelines/SKILL.md",
+      "computedHash": "41e8ca055bbde13d240776a14a076a59614057200340c243130a76ba4e64cac8"
+    },
+    "kiss": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/kiss/SKILL.md",
+      "computedHash": "ed11e47209fb6c7578dd525cb88252593f0f11275986052d640b07e139df4e21"
+    },
+    "law-of-demeter": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/law-of-demeter/SKILL.md",
+      "computedHash": "49f0b0625189ccd30f89970ab13e9fa32fa4cc02d584e79f74de35e1969912a9"
+    },
+    "maplibre-tile-sources": {
+      "source": "maplibre/maplibre-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/maplibre-tile-sources/SKILL.md",
+      "computedHash": "f3bdeeccad44178664b3c2081989ee26f33a20b93aada8407fca1ea3945e02f4"
+    },
+    "ponytail": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "computedHash": "210fa0831f649ce9f8a305f7b7c8cf2a0dd09ac4dd53067109941b96e7811d4e"
+    },
+    "ponytail-audit": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "computedHash": "8b8d72e6ff70b65b6c9518d470fcf29dc696eea93d28f3efa10fdcc60cbd696d"
+    },
+    "ponytail-debt": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-debt/SKILL.md",
+      "computedHash": "0099b82174e3a4261828b4ec04d2c068b1b294fdab14f76701c2acd1f7c99539"
+    },
+    "ponytail-gain": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-gain/SKILL.md",
+      "computedHash": "c45ecba7906960eea904218b623abf097ebff84ecbacca6d68da1d0687435f75"
+    },
+    "ponytail-help": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-help/SKILL.md",
+      "computedHash": "10e8382b1033c9a0fec0073de6d3de3846b4f5dca7d78b6df2d476a1f4cd43c6"
+    },
+    "ponytail-review": {
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "computedHash": "4646594fcd75455533f7ff1425f4f1c5ba0fa65f88241bf262b1c4fc275f049a"
+    },
+    "postgres": {
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github",
+      "skillPath": "skills/postgres/SKILL.md",
+      "computedHash": "e4b4d55eca976420673c6bba21bf6cc3cd377a7a6104c3221538641ce7704e9a"
+    },
+    "privy": {
+      "source": "privy-io/privy-agentic-wallets-skill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "5564722594e0170a21d38999f628588ccfca445cd89634af4c5a52d0d3e08c37"
+    },
+    "separation-of-concerns": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/separation-of-concerns/SKILL.md",
+      "computedHash": "d773f9c4c772856da247958b0407aea2d631a33546ab7c4b4dca81c571291994"
+    },
+    "setup-timescaledb-hypertables": {
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github",
+      "skillPath": "skills/setup-timescaledb-hypertables/SKILL.md",
+      "computedHash": "aa653ac968541c1457940711be92fbe9b971ba0ba05c03d97be1353b1122baef"
+    },
+    "solana-dev": {
+      "source": "solana-foundation/solana-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/solana-dev/SKILL.md",
+      "computedHash": "0eb862cba9fd87a4e51d2837b4d436055e20459ee0f27b05c33e059a3de3ad27"
+    },
+    "solid": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/solid/SKILL.md",
+      "computedHash": "dc6e73f9f8598a9cfa32444175971ff07c631bc7c9b7ee2a1e0e4993cb75c726"
+    },
+    "turborepo": {
+      "source": "vercel/turborepo",
+      "sourceType": "github",
+      "skillPath": "skills/turborepo/SKILL.md",
+      "computedHash": "fb06bed05c194cc42f7292f996676254e25080aebaaed613ad3cb0591645e1b0"
+    },
+    "yagni": {
+      "source": "jordancoin/codingskills",
+      "sourceType": "github",
+      "skillPath": "skills/yagni/SKILL.md",
+      "computedHash": "09f3cd68b7c600a6a2dd85d1254f8b3bc423404b08a4c82e4390cb1a8e348718"
+    }
+  }
+}

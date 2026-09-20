@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds and caches
+.next/
+out/
+dist/
+build/
+.turbo/
+target/
+.anchor/
+coverage/
+
+# Solana local validator
+test-ledger/
+
+# Env and secrets (never commit; .env.local holds real keys)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors and OS
+.idea/
+.DS_Store
+
+# Workflow cache
+docs/.agent-cache/
