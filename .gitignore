@@ -35,3 +35,6 @@ pnpm-debug.log*
 
 # Workflow cache
 docs/.agent-cache/
+
+# TypeScript incremental build state
+*.tsbuildinfo
