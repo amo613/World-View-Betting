@@ -2,14 +2,21 @@
 //! after an IO error: a reconnect that ends with another error (a restarting Redis
 //! answering LOADING) stays cached as its connection for good, and every later
 //! command fails. On Railway (2026-09-25) that silently stopped the map caches and
-//! the tracks until the engine restarted. A watchdog pings every 15 seconds and swaps
-//! in a fresh manager after two failed pings in a row.
+//! the tracks until the engine restarted. Right after a restart the private DNS name
+//! can still point at the dead container, so every connect gets a 5 second limit and
+//! every answer 10 seconds (without them one attempt hung for two minutes, six times).
+//! A watchdog pings every 15 seconds (5 seconds at most) and swaps in a fresh manager
+//! after two failed pings in a row.
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
-use redis::aio::ConnectionManager;
+use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 
 const PING_EVERY: Duration = Duration::from_secs(15);
+const PING_WAIT: Duration = Duration::from_secs(5);
+const CONNECT_WAIT: Duration = Duration::from_secs(5);
+const ANSWER_WAIT: Duration = Duration::from_secs(10);
+const RETRIES: usize = 3;
 /// Failed pings in a row before the manager is replaced.
 pub const MISSES_TO_REPLACE: u32 = 2;
 
@@ -29,9 +36,18 @@ pub fn next_misses(misses: u32, ok: bool) -> u32 {
 }
 
 impl Healing {
+    fn config() -> ConnectionManagerConfig {
+        ConnectionManagerConfig::new()
+            .set_connection_timeout(CONNECT_WAIT)
+            .set_response_timeout(ANSWER_WAIT)
+            .set_number_of_retries(RETRIES)
+    }
+
     /// Connect and start the watchdog.
     pub async fn connect(client: redis::Client) -> redis::RedisResult<Self> {
-        let manager = client.get_connection_manager().await?;
+        let manager = client
+            .get_connection_manager_with_config(Self::config())
+            .await?;
         let healing = Self {
             client,
             current: Arc::new(RwLock::new(manager)),
@@ -53,15 +69,20 @@ impl Healing {
         loop {
             tokio::time::sleep(PING_EVERY).await;
             let mut c = self.conn();
-            let ok = redis::cmd("PING")
-                .query_async::<String>(&mut c)
-                .await
-                .is_ok();
+            let ping = redis::cmd("PING");
+            let ok = matches!(
+                tokio::time::timeout(PING_WAIT, ping.query_async::<String>(&mut c)).await,
+                Ok(Ok(_))
+            );
             misses = next_misses(misses, ok);
             if misses < MISSES_TO_REPLACE {
                 continue;
             }
-            match self.client.get_connection_manager().await {
+            match self
+                .client
+                .get_connection_manager_with_config(Self::config())
+                .await
+            {
                 Ok(fresh) => {
                     if let Ok(mut current) = self.current.write() {
                         *current = fresh;

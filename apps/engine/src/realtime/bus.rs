@@ -90,7 +90,15 @@ impl Bus {
         let remembered = latest.clone();
         tokio::spawn(async move {
             loop {
-                match client.get_async_pubsub().await {
+                // A connect to a restarting Redis can hang for minutes without a limit.
+                let connect =
+                    tokio::time::timeout(Duration::from_secs(10), client.get_async_pubsub()).await;
+                match connect.unwrap_or_else(|_| {
+                    Err(redis::RedisError::from((
+                        redis::ErrorKind::IoError,
+                        "pubsub connect timed out",
+                    )))
+                }) {
                     Ok(mut pubsub) => {
                         for pattern in ["market:*", "room:*", "user:*"] {
                             let _ = pubsub.psubscribe(pattern).await;
