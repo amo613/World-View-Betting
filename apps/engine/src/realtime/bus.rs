@@ -12,6 +12,7 @@ use std::time::Duration;
 use futures_util::StreamExt;
 use tokio::sync::broadcast;
 
+use super::healing::Healing;
 use super::Update;
 
 /// A state channel's latest value with its version (slot or sequence).
@@ -37,7 +38,7 @@ return 1
 #[derive(Clone)]
 pub struct Bus {
     tx: broadcast::Sender<Update>,
-    redis: Option<redis::aio::ConnectionManager>,
+    redis: Option<Healing>,
     latest: Arc<Mutex<HashMap<String, Snapshot>>>,
     snapshot_ttl_secs: u64,
 }
@@ -82,7 +83,7 @@ impl Bus {
     ) -> redis::RedisResult<Self> {
         let (tx, _rx) = broadcast::channel(capacity);
         let client = redis::Client::open(url)?;
-        let manager = client.get_connection_manager().await?;
+        let healing = Healing::connect(client.clone()).await?;
         let latest: Arc<Mutex<HashMap<String, Snapshot>>> = Arc::new(Mutex::new(HashMap::new()));
 
         let forward = tx.clone();
@@ -112,7 +113,7 @@ impl Bus {
         });
         Ok(Self {
             tx,
-            redis: Some(manager),
+            redis: Some(healing),
             latest,
             snapshot_ttl_secs,
         })
@@ -128,7 +129,7 @@ impl Bus {
     /// kept either way.
     pub async fn publish(&self, update: Update) {
         remember(&self.latest, &update);
-        if let Some(mut r) = self.redis.clone() {
+        if let Some(mut r) = self.conn() {
             if update.channel.is_conflatable() {
                 let snap = Snapshot {
                     version: update.seq,
@@ -173,7 +174,7 @@ impl Bus {
     /// The latest value of a state channel: Redis first (warm across instances and
     /// restarts), else what this process saw.
     pub async fn snapshot(&self, key: &str) -> Option<Snapshot> {
-        if let Some(mut r) = self.redis.clone() {
+        if let Some(mut r) = self.conn() {
             let got: Result<Option<String>, redis::RedisError> = redis::cmd("GET")
                 .arg(format!("snap:{key}"))
                 .query_async(&mut r)
@@ -189,7 +190,7 @@ impl Bus {
 
     /// Write a large snapshot blob (a whole map layer) with a TTL; a no op without Redis.
     pub async fn cache_put(&self, key: &str, value: &str, ttl_secs: u64) -> bool {
-        let Some(mut r) = self.redis.clone() else {
+        let Some(mut r) = self.conn() else {
             return false;
         };
         redis::cmd("SET")
@@ -204,7 +205,7 @@ impl Bus {
 
     /// Write a binary blob (a gzipped map layer) with a TTL; a no op without Redis.
     pub async fn cache_put_bytes(&self, key: &str, value: &[u8], ttl_secs: u64) -> bool {
-        let Some(mut r) = self.redis.clone() else {
+        let Some(mut r) = self.conn() else {
             return false;
         };
         redis::cmd("SET")
@@ -219,7 +220,7 @@ impl Bus {
 
     /// Extend a cached key's life; false when the key is gone (or there is no Redis).
     pub async fn cache_touch(&self, key: &str, ttl_secs: u64) -> bool {
-        let Some(mut r) = self.redis.clone() else {
+        let Some(mut r) = self.conn() else {
             return false;
         };
         matches!(
@@ -233,7 +234,7 @@ impl Bus {
     }
 
     pub async fn cache_get(&self, key: &str) -> Option<String> {
-        let mut r = self.redis.clone()?;
+        let mut r = self.conn()?;
         redis::cmd("GET")
             .arg(key)
             .query_async::<Option<String>>(&mut r)
@@ -247,8 +248,13 @@ impl Bus {
     }
 
     /// The shared Redis connection (the map tracks write through it).
-    pub fn redis(&self) -> Option<redis::aio::ConnectionManager> {
+    /// The shared, self healing Redis connection (the map tracks write through it).
+    pub fn redis(&self) -> Option<Healing> {
         self.redis.clone()
+    }
+
+    fn conn(&self) -> Option<redis::aio::ConnectionManager> {
+        self.redis.as_ref().map(Healing::conn)
     }
 }
 

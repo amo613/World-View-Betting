@@ -4,9 +4,8 @@
 //! history (a day of ship reports filled the 5 GB volume on 2026-09-25).
 use std::sync::OnceLock;
 
-use redis::aio::ConnectionManager;
-
 use super::MapEvent;
+use crate::realtime::healing::Healing;
 
 /// The layers whose features move and draw a track.
 pub const TRACKED: &[&str] = &["flights", "ships"];
@@ -15,12 +14,12 @@ pub const TRAIL_SECS: i64 = 30 * 60;
 /// Points kept per feature: one per ships flush (30 s) over the whole trail.
 const MAX_POINTS: isize = 60;
 
-static REDIS: OnceLock<ConnectionManager> = OnceLock::new();
+static REDIS: OnceLock<Healing> = OnceLock::new();
 
 /// Give the track store its Redis connection (once, at startup); without it
 /// `record` is a no op and the card simply draws no track.
-pub fn init(conn: ConnectionManager) {
-    let _ = REDIS.set(conn);
+pub fn init(redis: Healing) {
+    let _ = REDIS.set(redis);
 }
 
 pub fn key(layer: &str, event_key: &str) -> String {
@@ -36,7 +35,7 @@ pub async fn record(layer: &str, events: &[&MapEvent]) {
     if !TRACKED.contains(&layer) || events.is_empty() {
         return;
     }
-    let Some(conn) = REDIS.get() else {
+    let Some(redis) = REDIS.get() else {
         return;
     };
     let mut pipe = redis::pipe();
@@ -49,7 +48,7 @@ pub async fn record(layer: &str, events: &[&MapEvent]) {
             .expire(&k, TRAIL_SECS)
             .ignore();
     }
-    if let Err(e) = pipe.query_async::<()>(&mut conn.clone()).await {
+    if let Err(e) = pipe.query_async::<()>(&mut redis.conn()).await {
         tracing::debug!(layer, error = %e, "track: redis write failed");
     }
 }

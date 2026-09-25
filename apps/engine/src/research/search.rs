@@ -14,6 +14,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio::sync::Mutex as AsyncMutex;
 
+use crate::realtime::healing::Healing;
+
 pub const MIN_GAP: Duration = Duration::from_secs(2);
 pub const CACHE_TTL: Duration = Duration::from_secs(600);
 /// Fewer SearXNG results than this and Parallel supplements.
@@ -140,7 +142,7 @@ pub struct Search {
     http: reqwest::Client,
     searxng_url: String,
     parallel_key: Option<String>,
-    redis: Option<redis::aio::ConnectionManager>,
+    redis: Option<Healing>,
     memory: Mutex<HashMap<String, (Instant, Vec<Hit>)>>,
     last: AsyncMutex<Option<Instant>>,
     /// Parallel calls this month without Redis: (month, count).
@@ -155,7 +157,7 @@ impl Search {
     ) -> Self {
         let redis = match redis_url {
             Some(u) => match redis::Client::open(u) {
-                Ok(c) => redis::aio::ConnectionManager::new(c).await.ok(),
+                Ok(c) => Healing::connect(c).await.ok(),
                 Err(_) => None,
             },
             None => None,
@@ -177,7 +179,7 @@ impl Search {
     /// Count one Parallel call against the month; false once the free tier is used.
     async fn parallel_allowed(&self) -> bool {
         let month = chrono::Utc::now().format("%Y-%m").to_string();
-        if let Some(mut r) = self.redis.clone() {
+        if let Some(mut r) = self.redis.as_ref().map(Healing::conn) {
             let key = format!("gev:parallel:{month}");
             let used: Result<i64, _> = redis::AsyncCommands::incr(&mut r, &key, 1).await;
             let _: Result<(), _> = redis::AsyncCommands::expire(&mut r, &key, 40 * 86_400).await;
@@ -194,7 +196,7 @@ impl Search {
     }
 
     async fn cached(&self, key: &str) -> Option<Vec<Hit>> {
-        if let Some(mut r) = self.redis.clone() {
+        if let Some(mut r) = self.redis.as_ref().map(Healing::conn) {
             let v: Option<String> = redis::AsyncCommands::get(&mut r, key).await.ok().flatten();
             return v.and_then(|s| serde_json::from_str(&s).ok());
         }
@@ -205,7 +207,7 @@ impl Search {
     }
 
     async fn store(&self, key: &str, hits: &[Hit]) {
-        if let Some(mut r) = self.redis.clone() {
+        if let Some(mut r) = self.redis.as_ref().map(Healing::conn) {
             let body = serde_json::to_string(hits).unwrap_or_default();
             let _: Result<(), _> =
                 redis::AsyncCommands::set_ex(&mut r, key, body, CACHE_TTL.as_secs()).await;

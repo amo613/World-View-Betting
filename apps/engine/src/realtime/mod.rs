@@ -5,6 +5,7 @@
 //! stateful channels, and a slow client's queue drops oldest rather than blocking.
 
 pub mod bus;
+pub mod healing;
 pub mod mapcache;
 pub mod ws;
 
