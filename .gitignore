@@ -9,7 +9,8 @@ node_modules/
 .logs/
 out/
 dist/
-build/
+# Root only: `build` is also a route folder (apps/web/app/api/tx/build).
+/build/
 .turbo/
 target/
 .anchor/

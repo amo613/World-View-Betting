@@ -65,18 +65,19 @@ export async function getOrCreateRoom(db: Database, roomKey: string): Promise<Ch
   }
 
   if (!/^\d+$/.test(roomKey)) return null; // not "global" and not a numeric market id
-  const marketId = BigInt(roomKey);
+  // The room key is the on chain market id (`markets.market_id`, what the UI knows);
+  // a room row points at the markets row (`markets.id`).
+  const market = await db
+    .select({ id: markets.id })
+    .from(markets)
+    .where(eq(markets.marketId, roomKey))
+    .limit(1);
+  if (!market[0]) return null; // no such market, refuse to create a room for it
+  const marketId = market[0].id;
   const where = and(eq(chatRooms.type, "market"), eq(chatRooms.marketId, marketId));
 
   const existing = await db.select().from(chatRooms).where(where).limit(1);
   if (existing[0]) return toRoom(existing[0], roomKey);
-
-  const market = await db
-    .select({ id: markets.id })
-    .from(markets)
-    .where(eq(markets.id, marketId))
-    .limit(1);
-  if (!market[0]) return null; // no such market, refuse to create a room for it
 
   await db.insert(chatRooms).values({ type: "market", marketId }).onConflictDoNothing();
   const after = await db.select().from(chatRooms).where(where).limit(1);
@@ -90,8 +91,8 @@ function toRoom(
   return {
     id: row.id.toString(),
     type: row.type,
-    marketId: row.marketId ? row.marketId.toString() : null,
-    label: row.type === "global" ? "Global" : `Market ${row.marketId?.toString() ?? fallbackKey}`,
+    marketId: row.type === "market" ? fallbackKey : null,
+    label: row.type === "global" ? "Global" : `Market ${fallbackKey}`,
   };
 }
 
