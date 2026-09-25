@@ -39,10 +39,12 @@ export default defineRailway(() => {
     region: REGION,
     sizeMB: 5000,
   });
+  // Still in us-west2 where Railway created it; moving it (empty) to REGION is a
+  // destructive change that waits for the engineer's go.
   const redisVolume = volume("redis-volume", {
     alerts,
     allowOnlineResize: true,
-    region: REGION,
+    region: "us-west2",
     sizeMB: 5000,
   });
   const PgBouncer = service("PgBouncer", {
