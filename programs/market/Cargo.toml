@@ -1,0 +1,29 @@
+[package]
+name = "market"
+version = "0.1.0"
+description = "God's Eye View Prediction Market: parimutuel pool markets, optimistic resolution, refunds, fees"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "market"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+default = []
+
+[dependencies]
+anchor-lang = { version = "1.1.2", features = ["init-if-needed"] }
+anchor-spl = { version = "1.1.2", features = ["token", "associated_token"] }
+# Instructions sysvar and program ids live in their own crates on Solana 3.x
+solana-instructions-sysvar = "3.0.1"
+solana-sdk-ids = "3.1.0"
+# The pool money math (spec 0018), shared byte for byte with the engine
+pool = { path = "../../crates/pool" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("anchor-debug", "custom-heap", "custom-panic"))', 'cfg(target_os, values("solana"))'] }

@@ -1,7 +1,7 @@
 # 0006. Free data feeds and the pull oracle
 
 **Date**: 2026-09-19
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

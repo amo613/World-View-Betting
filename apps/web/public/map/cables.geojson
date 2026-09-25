@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "MAREA", "detail": "Transatlantic: Virginia Beach ↔ Bilbao (simplified)." }, "geometry": { "type": "LineString", "coordinates": [[-75.98, 36.85], [-40.0, 40.0], [-10.0, 43.0], [-2.93, 43.26]] } },
+    { "type": "Feature", "properties": { "name": "SEA-ME-WE 3", "detail": "SE Asia ↔ Middle East ↔ Western Europe (simplified)." }, "geometry": { "type": "LineString", "coordinates": [[103.85, 1.26], [80.0, 6.0], [43.33, 12.58], [32.35, 30.7], [14.5, 37.0], [-5.6, 35.96], [-4.0, 50.0]] } },
+    { "type": "Feature", "properties": { "name": "TAT-14", "detail": "US ↔ Northern Europe (simplified)." }, "geometry": { "type": "LineString", "coordinates": [[-74.0, 40.5], [-30.0, 48.0], [-6.0, 50.0], [4.4, 51.95]] } },
+    { "type": "Feature", "properties": { "name": "Trans-Pacific (simplified)", "detail": "Japan ↔ US West Coast." }, "geometry": { "type": "LineString", "coordinates": [[139.7, 35.4], [180.0, 40.0], [-140.0, 40.0], [-122.0, 37.0]] } },
+    { "type": "Feature", "properties": { "name": "2Africa (simplified)", "detail": "Around Africa linking Europe, Middle East, Asia." }, "geometry": { "type": "LineString", "coordinates": [[4.4, 51.95], [-9.0, 38.0], [18.47, -34.36], [39.0, -5.0], [43.33, 12.58], [56.25, 26.57], [72.9, 18.9]] } }
+  ]
+}

@@ -1,0 +1,54 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "engine"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.7", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+async-trait = "0.1"
+thiserror = "1"
+anyhow = "1"
+# cookies: Yahoo Finance's chart API needs the cookie and crumb flow (spec 0016 market sources).
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "cookies"] }
+anchor-lang = "1.1.2"
+sha2 = "0.10"
+ed25519-dalek = "2"
+bs58 = "0.5"
+base64 = "0.22"
+# Legacy message compiler + hash, type-compatible with anchor's split solana crates
+# (solana-instruction 3.x / solana-pubkey 3.x). Message::serialize() gives the wire
+# bytes; the keeper signs them with ed25519-dalek (no heavy solana-client tree).
+solana-message = { version = "3", features = ["bincode"] }
+solana-hash = "4"
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-serde_json-1"] }
+chrono = { version = "0.4", features = ["clock"] }
+dotenvy = "0.15"
+# GDELT's 15 minute export is a zip with one deflated CSV entry (spec 0016 slice 5).
+flate2 = "1"
+shared = { path = "../../crates/shared" }
+# The pool program's own account, event and instruction types (no entrypoint): the
+# engine decodes and builds against the program itself, never a hand kept copy.
+market = { path = "../../programs/market", features = ["no-entrypoint"] }
+# The pool money math (spec 0018), shared byte for byte with the program.
+pool = { path = "../../crates/pool" }
+# Evidence pages (spec 0017 evidence child): the main text of a page (readability,
+# picked over dom_smoothie by the fixture test), the registrable domain of a host
+# (the public suffix list), and URL parsing for the SSRF guard.
+readability = { version = "0.3", default-features = false }
+psl = "2"
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }

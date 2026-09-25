@@ -1,7 +1,7 @@
 # 0005. Live intelligence map layers
 
 **Date**: 2026-09-19
-**Status**: Proposed
+**Status**: In Progress · AC-4 amended by [0016](../0016-db-first-platform-correction/0016-click-model-country-brief.md) (country click opens the brief; every other click is a card on the map) · reads move to the mirror per [0016](../0016-db-first-platform-correction/0016-data-flow-mirror-ingest.md)
 
 ## Summary
 

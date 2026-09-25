@@ -1,0 +1,38 @@
+# Build context for apps/engine/Dockerfile and apps/web/Dockerfile (both build from
+# the repo root). Each Dockerfile COPYs only what it needs; this keeps the upload
+# small and secrets out. Not excluded on purpose: apps/web/public/map/*.geojson and
+# apps/web/features/map/cameras.data.json, which the engine compiles in (include_str!).
+
+# Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Build outputs, caches and dependencies (rebuilt inside the image)
+target
+**/node_modules
+**/.next
+**/.next-*
+**/.turbo
+**/*.tsbuildinfo
+.anchor
+test-ledger
+coverage
+**/dist
+**/out
+
+# Not needed by either build
+.git
+.logs
+.qodo
+.husky
+.agents
+.claude
+docs
+scratch
+tests
+scripts
+*.log
+**/.DS_Store
+.idea

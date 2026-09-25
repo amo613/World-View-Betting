@@ -1,7 +1,7 @@
 # 0015. Admin and moderation
 
 **Date**: 2026-09-20
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

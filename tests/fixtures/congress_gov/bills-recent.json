@@ -1,0 +1,333 @@
+{
+  "bills": [
+    {
+      "congress": 119,
+      "introducedDate": "2025-09-10",
+      "latestAction": {
+        "actionDate": "2025-09-10",
+        "text": "Referred to the House Committee on Energy and Commerce."
+      },
+      "number": "697",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Recognizing suicide as a serious public health problem and expressing support for the designation of September as \"National Suicide Prevention Month\" as well as September 10, 2025, as \"World Suicide Prevention Day\".",
+      "type": "HRES",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hres/697?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-07-16",
+      "latestAction": {
+        "actionDate": "2026-07-16",
+        "text": "Read twice and referred to the Committee on Energy and Natural Resources."
+      },
+      "number": "5028",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "title": "Ratepayer Protection Act",
+      "type": "S",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/s/5028?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-07-09",
+      "latestAction": {
+        "actionDate": "2026-07-15",
+        "text": "Ordered to be Reported (Amended) by the Yeas and Nays: 19 - 16."
+      },
+      "number": "9610",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Less Bureaucracy, Better K–12 Education Act",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/9610?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-04-10",
+      "latestAction": {
+        "actionDate": "2026-08-20",
+        "text": "Placed on the Union Calendar, Calendar No. 663."
+      },
+      "number": "2827",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "To provide for the equitable settlement of certain Indian land disputes regarding land in Illinois, and for other purposes.",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/2827?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-03-27",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Commerce, Science, and Transportation."
+      },
+      "number": "2406",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "National Oceanic and Atmospheric Administration Sexual Harassment and Assault Prevention Improvements Act of 2025",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/2406?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-03-09",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Environment and Public Works."
+      },
+      "number": "7889",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "AWRC Act of 2025",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/7889?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-01-09",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate."
+      },
+      "number": "309",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "National Law Enforcement Officers Remembrance, Support, and Community Outreach Act",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/309?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-06-24",
+      "latestAction": {
+        "actionDate": "2026-09-14",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Commerce, Science, and Transportation."
+      },
+      "number": "9436",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Northeast Lobsterman Protection Act of 2026",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/9436?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-12-18",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Commerce, Science, and Transportation."
+      },
+      "number": "6893",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Chesapeake Bay Watershed Advancement for Training, Education, Restoration, and Science (WATERS) Act",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/6893?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-05-08",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Environment and Public Works."
+      },
+      "number": "3276",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Local Communities & Bird Habitat Stewardship Act of 2026",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/3276?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-06-02",
+      "latestAction": {
+        "actionDate": "2025-06-11",
+        "text": "Subcommittee Hearings Held"
+      },
+      "number": "3670",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "IHS Provider Expansion Act",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/3670?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-05-20",
+      "latestAction": {
+        "actionDate": "2026-08-05",
+        "text": "By Senator Cotton from Select Committee on Intelligence filed written report. Report No. 119-133. Additional and Minority views filed."
+      },
+      "number": "4615",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "title": "Intelligence Authorization Act for Fiscal Year 2027",
+      "type": "S",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/s/4615?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-04-14",
+      "latestAction": {
+        "actionDate": "2026-06-03",
+        "text": "Committee on Indian Affairs. Hearings held."
+      },
+      "number": "2916",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "To authorize, ratify, and confirm the Agreement of Settlement and Compromise to Resolve the Akwesasne Mohawk Land Claim in the State of New York, and for other purposes.",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/2916?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-05-29",
+      "latestAction": {
+        "actionDate": "2026-08-03",
+        "text": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 535."
+      },
+      "number": "3620",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Southcentral Foundation Land Transfer Act of 2025",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/3620?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2026-04-23",
+      "latestAction": {
+        "actionDate": "2026-08-20",
+        "text": "Placed on the Union Calendar, Calendar No. 660."
+      },
+      "number": "8476",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "No Antisemitism in Education Act of 2026",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/8476?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-01-15",
+      "latestAction": {
+        "actionDate": "2025-06-11",
+        "text": "Subcommittee Hearings Held"
+      },
+      "number": "411",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Keweenaw Bay Indian Community Land Claim Settlement Act of 2025",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/411?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-03-13",
+      "latestAction": {
+        "actionDate": "2026-09-23",
+        "text": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 681."
+      },
+      "number": "1055",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "title": "Indian Health Service Emergency Claims Parity Act",
+      "type": "S",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/s/1055?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-10-29",
+      "latestAction": {
+        "actionDate": "2025-10-29",
+        "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent. (consideration: CR S7830-7831; text: CR S7829-7830)"
+      },
+      "number": "474",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "title": "A resolution designating October 2025 as \"National Country Music Month\".",
+      "type": "SRES",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/sres/474?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-02-24",
+      "latestAction": {
+        "actionDate": "2026-02-04",
+        "text": "Committee on Indian Affairs. Hearings held."
+      },
+      "number": "699",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "title": "Purchased and Referred Care Improvement Act of 2025",
+      "type": "S",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/s/699?format=json"
+    },
+    {
+      "congress": 119,
+      "introducedDate": "2025-06-11",
+      "latestAction": {
+        "actionDate": "2026-09-15",
+        "text": "Received in the Senate and Read twice and referred to the Committee on Indian Affairs."
+      },
+      "number": "3925",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "title": "Yuhaaviatam of San Manuel Nation Land Exchange Act",
+      "type": "HR",
+      "updateDate": "2026-09-24",
+      "updateDateIncludingText": "2026-09-24",
+      "url": "https://api.congress.gov/v3/bill/119/hr/3925?format=json"
+    }
+  ],
+  "pagination": {
+    "count": 19067,
+    "next": "https://api.congress.gov/v3/bill/119?sort=updateDate desc&offset=20&limit=20&format=json"
+  },
+  "request": {
+    "congress": "119",
+    "contentType": "application/json",
+    "format": "json"
+  }
+}

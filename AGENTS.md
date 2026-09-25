@@ -5,8 +5,8 @@ A Solana devnet prediction market fused with a live world map. People bet on rea
 ## Stack
 
 - **Language / Runtime**: TypeScript (web) and Rust (engine and program); Node 20+.
-- **Framework**: Next.js (web), Axum (engine: oracle, keeper, scheduler, WebSocket fan out), Anchor (Solana devnet program).
-- **Key dependencies**: MapLibre GL + deck.gl (map), Privy (wallet auth + session keys), Drizzle Kit + sqlx (one Postgres schema, two languages), Railway Postgres + TimescaleDB + Redis, Helius multi lane RPC, OpenRouter (LLM market factory).
+- **Framework**: Next.js (web), Axum (engine: oracle, keeper, optimistic resolution agent, scheduler, WebSocket fan out), Anchor (Solana devnet program `2ZEq8L6JRFbgKbiLHM9cBPPjCuBEC5yBbeTt1F4ti8t9`, parimutuel pools).
+- **Key dependencies**: MapLibre GL (map), Privy (wallet auth + session keys), Drizzle Kit + tokio-postgres (one Postgres schema, two languages), Railway Postgres + Redis, Helius RPC, OpenRouter (the agent model `AGENT_MODEL`: free form rules, AI approval, free form judgment; and the price market factory), a self hosted SearXNG for evidence search (Parallel as reserve).
 - **Package manager**: npm workspaces + Turborepo (TypeScript), Cargo workspace (Rust). Monorepo: `apps/web`, `apps/engine`, the Anchor program, and a shared Rust crate.
 
 ## Build approach
@@ -15,7 +15,15 @@ Tracer Bullet: prove the whole pipe with one thin real thread through every laye
 
 ## Commands
 
-Nothing is scaffolded yet; set these once the stack is scaffolded (`/develop stack and architecture`). Intended: install `npm install`; dev `turbo dev`; build `turbo build`; test `turbo test` plus `cargo test`.
+- Install `npm install`; web dev `npm run web` (port 3003); lint `npm run lint`; typecheck `npm run typecheck`.
+- Tests: `npm test` (TypeScript), `cargo test -p engine` and `cargo clippy -p engine -- -D warnings` (Rust), `npm run program:build` then `npm run test:program` (LiteSVM).
+- Engine: `cargo build -p engine --release && ./target/release/engine` from the repo root (reads `.env.local`; `OPENROUTER_API_KEY`, `AGENT_MODEL`, `SEARXNG_URL` and `CONGRESS_GOV_API_KEY` are required). One shot: `engine probe` (every event source once, spec 0017 Part 1), `engine factory-events`, `engine factory`.
+- Prod web: `NEXT_DIST_DIR=.next-prod npm run -w @gev/web build`, then `cd apps/web && NEXT_DIST_DIR=.next-prod npx next start -p 3004`.
+- Database: Railway only. `npm run migrate -- drizzle/<file>.sql` applies a hand written migration; `npx tsx scripts/db-query.ts "<select>"` reads.
+- Devnet acceptance (engine running): `scripts/e2e.ts` (pools), `scripts/e2e-optimistic.ts` (proposals, disputes, truth posts), `scripts/e2e-free-form.ts [--resolve]` (free form and AI approval), `scripts/e2e-events.ts [--flights]` (two keys, scheduled events, polls, grace with `KEEPER_GRACE_SECS=600`, hints, attention, flights), each via `npx tsx --tsconfig apps/web/tsconfig.json <script>`.
+- SearXNG runs locally in Docker (`infra/searxng`, container `gev-searxng`); on Railway it is the private service `searxng`.
+- Deploy: Railway project `gods-eye-view` (europe-west4, next to Postgres). `engine` and `web` build from GitHub `amo613/World-View-Betting` branch `main` on every push (Dockerfiles `apps/engine/Dockerfile`, `apps/web/Dockerfile`, build context the repo root). The whole project is code in `.railway/railway.ts` (`railway config plan`, then `railway config apply`; omitting a resource deletes it). Secrets are `preserve()` there and set on Railway only (`railway variables --service <name> --set`). Health: engine `/health`, web `/api/health`.
+- Devnet upkeep: `scripts/fund-reserve.ts <tUSDC>` tops up the seed reserve; `scripts/mirror-repair.ts` re-queues the transactions of final markets missing their resolution row. Keep a laptop awake during long runs (`caffeinate -ims -t 43200 &`).
 
 ## Specs
 
@@ -35,6 +43,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md`. The feature p
 ## Tooling
 
 _Chosen here, installed by `/develop tooling`._
+
 - Lint and format: ESLint + Prettier (TypeScript), rustfmt + clippy (Rust).
 - Pre-commit: lint + format + typecheck on every commit.
 - Tests: unit + integration, maximum coverage, written before and alongside every implementation and change, so the engine, the programs (LiteSVM), and the web are always known good; money and chain paths get byte exact cross tests. The runner is set up by `/test`.
@@ -49,6 +58,7 @@ _Chosen here, installed by `/develop tooling`._
 ## Agent skills
 
 Stack:
+
 - [axum-web-framework](.agents/skills/axum-web-framework/): `manutej/luxor-claude-marketplace`, the Rust Axum engine (WebSocket and HTTP).
 - [solana-dev](.agents/skills/solana-dev/): `solana-foundation/solana-dev-skill`, Solana and Anchor program patterns, RPC, and tests.
 - [drizzle-orm-patterns](.agents/skills/drizzle-orm-patterns/): `giuseppe-trisciuoglio/developer-kit`, Drizzle schema and migrations (the one schema source).
@@ -57,7 +67,14 @@ Stack:
 - [deckgl](.agents/skills/deckgl/) (+ basemap, core, custom-layer, layers, react): `karlaugustnybo/deckgl-skill`, and [maplibre-tile-sources](.agents/skills/maplibre-tile-sources/): `maplibre/maplibre-agent-skills`, the MapLibre + deck.gl map.
 - [turborepo](.agents/skills/turborepo/): `vercel/turborepo`, the Turborepo monorepo tasks.
 
+Evidence and research (spec 0017, for the agent's sources and for research sessions):
+
+- [searxng-search](.agents/skills/searxng-search/): `ypares/agent-skills`, searching through the local SearXNG instance.
+- [parallel-web-search](.agents/skills/parallel-web-search/) and [parallel-web-extract](.agents/skills/parallel-web-extract/): `parallel-web/parallel-agent-skills`, the Parallel search reserve and URL extraction.
+- [youtube-transcript](.agents/skills/youtube-transcript/): `intellectronica/agent-skills`, YouTube captions and transcripts.
+
 Code style and architecture:
+
 - [yagni](.agents/skills/yagni/), kiss, dry, solid, law-of-demeter, separation-of-concerns, convention-over-configuration, boy-scout-rule, detect-stack: `jordancoin/codingskills`, the clean code and Clean Architecture principles.
 - [karpathy-guidelines](.agents/skills/karpathy-guidelines/): `szkocot/andrej-karpathy-skills`, clear, surgical coding guidelines.
 - [ponytail](.agents/skills/ponytail/) (+ audit, debt, gain, help, review): `dietrichgebert/ponytail`, the laziest working solution, YAGNI first review.

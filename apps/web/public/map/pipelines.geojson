@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Nord Stream", "detail": "Russia → Germany via the Baltic (sabotaged 2022)." }, "geometry": { "type": "LineString", "coordinates": [[28.0, 60.0], [22.0, 59.5], [15.0, 55.5], [12.0, 54.6]] } },
+    { "type": "Feature", "properties": { "name": "Druzhba", "detail": "Russia → Central Europe (world's longest oil pipeline)." }, "geometry": { "type": "LineString", "coordinates": [[54.0, 55.0], [45.0, 53.0], [32.0, 52.0], [23.9, 52.1], [19.0, 50.0], [12.0, 49.0]] } },
+    { "type": "Feature", "properties": { "name": "TurkStream", "detail": "Russia → Turkey via the Black Sea." }, "geometry": { "type": "LineString", "coordinates": [[37.8, 44.9], [34.0, 43.0], [29.0, 41.5], [28.0, 41.2]] } },
+    { "type": "Feature", "properties": { "name": "Power of Siberia", "detail": "Russia → China natural gas." }, "geometry": { "type": "LineString", "coordinates": [[122.0, 56.0], [127.0, 50.0], [125.0, 44.0], [116.4, 39.9]] } },
+    { "type": "Feature", "properties": { "name": "Trans-Anatolian (TANAP)", "detail": "Azerbaijan → Turkey → Europe." }, "geometry": { "type": "LineString", "coordinates": [[49.8, 40.4], [43.0, 40.0], [35.0, 39.5], [26.2, 41.0], [23.0, 40.6]] } },
+    { "type": "Feature", "properties": { "name": "Keystone", "detail": "Canada → US Midwest / Gulf crude." }, "geometry": { "type": "LineString", "coordinates": [[-110.7, 53.5], [-101.0, 45.0], [-96.0, 38.0], [-95.4, 29.7]] } }
+  ]
+}

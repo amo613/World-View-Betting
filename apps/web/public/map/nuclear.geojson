@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Natanz", "detail": "Iran; uranium enrichment site." }, "geometry": { "type": "Point", "coordinates": [51.73, 33.72] } },
+    { "type": "Feature", "properties": { "name": "Fordow", "detail": "Iran; deep underground enrichment." }, "geometry": { "type": "Point", "coordinates": [50.99, 34.88] } },
+    { "type": "Feature", "properties": { "name": "Bushehr NPP", "detail": "Iran; Russian-built power reactor." }, "geometry": { "type": "Point", "coordinates": [50.89, 28.83] } },
+    { "type": "Feature", "properties": { "name": "Yongbyon", "detail": "North Korea; plutonium complex." }, "geometry": { "type": "Point", "coordinates": [125.76, 39.8] } },
+    { "type": "Feature", "properties": { "name": "Zaporizhzhia NPP", "detail": "Ukraine; largest European plant, front-line risk." }, "geometry": { "type": "Point", "coordinates": [34.59, 47.51] } },
+    { "type": "Feature", "properties": { "name": "Chernobyl", "detail": "Ukraine; 1986 disaster exclusion zone." }, "geometry": { "type": "Point", "coordinates": [30.1, 51.39] } },
+    { "type": "Feature", "properties": { "name": "Fukushima Daiichi", "detail": "Japan; 2011 disaster site." }, "geometry": { "type": "Point", "coordinates": [141.03, 37.42] } },
+    { "type": "Feature", "properties": { "name": "Dimona (Negev)", "detail": "Israel; nuclear research center." }, "geometry": { "type": "Point", "coordinates": [35.14, 31.0] } },
+    { "type": "Feature", "properties": { "name": "Kahuta", "detail": "Pakistan; enrichment facility." }, "geometry": { "type": "Point", "coordinates": [73.38, 33.6] } },
+    { "type": "Feature", "properties": { "name": "Los Alamos", "detail": "USA; weapons laboratory." }, "geometry": { "type": "Point", "coordinates": [-106.3, 35.88] } },
+    { "type": "Feature", "properties": { "name": "Mayak", "detail": "Russia; plutonium / reprocessing complex." }, "geometry": { "type": "Point", "coordinates": [60.8, 55.7] } },
+    { "type": "Feature", "properties": { "name": "Barakah NPP", "detail": "UAE; first Arab-world nuclear plant." }, "geometry": { "type": "Point", "coordinates": [52.2, 23.97] } }
+  ]
+}

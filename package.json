@@ -1,0 +1,48 @@
+{
+  "name": "gods-eye-view-prediction-market",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.6.0",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:program": "vitest run --config tests/vitest.config.ts",
+    "program:build": "anchor build",
+    "program:sync-idl": "cp target/idl/market.json packages/domain/src/program/market.json && cp target/types/market.ts packages/domain/src/program/types.ts",
+    "program:deploy": "anchor deploy",
+    "engine": "cargo run -p engine",
+    "web": "npm run dev -w @gev/web",
+    "prepare": "husky",
+    "bootstrap": "tsx scripts/bootstrap.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "migrate:railway": "tsx scripts/migrate-railway.ts",
+    "mirror:status": "tsx scripts/mirror-status.ts",
+    "verify:reads": "tsx scripts/verify-reads.ts"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@next/eslint-plugin-next": "^16.3.5",
+    "@types/node": "^24.3.0",
+    "dotenv": "^18.0.1",
+    "drizzle-kit": "^0.31.10",
+    "eslint": "^9.34.0",
+    "eslint-config-next": "^16.3.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.5.1",
+    "litesvm": "^1.4.1",
+    "prettier": "^3.9.8",
+    "railway": "^3.11.0",
+    "tsx": "^4.23.15",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^3.2.4"
+  }
+}

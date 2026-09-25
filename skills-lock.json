@@ -97,6 +97,18 @@
       "skillPath": "skills/maplibre-tile-sources/SKILL.md",
       "computedHash": "f3bdeeccad44178664b3c2081989ee26f33a20b93aada8407fca1ea3945e02f4"
     },
+    "parallel-web-extract": {
+      "source": "parallel-web/parallel-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/parallel-web-extract/SKILL.md",
+      "computedHash": "1c20e591928a82b2008cf183d3784f518878adef2e8c72f81898cd0c531f1531"
+    },
+    "parallel-web-search": {
+      "source": "parallel-web/parallel-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/parallel-web-search/SKILL.md",
+      "computedHash": "2103ddfb691cc2574e66ba7ced1e76cef2b1fd21841b763631a50c06e9b8ec78"
+    },
     "ponytail": {
       "source": "dietrichgebert/ponytail",
       "sourceType": "github",
@@ -145,6 +157,12 @@
       "skillPath": "SKILL.md",
       "computedHash": "5564722594e0170a21d38999f628588ccfca445cd89634af4c5a52d0d3e08c37"
     },
+    "searxng-search": {
+      "source": "ypares/agent-skills",
+      "sourceType": "github",
+      "skillPath": "searxng-search/SKILL.md",
+      "computedHash": "f794bfa74525bd2c5a00e72c306ffcaef9856c5062565f20eea6ff9e527d8e8f"
+    },
     "separation-of-concerns": {
       "source": "jordancoin/codingskills",
       "sourceType": "github",
@@ -180,6 +198,12 @@
       "sourceType": "github",
       "skillPath": "skills/yagni/SKILL.md",
       "computedHash": "09f3cd68b7c600a6a2dd85d1254f8b3bc423404b08a4c82e4390cb1a8e348718"
+    },
+    "youtube-transcript": {
+      "source": "intellectronica/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/youtube-transcript/SKILL.md",
+      "computedHash": "790a7240f43726fe8d25da049af9b771623d27d9b446eeab33f9aa5b3e0756c1"
     }
   }
 }

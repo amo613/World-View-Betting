@@ -1,0 +1,34 @@
+# SearXNG for the evidence search (spec 0017 evidence child): JSON on, limiter and
+# image proxy off, Google, Brave and Bing on; DuckDuckGo, Qwant and Google News off
+# (they answered with a CAPTCHA in the live test). The secret comes from SEARXNG_SECRET.
+use_default_settings: true
+server:
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  formats:
+    - html
+    - json
+  # A CAPTCHA suspends an engine for a whole day by default; the agent's evidence
+  # search tries Google again after an hour (Brave, Bing and Parallel cover the gap).
+  suspended_times:
+    SearxEngineAccessDenied: 3600
+    SearxEngineCaptcha: 3600
+    SearxEngineTooManyRequests: 600
+    cf_SearxEngineCaptcha: 3600
+    cf_SearxEngineAccessDenied: 3600
+    recaptcha_SearxEngineCaptcha: 3600
+engines:
+  - name: google
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: duckduckgo
+    disabled: true
+  - name: qwant
+    disabled: true
+  - name: google news
+    disabled: true

@@ -5,6 +5,8 @@ node_modules/
 
 # Builds and caches
 .next/
+.next-prod/
+.logs/
 out/
 dist/
 build/

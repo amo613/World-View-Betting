@@ -1,0 +1,63 @@
+{
+  "description": "Documents signed from 09/01/2026 to 09/24/2026, of type Presidential Document, and of presidential document type Executive Order",
+  "count": 8,
+  "total_pages": 1,
+  "results": [
+    {
+      "document_number": "2026-19555",
+      "title": "Enhancing Program Integrity and Interagency Coordination in the Administration of the H-1B Nonimmigrant Visa Program",
+      "signing_date": "2026-09-18",
+      "executive_order_number": "14431",
+      "publication_date": "2026-09-23"
+    },
+    {
+      "document_number": "2026-19417",
+      "title": "Restoring American Saltwater Angling and Recreation",
+      "signing_date": "2026-09-17",
+      "executive_order_number": "14430",
+      "publication_date": "2026-09-22"
+    },
+    {
+      "document_number": "2026-19416",
+      "title": "Reinvigorating America's Hunting Heritage",
+      "signing_date": "2026-09-17",
+      "executive_order_number": "14429",
+      "publication_date": "2026-09-22"
+    },
+    {
+      "document_number": "2026-19335",
+      "title": "Providing Meaningful Water Quality Improvements Through Collaboration and Oversight of Federal Support",
+      "signing_date": "2026-09-16",
+      "executive_order_number": "14428",
+      "publication_date": "2026-09-21"
+    },
+    {
+      "document_number": "2026-18739",
+      "title": "Adjusting Certain Delegations Under the Defense Production Act",
+      "signing_date": "2026-09-08",
+      "executive_order_number": "14427",
+      "publication_date": "2026-09-11"
+    },
+    {
+      "document_number": "2026-18738",
+      "title": "Accelerating Access to Veterans' Benefits and Employment Opportunities",
+      "signing_date": "2026-09-08",
+      "executive_order_number": "14426",
+      "publication_date": "2026-09-11"
+    },
+    {
+      "document_number": "2026-18571",
+      "title": "Supporting America's Ranchers",
+      "signing_date": "2026-09-04",
+      "executive_order_number": "14425",
+      "publication_date": "2026-09-10"
+    },
+    {
+      "document_number": "2026-18567",
+      "title": "Promoting Fair Competition in Livestock Markets and Expanding Market Access for American Meat Producers",
+      "signing_date": "2026-09-04",
+      "executive_order_number": "14424",
+      "publication_date": "2026-09-10"
+    }
+  ]
+}

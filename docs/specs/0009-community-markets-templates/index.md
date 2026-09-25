@@ -1,7 +1,7 @@
 # 0009. Community markets from templates
 
 **Date**: 2026-09-20
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

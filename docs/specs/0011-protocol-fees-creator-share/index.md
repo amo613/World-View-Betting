@@ -1,7 +1,7 @@
 # 0011. Protocol fees and creator revenue share
 
 **Date**: 2026-09-20
-**Status**: Proposed
+**Status**: In Progress · AC-4 replaced and AC-11's devnet fee changed to 150 bps by [0016](../0016-db-first-platform-correction/0016-vault-fee-model.md) (LP fees are a separate claimable balance in a fee vault, TikTok Battle Bet model)
 
 ## Summary
 

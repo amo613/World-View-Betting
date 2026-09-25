@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Asia–Europe (via Suez)", "detail": "Shanghai → Singapore → Suez → Rotterdam." }, "geometry": { "type": "LineString", "coordinates": [[121.8, 31.34], [103.85, 1.26], [80.0, 6.0], [43.33, 12.58], [32.35, 30.7], [14.5, 37.0], [-5.6, 35.96], [4.4, 51.95]] } },
+    { "type": "Feature", "properties": { "name": "Transpacific", "detail": "Shanghai → Los Angeles." }, "geometry": { "type": "LineString", "coordinates": [[121.8, 31.34], [140.0, 35.0], [180.0, 40.0], [-140.0, 38.0], [-118.26, 33.73]] } },
+    { "type": "Feature", "properties": { "name": "Transatlantic", "detail": "New York → Rotterdam." }, "geometry": { "type": "LineString", "coordinates": [[-74.15, 40.67], [-40.0, 47.0], [-10.0, 50.0], [4.4, 51.95]] } },
+    { "type": "Feature", "properties": { "name": "Gulf oil to Asia", "detail": "Hormuz → Malacca → East Asia." }, "geometry": { "type": "LineString", "coordinates": [[56.25, 26.57], [60.0, 22.0], [80.0, 6.0], [100.35, 2.5], [114.13, 22.32]] } },
+    { "type": "Feature", "properties": { "name": "Cape route (Suez bypass)", "detail": "Asia → Cape of Good Hope → Europe." }, "geometry": { "type": "LineString", "coordinates": [[100.35, 2.5], [80.0, 0.0], [55.0, -10.0], [18.47, -34.36], [0.0, -20.0], [-9.0, 38.0], [4.4, 51.95]] } },
+    { "type": "Feature", "properties": { "name": "Panama corridor", "detail": "East Asia → Panama → US East Coast." }, "geometry": { "type": "LineString", "coordinates": [[121.8, 31.34], [-140.0, 20.0], [-100.0, 12.0], [-79.68, 9.08], [-74.15, 40.67]] } }
+  ]
+}

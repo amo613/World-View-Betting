@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "abgeordnetenwatch_api": {
+      "version": "2.9.0",
+      "changelog": "https:\/\/www.abgeordnetenwatch.de\/api\/version-changelog\/aktuell",
+      "licence": "CC0 1.0",
+      "licence_link": "https:\/\/creativecommons.org\/publicdomain\/zero\/1.0\/deed.de",
+      "documentation": "https:\/\/www.abgeordnetenwatch.de\/api\/entitaeten\/poll"
+    },
+    "status": "ok",
+    "status_message": "",
+    "result": { "count": 5, "total": 1921, "range_start": 0, "range_end": 5 }
+  },
+  "data": [
+    {
+      "id": 6657,
+      "entity_type": "node",
+      "label": "Verbesserter Schutz von Kindern und Jugendlichen in sozialen Medien",
+      "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/polls\/6657",
+      "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/eu\/10\/abstimmungen\/verbesserter-schutz-von-kindern-und-jugendlichen-in-sozialen-medien",
+      "field_intro": "\u003Cp\u003E\u003Cspan\u003EDas EU-Parlament hat \u00fcber einen \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/www.europarl.europa.eu\/doceo\/document\/A-10-2026-0220_DE.html#_section2\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EBericht\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E zu den Auswirkungen sozialer Medien und des digitalen Umfelds auf Kinder und Jugendliche abgestimmt. Darin fordern die Abgeordneten einen besseren Schutz junger Menschen vor sch\u00e4dlichen Inhalten und Funktionen, die zu einer besonders langen oder zwanghaften Nutzung von Online-Plattformen beitragen k\u00f6nnen. Dazu z\u00e4hlen etwa bestimmte Gestaltungselemente und Empfehlungssysteme, die Nutzer:innen m\u00f6glichst lange auf einer Plattform halten sollen.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDer vom Ausschuss f\u00fcr Kultur und Bildung erarbeitete Bericht spricht sich f\u00fcr gemeinsame europ\u00e4ische Standards aus. So sollen Plattformen unter anderem sichere und datenschutzfreundliche Voreinstellungen sowie altersgerechte Angebote bereitstellen. Auch Verfahren zur Altersfeststellung sollen m\u00f6glichst wenige pers\u00f6nliche Daten erheben. Dar\u00fcber hinaus fordert der Bericht mehr Transparenz dar\u00fcber, wie Algorithmen Inhalte ausw\u00e4hlen und empfehlen, sowie eine konsequentere Durchsetzung bestehender EU-Regeln.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EFolgende konkrete Ma\u00dfnahmen werden von Social-Media-Unternehmen gefordert:\u003C\/span\u003E\u003C\/p\u003E\u003Cul\u003E\u003Cli data-list-item-id=\u0022e400070e46f3a898f8a26f857574a16f1\u0022\u003EAlterskontrollen, ohne pers\u00f6nliche Daten zu sammeln oder zu speichern\u003C\/li\u003E\u003Cli data-list-item-id=\u0022ea8d8adeadd9d93530188b790e9b4ce1c\u0022\u003Emehr Transparenz bei den Algorithmen\u003C\/li\u003E\u003Cli data-list-item-id=\u0022e26de74e346d546adf689630575898ea9\u0022\u003Eeinen \u201eJugendmodus\u201c, der personalisierte Werbung f\u00fcr Minderj\u00e4hrige abschaltet\u003C\/li\u003E\u003Cli data-list-item-id=\u0022e6e19000a3e95ccc7588533d178a1066a\u0022\u003Everbindliche ethische Standards f\u00fcr \u201eKI-Begleiter\u201c\u003C\/li\u003E\u003Cli data-list-item-id=\u0022e69d6369f117a0359f0a98a3400e03df0\u0022\u003Emehr Transparenz bei den Daten, mit denen KI-Modelle trainiert werden\u003C\/li\u003E\u003Cli data-list-item-id=\u0022e3b9a8f574636188ba2e3bbb2ba19f581\u0022\u003EKI-Systeme sollen keine sexualisierten Bilder oder Videos von Personen ohne deren Zustimmung erzeugen, ver\u00e4ndern oder manipulieren d\u00fcrfen.\u003C\/li\u003E\u003C\/ul\u003E\u003Cp\u003E\u003Cspan\u003EHintergrund sind unter anderem m\u00f6gliche Auswirkungen einer intensiven Nutzung sozialer Medien auf das Wohlbefinden und die psychische Gesundheit junger Menschen. Der Bericht verweist au\u00dferdem auf Risiken wie Cybermobbing, problematische Inhalte, Schleichwerbung durch Influencer:innen und geschlechtsspezifische Bel\u00e4stigung. Neben strengeren Vorgaben f\u00fcr Plattformen sollen deshalb auch digitale und mediale Kompetenzen von Kindern und Jugendlichen gest\u00e4rkt werden. Schulen, Lehrkr\u00e4fte, Familien, Jugendorganisationen und die Zivilgesellschaft sollen dabei st\u00e4rker einbezogen werden. Gleichzeitig hebt der Bericht hervor, dass soziale Medien jungen Menschen auch M\u00f6glichkeiten zur Information, Kreativit\u00e4t und gesellschaftlichen Beteiligung bieten.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cstrong\u003EAchtung: Die rechts dargestellten Abstimmungsergebnisse spiegeln nur das Abstimmungsverhalten der deutschen EU-Abgeordneten wider und nicht das aller 720 EU-Abgeordneten.\u003C\/strong\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDer Bericht wurde insgesamt mit 395 Ja-Stimmen zu 136 Nein-Stimmen bei 80 Enthaltungen \u003Cstrong\u003Eangenommen\u003C\/strong\u003E. Von den deutschen EU-Abgeordenten stimmten 60 daf\u00fcr und 19 dagegen. Es gab vier Enthaltungen.\u003C\/span\u003E\u003C\/p\u003E",
+      "field_accepted": true,
+      "field_committees": null,
+      "field_legislature": {
+        "id": 155,
+        "entity_type": "parliament_period",
+        "label": "EU-Parlament 2024 - 2029",
+        "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/parliament-periods\/155",
+        "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/eu"
+      },
+      "field_poll_date": "2026-09-17",
+      "field_related_links": [
+        {
+          "uri": "entity:node\/4907",
+          "title": "Namentliche Abstimmungen: ABC der wichtigsten Begriffe"
+        },
+        { "uri": "entity:node\/5565", "title": "EVP, S\u0026D, RE \u2026 was?" }
+      ],
+      "field_topics": [
+        {
+          "id": 16,
+          "entity_type": "taxonomy_term",
+          "label": "Gesellschaftspolitik, soziale Gruppen",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/16",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/gesellschaftspolitik-soziale-gruppen"
+        },
+        {
+          "id": 1,
+          "entity_type": "taxonomy_term",
+          "label": "Medien, Kommunikation und Informationstechnik",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/1",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/medien-kommunikation-und-informationstechnik"
+        }
+      ]
+    },
+    {
+      "id": 6654,
+      "entity_type": "node",
+      "label": "Vierter Entschlie\u00dfungsantrag der Linken zur GKV-Reform",
+      "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/polls\/6654",
+      "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/vierter-entschliessungsantrag-der-linken-zur-gkv-reform",
+      "field_intro": "\u003Cp\u003E\u003Cspan\u003EIm Zusammenhang mit dem \u003C\/span\u003E\u003Ca class=\u0022link-poll\u0022 href=\u0022https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/gkv-reform\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EGKV-Beitragssatzstabilisierungsgesetz\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E hat die \u003C\/span\u003E\u003Ca class=\u0022link-committees\u0022 href=\u0022https:\/\/www.abgeordnetenwatch.de\/bundestag\/abgeordnete?politician_search_keys=\u0026amp;fraction=422\u0026amp;constituency=All\u0026amp;electoral_list=All\u0026amp;list_position%5Bmin%5D=\u0026amp;list_position%5Bmax%5D=\u0026amp;candidacy_mandate_status_with_context=current_last\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EFraktion Die Linke\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E einen \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/dserver.bundestag.de\/btd\/21\/070\/2107022.pdf\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003Evierten Entschlie\u00dfungsantrag\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E zur psychotherapeutischen Versorgung eingebracht.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDie Linke kritisiert insbesondere die geplante R\u00fcckf\u00fchrung psychotherapeutischer Leistungen in die sogenannte morbidit\u00e4tsorientierte Gesamtverg\u00fctung und damit in die Budgetierung. Nach Ansicht der Fraktion k\u00f6nnte dies zu einem R\u00fcckgang der Behandlungskapazit\u00e4ten f\u00fchren und bestehende Versorgungsengp\u00e4sse weiter versch\u00e4rfen. Davon seien insbesondere gesetzlich Versicherte sowie schwer psychisch erkrankte Menschen betroffen, die bereits heute teilweise lange auf einen Therapieplatz warten m\u00fcssten. Die Fraktion warnt au\u00dferdem davor, dass kurzfristige Einsparungen langfristig h\u00f6here Folgekosten verursachen k\u00f6nnten, etwa durch zus\u00e4tzliche station\u00e4re Behandlungen oder l\u00e4ngere Arbeitsunf\u00e4higkeiten. Auch die vorgesehene Streichung der gesetzlichen Mindesth\u00f6he f\u00fcr psychotherapeutische Honorare lehnt die Linke ab. Sie bef\u00fcrchtet dadurch eine weitere Einschr\u00e4nkung des Angebots und eine Verschlechterung der Verg\u00fctung von Psychotherapeut:innen.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDie Linke fordert die Bundesregierung deshalb auf, psychotherapeutische und neuropsychologische Behandlungen weiterhin au\u00dferhalb der Budgetierung zu verg\u00fcten. Zudem soll die Regelung wieder eingef\u00fchrt werden, die eine gesetzliche Mindesth\u00f6he f\u00fcr die Verg\u00fctung von Psychotherapeut:innen gew\u00e4hrleistet.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDer Entschlie\u00dfungsantrag wurde mit 326 Nein-Stimmen zu 267 Ja-Stimmen bei sechs Enthaltungen \u003Cstrong\u003Eabgelehnt\u003C\/strong\u003E.\u003C\/span\u003E\u003C\/p\u003E",
+      "field_accepted": false,
+      "field_committees": null,
+      "field_legislature": {
+        "id": 161,
+        "entity_type": "parliament_period",
+        "label": "Bundestag 2025 - 2029",
+        "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/parliament-periods\/161",
+        "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag"
+      },
+      "field_poll_date": "2026-07-10",
+      "field_related_links": [
+        {
+          "uri": "entity:node\/4907",
+          "title": "Namentliche Abstimmungen: ABC der wichtigsten Begriffe"
+        }
+      ],
+      "field_topics": [
+        {
+          "id": 28,
+          "entity_type": "taxonomy_term",
+          "label": "Gesundheit",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/28",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/gesundheit"
+        },
+        {
+          "id": 22,
+          "entity_type": "taxonomy_term",
+          "label": "\u00d6ffentliche Finanzen, Steuern und Abgaben",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/22",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/oeffentliche-finanzen-steuern-und-abgaben"
+        }
+      ]
+    },
+    {
+      "id": 6605,
+      "entity_type": "node",
+      "label": "Geb\u00e4udemodernisierungsgesetz",
+      "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/polls\/6605",
+      "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/gebaeudemodernisierungsgesetz",
+      "field_intro": "\u003Cp\u003E\u003Cspan\u003EDer Bundestag hat \u00fcber das \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/dserver.bundestag.de\/btd\/21\/062\/2106278.pdf\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EGeb\u00e4udemodernisierungsgesetz\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E abgestimmt. Mit dem Gesetz werden zentrale Regelungen des bisherigen Heizungsgesetzes (Geb\u00e4udeenergiegesetz) ge\u00e4ndert. Die bisherige Pflicht, dass neue Heizungen zu mindestens 65 Prozent mit erneuerbaren Energien betrieben werden m\u00fcssen, entf\u00e4llt. Stattdessen k\u00f6nnen Eigent\u00fcmer:innen k\u00fcnftig selbst entscheiden, ob sie beispielsweise eine W\u00e4rmepumpe, eine Gasheizung, eine \u00d6lheizung oder andere Heizsysteme einbauen. Neue Gas- und \u00d6lheizungen m\u00fcssen jedoch k\u00fcnftig schrittweise mit klimafreundlicheren Brennstoffen betrieben werden.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EAu\u00dferdem werden die kommunale W\u00e4rmeplanung sowie die staatliche F\u00f6rderung f\u00fcr den Einbau klimafreundlicher Heizungen und f\u00fcr energetische Sanierungen fortgef\u00fchrt.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EBei der namentlichen Abstimmung stimmten 323 Abgeordnete \u003Cstrong\u003Ef\u00fcr den Gesetzentwurf\u003C\/strong\u003E der Bundesregierung, 271 dagegen. Es gab keine Enthaltungen.\u0026nbsp;\u003C\/span\u003E\u003C\/p\u003E",
+      "field_accepted": true,
+      "field_committees": [
+        {
+          "id": 6106,
+          "entity_type": "node",
+          "label": "Ausschuss f\u00fcr Wirtschaft und Energie",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/committees\/6106",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/ausschuesse\/ausschuss-fuer-wirtschaft-und-energie"
+        }
+      ],
+      "field_legislature": {
+        "id": 161,
+        "entity_type": "parliament_period",
+        "label": "Bundestag 2025 - 2029",
+        "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/parliament-periods\/161",
+        "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag"
+      },
+      "field_poll_date": "2026-07-10",
+      "field_related_links": [
+        {
+          "uri": "entity:node\/4907",
+          "title": "Namentliche Abstimmungen: ABC der wichtigsten Begriffe"
+        }
+      ],
+      "field_topics": [
+        {
+          "id": 20,
+          "entity_type": "taxonomy_term",
+          "label": "Energie",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/20",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/energie"
+        }
+      ]
+    },
+    {
+      "id": 6652,
+      "entity_type": "node",
+      "label": "Zweiter Entschlie\u00dfungsantrag der Linken zur GKV-Reform",
+      "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/polls\/6652",
+      "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/zweiter-entschliessungsantrag-der-linken-zur-gkv-reform",
+      "field_intro": "\u003Cp\u003E\u003Cspan\u003EIm Zusammenhang mit dem \u003C\/span\u003E\u003Ca class=\u0022link-poll\u0022 href=\u0022https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/gkv-reform\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EGKV-Beitragssatzstabilisierungsgesetz\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E hat die \u003C\/span\u003E\u003Ca class=\u0022link-committees\u0022 href=\u0022https:\/\/www.abgeordnetenwatch.de\/bundestag\/abgeordnete?politician_search_keys=\u0026amp;fraction=422\u0026amp;constituency=All\u0026amp;electoral_list=All\u0026amp;list_position%5Bmin%5D=\u0026amp;list_position%5Bmax%5D=\u0026amp;candidacy_mandate_status_with_context=current_last\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EFraktion Die Linke\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E einen \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/dserver.bundestag.de\/btd\/21\/070\/2107020.pdf\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003Ezweiten Entschlie\u00dfungsantrag\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E zur Versorgung gesetzlich Versicherter mit Hilfsmitteln eingebracht. Dazu z\u00e4hlen beispielsweise Rollst\u00fchle, H\u00f6rger\u00e4te oder Produkte zur Stomaversorgung.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDie Linke kritisiert, dass Versicherte f\u00fcr verordnete Hilfsmittel h\u00e4ufig aufwendige Genehmigungsverfahren durchlaufen m\u00fcssten und zum Teil hohe Eigenbeteiligungen anfielen. Nach Ansicht der Fraktion werde der bestehende Versorgungsanspruch in der Praxis nicht immer angemessen umgesetzt. Die im GKV-Beitragssatzstabilisierungsgesetz vorgesehenen h\u00f6heren Zuzahlungen und die M\u00f6glichkeit weiterer Festbetragsgruppen w\u00fcrden diese Probleme zus\u00e4tzlich versch\u00e4rfen.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDie Fraktion fordert deshalb eine Neuordnung der Hilfsmittelversorgung. Das Hilfsmittelverzeichnis soll k\u00fcnftig unter Beteiligung von Hersteller- und Versorgerverb\u00e4nden sowie Patient:innen vereinbart und mindestens j\u00e4hrlich an den aktuellen Stand der Wissenschaft angepasst werden. Festbetr\u00e4ge sollen so ausgestaltet werden, dass wirtschaftliche Hilfsmittel m\u00f6glichst ohne zus\u00e4tzliche Eigenbeteiligungen zur Verf\u00fcgung stehen. F\u00fcr neue Produkte und Dienstleistungen, die gegen\u00fcber bestehenden Hilfsmitteln einen zus\u00e4tzlichen Nutzen versprechen, fordert die Linke unabh\u00e4ngige Erprobungsstudien und ein transparentes Bewertungsverfahren. Wird dabei ein patientenrelevanter Zusatznutzen festgestellt, sollen entsprechende Zuschl\u00e4ge bei der Erstattung vereinbart werden. Au\u00dferdem soll die Pflicht f\u00fcr Patient:innen entfallen, \u00e4rztlich verordnete Hilfsmittel einzeln bei ihrer Krankenkasse beantragen zu m\u00fcssen, sofern Qualit\u00e4t und Wirtschaftlichkeit durch das Hilfsmittelverzeichnis und angemessene Erstattungspreise grunds\u00e4tzlich sichergestellt sind.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDer Entschlie\u00dfungsantrag wurde mit 456 Nein-Stimmen zu 135 Ja-Stimmen bei keiner Enthaltung \u003Cstrong\u003Eabgelehnt\u003C\/strong\u003E.\u003C\/span\u003E\u003C\/p\u003E",
+      "field_accepted": false,
+      "field_committees": null,
+      "field_legislature": {
+        "id": 161,
+        "entity_type": "parliament_period",
+        "label": "Bundestag 2025 - 2029",
+        "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/parliament-periods\/161",
+        "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag"
+      },
+      "field_poll_date": "2026-07-10",
+      "field_related_links": [
+        {
+          "uri": "entity:node\/4907",
+          "title": "Namentliche Abstimmungen: ABC der wichtigsten Begriffe"
+        }
+      ],
+      "field_topics": [
+        {
+          "id": 28,
+          "entity_type": "taxonomy_term",
+          "label": "Gesundheit",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/28",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/gesundheit"
+        },
+        {
+          "id": 22,
+          "entity_type": "taxonomy_term",
+          "label": "\u00d6ffentliche Finanzen, Steuern und Abgaben",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/22",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/oeffentliche-finanzen-steuern-und-abgaben"
+        }
+      ]
+    },
+    {
+      "id": 6606,
+      "entity_type": "node",
+      "label": "Sportf\u00f6rdergesetz",
+      "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/polls\/6606",
+      "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/abstimmungen\/sportfoerdergesetz",
+      "field_intro": "\u003Cp\u003E\u003Cspan\u003EDer Bundestag hat \u00fcber das \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/dserver.bundestag.de\/btd\/21\/059\/2105921.pdf\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003ESportf\u00f6rdergesetz\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E abgestimmt. Mit dem Gesetz wird die F\u00f6rderung des Spitzensports in Deutschland erstmals in einem eigenen Gesetz geregelt. Ziel ist es, die Sportf\u00f6rderung transparenter, effizienter und weniger b\u00fcrokratisch zu gestalten sowie Athlet:innen gezielter zu unterst\u00fctzen.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EKern des Gesetzes ist die Gr\u00fcndung einer unabh\u00e4ngigen Spitzensport-Agentur. Sie soll k\u00fcnftig die F\u00f6rdermittel des Bundes vergeben und die sportfachliche Steuerung der Spitzensportf\u00f6rderung \u00fcbernehmen. Zudem sollen die F\u00f6rderungen st\u00e4rker an den Bed\u00fcrfnissen der Athlet:innen sowie an sportlichem Potenzial und Leistung ausgerichtet werden.\u003C\/span\u003E\u003C\/p\u003E\u003Cp\u003E\u003Cspan\u003EDer Gesetzentwurf wurde in einer vom \u003C\/span\u003E\u003Ca class=\u0022link-committees\u0022 href=\u0022https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/ausschuesse\/ausschuss-fuer-sport-und-ehrenamt\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003EAusschuss f\u00fcr Sport und Ehrenamt\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E \u003C\/span\u003E\u003Ca class=\u0022link-read-more\u0022 href=\u0022https:\/\/dserver.bundestag.de\/btd\/21\/070\/2107006.pdf\u0022 target=\u0022_blank\u0022\u003E\u003Cspan\u003Ege\u00e4nderten Fassung\u003C\/span\u003E\u003C\/a\u003E\u003Cspan\u003E mit 519 Ja-Stimmen bei 43 Nein-Stimmen \u003Cstrong\u003Eangenommen\u003C\/strong\u003E. Es gab keine Enthaltungen.\u0026nbsp;\u003C\/span\u003E\u003C\/p\u003E",
+      "field_accepted": true,
+      "field_committees": [
+        {
+          "id": 6100,
+          "entity_type": "node",
+          "label": "Ausschuss f\u00fcr Sport und Ehrenamt",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/committees\/6100",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag\/21\/ausschuesse\/ausschuss-fuer-sport-und-ehrenamt"
+        }
+      ],
+      "field_legislature": {
+        "id": 161,
+        "entity_type": "parliament_period",
+        "label": "Bundestag 2025 - 2029",
+        "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/parliament-periods\/161",
+        "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/bundestag"
+      },
+      "field_poll_date": "2026-07-10",
+      "field_related_links": [
+        {
+          "uri": "entity:node\/4907",
+          "title": "Namentliche Abstimmungen: ABC der wichtigsten Begriffe"
+        }
+      ],
+      "field_topics": [
+        {
+          "id": 12,
+          "entity_type": "taxonomy_term",
+          "label": "Sport, Freizeit und Tourismus",
+          "api_url": "https:\/\/www.abgeordnetenwatch.de\/api\/v2\/topics\/12",
+          "abgeordnetenwatch_url": "https:\/\/www.abgeordnetenwatch.de\/themen-dip21\/sport-freizeit-und-tourismus"
+        }
+      ]
+    }
+  ]
+}

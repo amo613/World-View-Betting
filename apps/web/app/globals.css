@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ground Station design tokens (design.md is the canonical value list). */
+:root {
+  color-scheme: dark;
+
+  /* Ground and surfaces */
+  --color-ground: #0b0e14;
+  --color-surface: #12161f;
+  --color-surface-raised: #1a1f2b;
+  --color-border: #2a3140;
+
+  /* Text */
+  --color-text: #e6e8ec;
+  --color-text-muted: #9aa3b2;
+  --color-text-faint: #5b6472;
+
+  /* Signature amber (live, focus, primary only) */
+  --color-signal: #f5a623;
+  --color-focus: #f5a623;
+  --color-primary: #f5a623;
+  --color-on-primary: #0b0e14;
+
+  /* Semantic */
+  --color-yes: #3fb27f;
+  --color-no: #e5534b;
+
+  /* Data viz (8 categorical hues, tuned for the dark ground) */
+  --viz-1: #4fc3f7;
+  --viz-2: #7e7bf0;
+  --viz-3: #b07ce8;
+  --viz-4: #e06ac7;
+  --viz-5: #34c6b3;
+  --viz-6: #9ccc65;
+  --viz-7: #f06e43;
+  --viz-8: #c9cdd6;
+
+  /* Spacing (4px base) */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+
+  /* Motion */
+  --ease-station: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-ground);
+    color: var(--color-text);
+    font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Data and numeric readouts use the mono family. */
+  .font-data {
+    font-family: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+  }
+
+  /* A focus ring distinct from the live amber signal: a 2px offset ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+/* --- HUD over the globe (spec 0016 UI direction) ------------------------------ */
+@layer components {
+  /* A HUD surface: the graphite surface at ~92% over the globe with a hairline. */
+  .hud-surface {
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    border: 1px solid var(--color-border);
+    backdrop-filter: blur(6px);
+  }
+  /* Thin scrollbars inside the panels. */
+  .hud-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  .hud-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .hud-scroll::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+}
+
+/* The map card popup (MapLibre Popup): our surface, no default padding, a 6 px caret. */
+.maplibregl-popup.gev-card .maplibregl-popup-content {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 2px;
+}
+.maplibregl-popup.gev-card .maplibregl-popup-tip {
+  border-width: 6px;
+}
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--color-border);
+}
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--color-border);
+}
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--color-border);
+}
+.maplibregl-popup.gev-card.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--color-border);
+}

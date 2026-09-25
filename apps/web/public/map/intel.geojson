@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Kyiv", "detail": "Ukraine war command and strike hotspot." }, "geometry": { "type": "Point", "coordinates": [30.52, 50.45] } },
+    { "type": "Feature", "properties": { "name": "Bakhmut / Donbas front", "detail": "Active Russia–Ukraine front line." }, "geometry": { "type": "Point", "coordinates": [38.0, 48.6] } },
+    { "type": "Feature", "properties": { "name": "Gaza", "detail": "Israel–Hamas conflict zone." }, "geometry": { "type": "Point", "coordinates": [34.45, 31.5] } },
+    { "type": "Feature", "properties": { "name": "Southern Lebanon", "detail": "Israel–Hezbollah border tension." }, "geometry": { "type": "Point", "coordinates": [35.4, 33.2] } },
+    { "type": "Feature", "properties": { "name": "Tehran", "detail": "Iran; nuclear and regional command." }, "geometry": { "type": "Point", "coordinates": [51.39, 35.69] } },
+    { "type": "Feature", "properties": { "name": "Taipei / Taiwan Strait", "detail": "China–Taiwan flashpoint." }, "geometry": { "type": "Point", "coordinates": [121.56, 25.03] } },
+    { "type": "Feature", "properties": { "name": "Korean DMZ", "detail": "North–South Korea military line." }, "geometry": { "type": "Point", "coordinates": [126.98, 38.0] } },
+    { "type": "Feature", "properties": { "name": "Sahel (Mali–Niger–Burkina)", "detail": "Insurgency and coup belt." }, "geometry": { "type": "Point", "coordinates": [0.0, 15.5] } },
+    { "type": "Feature", "properties": { "name": "Red Sea / Bab-el-Mandeb", "detail": "Houthi attacks on shipping." }, "geometry": { "type": "Point", "coordinates": [43.3, 13.0] } },
+    { "type": "Feature", "properties": { "name": "South China Sea (Spratly)", "detail": "Contested island militarization." }, "geometry": { "type": "Point", "coordinates": [114.3, 9.7] } },
+    { "type": "Feature", "properties": { "name": "Kashmir (LoC)", "detail": "India–Pakistan line of control." }, "geometry": { "type": "Point", "coordinates": [74.3, 34.1] } },
+    { "type": "Feature", "properties": { "name": "Horn of Africa", "detail": "Somalia / Ethiopia / Eritrea instability." }, "geometry": { "type": "Point", "coordinates": [45.0, 6.0] } }
+  ]
+}

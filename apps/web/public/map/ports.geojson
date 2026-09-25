@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Shanghai", "detail": "World's busiest container port (China)." }, "geometry": { "type": "Point", "coordinates": [121.8, 31.34] } },
+    { "type": "Feature", "properties": { "name": "Singapore", "detail": "Top transshipment hub." }, "geometry": { "type": "Point", "coordinates": [103.85, 1.26] } },
+    { "type": "Feature", "properties": { "name": "Ningbo-Zhoushan", "detail": "China; highest cargo tonnage." }, "geometry": { "type": "Point", "coordinates": [121.55, 29.87] } },
+    { "type": "Feature", "properties": { "name": "Shenzhen", "detail": "Pearl River Delta (China)." }, "geometry": { "type": "Point", "coordinates": [113.88, 22.5] } },
+    { "type": "Feature", "properties": { "name": "Guangzhou", "detail": "China." }, "geometry": { "type": "Point", "coordinates": [113.42, 23.09] } },
+    { "type": "Feature", "properties": { "name": "Busan", "detail": "South Korea." }, "geometry": { "type": "Point", "coordinates": [129.05, 35.1] } },
+    { "type": "Feature", "properties": { "name": "Qingdao", "detail": "China." }, "geometry": { "type": "Point", "coordinates": [120.3, 36.08] } },
+    { "type": "Feature", "properties": { "name": "Hong Kong", "detail": "China SAR." }, "geometry": { "type": "Point", "coordinates": [114.13, 22.32] } },
+    { "type": "Feature", "properties": { "name": "Rotterdam", "detail": "Largest European port (Netherlands)." }, "geometry": { "type": "Point", "coordinates": [4.4, 51.95] } },
+    { "type": "Feature", "properties": { "name": "Antwerp-Bruges", "detail": "Belgium." }, "geometry": { "type": "Point", "coordinates": [4.4, 51.26] } },
+    { "type": "Feature", "properties": { "name": "Hamburg", "detail": "Germany." }, "geometry": { "type": "Point", "coordinates": [9.93, 53.54] } },
+    { "type": "Feature", "properties": { "name": "Los Angeles", "detail": "Busiest US container port." }, "geometry": { "type": "Point", "coordinates": [-118.26, 33.73] } },
+    { "type": "Feature", "properties": { "name": "Long Beach", "detail": "USA." }, "geometry": { "type": "Point", "coordinates": [-118.2, 33.75] } },
+    { "type": "Feature", "properties": { "name": "New York / New Jersey", "detail": "USA east coast." }, "geometry": { "type": "Point", "coordinates": [-74.15, 40.67] } },
+    { "type": "Feature", "properties": { "name": "Jebel Ali", "detail": "Dubai, UAE; largest Middle East port." }, "geometry": { "type": "Point", "coordinates": [55.06, 25.01] } },
+    { "type": "Feature", "properties": { "name": "Port Klang", "detail": "Malaysia." }, "geometry": { "type": "Point", "coordinates": [101.39, 3.0] } },
+    { "type": "Feature", "properties": { "name": "Tanjung Pelepas", "detail": "Malaysia." }, "geometry": { "type": "Point", "coordinates": [103.55, 1.36] } },
+    { "type": "Feature", "properties": { "name": "Laem Chabang", "detail": "Thailand." }, "geometry": { "type": "Point", "coordinates": [100.88, 13.08] } },
+    { "type": "Feature", "properties": { "name": "Colombo", "detail": "Sri Lanka; Indian Ocean hub." }, "geometry": { "type": "Point", "coordinates": [79.84, 6.95] } },
+    { "type": "Feature", "properties": { "name": "Jawaharlal Nehru (Mumbai)", "detail": "India." }, "geometry": { "type": "Point", "coordinates": [72.95, 18.95] } },
+    { "type": "Feature", "properties": { "name": "Santos", "detail": "Brazil; largest Latin American port." }, "geometry": { "type": "Point", "coordinates": [-46.3, -23.98] } },
+    { "type": "Feature", "properties": { "name": "Piraeus", "detail": "Greece; Mediterranean gateway." }, "geometry": { "type": "Point", "coordinates": [23.63, 37.94] } },
+    { "type": "Feature", "properties": { "name": "Valencia", "detail": "Spain." }, "geometry": { "type": "Point", "coordinates": [-0.32, 39.44] } },
+    { "type": "Feature", "properties": { "name": "Tangier Med", "detail": "Morocco; Gibraltar transshipment." }, "geometry": { "type": "Point", "coordinates": [-5.5, 35.88] } },
+    { "type": "Feature", "properties": { "name": "Durban", "detail": "South Africa." }, "geometry": { "type": "Point", "coordinates": [31.03, -29.87] } }
+  ]
+}

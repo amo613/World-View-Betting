@@ -1,0 +1,98 @@
+// Seeded sample stations so the picker and player render before the catalog
+// proxy has a live Radio Browser fetch to serve from (mirrors
+// `features/trade/sample.ts`). Illustrative metadata only, not a claim that
+// these exact streams are live.
+import type { Station } from "./types";
+
+export function sampleStations(): Station[] {
+  return [
+    {
+      uuid: "sample-berlin",
+      name: "Ground Station Berlin",
+      country: "Germany",
+      url: "https://stream.example.com/berlin",
+      favicon: null,
+      lat: 52.52,
+      lon: 13.4,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-london",
+      name: "Ground Station London",
+      country: "United Kingdom",
+      url: "https://stream.example.com/london",
+      favicon: null,
+      lat: 51.51,
+      lon: -0.13,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-nyc",
+      name: "Ground Station New York",
+      country: "United States",
+      url: "https://stream.example.com/nyc",
+      favicon: null,
+      lat: 40.71,
+      lon: -74.0,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-tokyo",
+      name: "Ground Station Tokyo",
+      country: "Japan",
+      url: "https://stream.example.com/tokyo",
+      favicon: null,
+      lat: 35.68,
+      lon: 139.69,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-lagos",
+      name: "Ground Station Lagos",
+      country: "Nigeria",
+      url: "https://stream.example.com/lagos",
+      favicon: null,
+      lat: 6.52,
+      lon: 3.38,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-saopaulo",
+      name: "Ground Station Sao Paulo",
+      country: "Brazil",
+      url: "https://stream.example.com/saopaulo",
+      favicon: null,
+      lat: -23.55,
+      lon: -46.63,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-sydney",
+      name: "Ground Station Sydney",
+      country: "Australia",
+      url: "https://stream.example.com/sydney",
+      favicon: null,
+      lat: -33.87,
+      lon: 151.21,
+      hasGeo: true,
+      https: true,
+    },
+    {
+      uuid: "sample-cairo",
+      name: "Ground Station Cairo",
+      country: "Egypt",
+      url: "https://stream.example.com/cairo",
+      favicon: null,
+      lat: 30.04,
+      lon: 31.24,
+      hasGeo: true,
+      https: true,
+    },
+  ];
+}

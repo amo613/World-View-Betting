@@ -1,0 +1,137 @@
+"use client";
+// The markets column on the left of the globe (the UI overhaul): search ("/" jumps
+// here), filters for data and optimistic markets, ending soon and mapped ones, the
+// market cards, and the one amber action, creating a market.
+import { MagnifyingGlass } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import type { MarketView } from "@/features/trade/types";
+import { MarketCard } from "./MarketCard";
+import { FILTERS, isTradable, listMarkets, type ListFilter } from "./list";
+
+const nowSecs = () => Math.floor(Date.now() / 1000);
+
+export function MarketsColumn({
+  markets,
+  selectedId,
+  onOpen,
+  onCreate,
+  onFaucet,
+}: {
+  markets: MarketView[];
+  selectedId: string | null;
+  onOpen: (id: string) => void;
+  onCreate: () => void;
+  onFaucet: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<ListFilter>("all");
+  const [now, setNow] = useState(nowSecs);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(nowSecs()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  // "/" focuses the search unless the viewer is typing somewhere else.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== "/" || t?.closest("input, textarea, [contenteditable]")) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const shown = useMemo(
+    () => listMarkets(markets, query, filter, now),
+    [markets, query, filter, now],
+  );
+  const open = useMemo(() => markets.filter((m) => isTradable(m, now)).length, [markets, now]);
+
+  return (
+    <section aria-label="Markets" className="flex h-full min-h-0 flex-col gap-2.5 p-3.5">
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-[16px] font-semibold text-content">Markets</h1>
+        <span className="font-data text-[12px] tabular-nums text-content-muted">{open} open</span>
+      </div>
+      <label className="flex h-9 items-center gap-2 rounded-control border border-hairline bg-ground px-2.5 focus-within:border-primary">
+        <MagnifyingGlass size={16} className="shrink-0 text-content-muted" aria-hidden />
+        <span className="sr-only">Search markets</span>
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search markets, countries, topics"
+          className="min-w-0 flex-1 bg-transparent text-[13px] text-content outline-none placeholder:text-content-faint"
+        />
+        <kbd className="rounded-[2px] border border-hairline px-1.5 font-data text-[11px] text-content-faint">
+          /
+        </kbd>
+      </label>
+      <div role="group" aria-label="Filter markets" className="flex flex-wrap gap-1.5">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={cn(
+              "flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-[12px] transition-colors ease-station",
+              filter === f.id
+                ? "border-content-muted bg-surface-raised text-content"
+                : "border-hairline text-content-muted hover:text-content",
+            )}
+          >
+            {f.id === "data" && <span className="h-2 w-2 rounded-[1px] bg-viz-1" aria-hidden />}
+            {f.id === "optimistic" && (
+              <span className="h-2 w-2 rounded-[1px] bg-viz-3" aria-hidden />
+            )}
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="hud-scroll -mr-1.5 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1.5">
+        {shown.length === 0 ? (
+          <p className="py-6 text-center font-data text-[12px] text-content-faint">
+            {markets.length === 0
+              ? "No markets yet. Create one, or start from a quake or fire card on the map."
+              : "No market fits this search."}
+          </p>
+        ) : (
+          shown.map((m) => (
+            <MarketCard
+              key={m.marketId}
+              market={m}
+              now={now}
+              selected={m.marketId === selectedId}
+              onOpen={onOpen}
+            />
+          ))
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onCreate}
+          className="h-10 flex-1 rounded-control bg-primary text-[14px] font-semibold text-primary-fg transition ease-station hover:brightness-110"
+        >
+          Create a market
+        </button>
+        <button
+          type="button"
+          onClick={onFaucet}
+          title="Get 1,000 test USDC on devnet"
+          className="h-10 rounded-control border border-hairline px-3 font-data text-[12px] text-content-muted hover:bg-surface-raised hover:text-content"
+        >
+          Faucet
+        </button>
+      </div>
+    </section>
+  );
+}

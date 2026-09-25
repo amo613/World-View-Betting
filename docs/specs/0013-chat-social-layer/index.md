@@ -1,7 +1,7 @@
 # 0013. Chat and social layer
 
 **Date**: 2026-09-20
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

@@ -1,7 +1,7 @@
 # 0012. Realtime and scale hardening
 
 **Date**: 2026-09-20
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

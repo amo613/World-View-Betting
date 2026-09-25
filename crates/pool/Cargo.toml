@@ -1,0 +1,10 @@
+[package]
+name = "pool"
+version = "0.1.0"
+edition = "2021"
+description = "Parimutuel pool money math (spec 0018), shared byte for byte by the on chain program and the engine"
+
+[lib]
+name = "pool"
+
+[dependencies]

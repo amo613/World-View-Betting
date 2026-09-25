@@ -1,7 +1,7 @@
 # 0002. Core data model
 
 **Date**: 2026-09-19
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

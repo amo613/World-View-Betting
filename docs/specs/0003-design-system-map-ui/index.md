@@ -1,7 +1,7 @@
 # 0003. Design system and map UI foundation
 
 **Date**: 2026-09-19
-**Status**: Proposed
+**Status**: In Progress · AC-5 amended by [0016](../0016-db-first-platform-correction/0016-ui-direction.md) (the 3D globe is MapLibre's native globe, not deck.gl GlobeView)
 
 ## Summary
 

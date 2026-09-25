@@ -1,0 +1,726 @@
+{
+  "playabilityStatus": {
+    "status": "OK",
+    "playableInEmbed": true,
+    "offlineability": {
+      "buttonRenderer": {
+        "navigationEndpoint": {
+          "clickTrackingParams": "CAkQ6ewBIhMIrs3U9YiIlwMV4WJBAh0eSz1FygEElnCNvA==",
+          "ypcGetOfflineUpsellEndpoint": {
+            "params": "ChPqqN25AQ0KCzJNamlZcEZTQ01BIgsyTWppWXBGU0NNQSoVCAkYAVIPCgsyTWppWXBGU0NNQSAB"
+          }
+        },
+        "trackingParams": "CAkQ6ewBIhMIrs3U9YiIlwMV4WJBAh0eSz1F"
+      }
+    },
+    "pictureInPicture": {
+      "pictureInPictureRenderer": {
+        "playableInPip": true,
+        "offByDefault": false,
+        "shouldResumeOnHead": false
+      }
+    },
+    "miniplayer": {
+      "miniplayerRenderer": {
+        "playbackMode": "PLAYBACK_MODE_ALLOW"
+      }
+    },
+    "contextParams": "Q0FFU0FnZ0M="
+  },
+  "videoDetails": {
+    "videoId": "2MjiYpFSCMA",
+    "title": "FULL SPEECH: President Trump Delivers Major Remarks at United Nations Assembly - 09/22/26",
+    "author": "Right Side Broadcasting Network",
+    "lengthSeconds": "2262",
+    "viewCount": "575590"
+  },
+  "captions": {
+    "playerCaptionsTracklistRenderer": {
+      "captionTracks": [
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ar&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Arabic (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ar",
+          "languageCode": "ar",
+          "kind": "asr",
+          "rtl": true,
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=bn&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Bangla (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.bn",
+          "languageCode": "bn",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=nl-NL&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Dutch (Netherlands) (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.nl-NL",
+          "languageCode": "nl-NL",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=en",
+          "name": {
+            "runs": [
+              {
+                "text": "English (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.en",
+          "languageCode": "en",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=fr-FR&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "French (France) (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.fr-FR",
+          "languageCode": "fr-FR",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=de-DE&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "German (Germany) (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.de-DE",
+          "languageCode": "de-DE",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=iw&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Hebrew (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.iw",
+          "languageCode": "iw",
+          "kind": "asr",
+          "rtl": true,
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=hi&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Hindi (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.hi",
+          "languageCode": "hi",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=id&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Indonesian (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.id",
+          "languageCode": "id",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=it&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Italian (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.it",
+          "languageCode": "it",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ja&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Japanese (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ja",
+          "languageCode": "ja",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ko&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Korean (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ko",
+          "languageCode": "ko",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ml&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Malayalam (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ml",
+          "languageCode": "ml",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=pl&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Polish (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.pl",
+          "languageCode": "pl",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=pt-BR&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Portuguese (Brazil) (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.pt-BR",
+          "languageCode": "pt-BR",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=pa&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Punjabi (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.pa",
+          "languageCode": "pa",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ru&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Russian (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ru",
+          "languageCode": "ru",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=es-US&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Spanish (United States) (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.es-US",
+          "languageCode": "es-US",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=ta&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Tamil (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.ta",
+          "languageCode": "ta",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=te&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Telugu (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.te",
+          "languageCode": "te",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=2MjiYpFSCMA&ei=2om1aq74CeHFhcIPnpb1qQQ&caps=asr&opi=112496729&xoaf=1&xoadf=4&xowf=1&xospf=1&hl=en&ip=0.0.0.0&ipbits=0&expire=1790307402&sparams=ip,ipbits,expire,v,ei,caps,opi,xoaf,xoadf&signature=48A45287A311B004271AE0C6AF9E50EDABF6FFBD.A3C903393B2C219F30D0AEE2FDF53671B4D700A7&key=yt8&kind=asr&lang=uk&variant=timing-optimized",
+          "name": {
+            "runs": [
+              {
+                "text": "Ukrainian (auto-generated)"
+              }
+            ]
+          },
+          "vssId": "a.uk",
+          "languageCode": "uk",
+          "kind": "asr",
+          "isTranslatable": true,
+          "trackName": ""
+        }
+      ],
+      "audioTracks": [
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "bn.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "te.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "de-DE.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "hi.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "id.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ko.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ml.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "pl.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "pa.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ru.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ta.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "it.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "es-US.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "uk.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ar.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "fr-FR.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "ja.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "iw.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "en-US.4",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "nl-NL.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        },
+        {
+          "captionTrackIndices": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+          ],
+          "defaultCaptionTrackIndex": 3,
+          "hasDefaultTrack": true,
+          "audioTrackId": "pt-BR.10",
+          "captionsInitialState": "CAPTIONS_INITIAL_STATE_OFF_RECOMMENDED"
+        }
+      ],
+      "translationLanguages": [
+        {
+          "languageCode": "ar",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Arabic"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "zh-Hant",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Chinese (Traditional)"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "nl",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Dutch"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "en",
+          "languageName": {
+            "runs": [
+              {
+                "text": "English"
+              }
+            ]
+          },
+          "translationSourceTrackIndices": [2]
+        },
+        {
+          "languageCode": "fr",
+          "languageName": {
+            "runs": [
+              {
+                "text": "French"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "de",
+          "languageName": {
+            "runs": [
+              {
+                "text": "German"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "hi",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Hindi"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "id",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Indonesian"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "it",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Italian"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "ja",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Japanese"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "ko",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Korean"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "pt",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Portuguese"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "ru",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Russian"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "es",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Spanish"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "th",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Thai"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "uk",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Ukrainian"
+              }
+            ]
+          }
+        },
+        {
+          "languageCode": "vi",
+          "languageName": {
+            "runs": [
+              {
+                "text": "Vietnamese"
+              }
+            ]
+          }
+        }
+      ],
+      "defaultAudioTrackIndex": 18,
+      "defaultTranslationSourceTrackIndices": [3]
+    }
+  }
+}

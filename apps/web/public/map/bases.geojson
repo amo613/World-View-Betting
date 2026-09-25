@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Naval Base Norfolk", "detail": "USA; largest naval base in the world (Virginia)." }, "geometry": { "type": "Point", "coordinates": [-76.33, 36.95] } },
+    { "type": "Feature", "properties": { "name": "Ramstein Air Base", "detail": "USA/NATO hub (Germany)." }, "geometry": { "type": "Point", "coordinates": [7.6, 49.44] } },
+    { "type": "Feature", "properties": { "name": "Camp Humphreys", "detail": "Largest overseas US base (South Korea)." }, "geometry": { "type": "Point", "coordinates": [127.02, 36.96] } },
+    { "type": "Feature", "properties": { "name": "Kadena Air Base", "detail": "USA (Okinawa, Japan)." }, "geometry": { "type": "Point", "coordinates": [127.77, 26.35] } },
+    { "type": "Feature", "properties": { "name": "Naval Support Activity Bahrain", "detail": "US 5th Fleet HQ." }, "geometry": { "type": "Point", "coordinates": [50.61, 26.21] } },
+    { "type": "Feature", "properties": { "name": "Al Udeid Air Base", "detail": "US CENTCOM forward HQ (Qatar)." }, "geometry": { "type": "Point", "coordinates": [51.32, 25.12] } },
+    { "type": "Feature", "properties": { "name": "Diego Garcia", "detail": "US/UK Indian Ocean base." }, "geometry": { "type": "Point", "coordinates": [72.42, -7.31] } },
+    { "type": "Feature", "properties": { "name": "Guam (Andersen AFB)", "detail": "US Pacific power projection." }, "geometry": { "type": "Point", "coordinates": [144.93, 13.58] } },
+    { "type": "Feature", "properties": { "name": "RAF Lakenheath", "detail": "US Air Force (UK)." }, "geometry": { "type": "Point", "coordinates": [0.56, 52.41] } },
+    { "type": "Feature", "properties": { "name": "Tartus Naval Base", "detail": "Russian Mediterranean facility (Syria)." }, "geometry": { "type": "Point", "coordinates": [35.87, 34.9] } },
+    { "type": "Feature", "properties": { "name": "Severomorsk", "detail": "Russian Northern Fleet HQ." }, "geometry": { "type": "Point", "coordinates": [33.42, 69.07] } },
+    { "type": "Feature", "properties": { "name": "Djibouti (Camp Lemonnier)", "detail": "US base; also Chinese and French bases nearby." }, "geometry": { "type": "Point", "coordinates": [43.15, 11.55] } },
+    { "type": "Feature", "properties": { "name": "PLA Support Base Djibouti", "detail": "China's first overseas base." }, "geometry": { "type": "Point", "coordinates": [43.07, 11.59] } },
+    { "type": "Feature", "properties": { "name": "Yulin Naval Base", "detail": "Chinese submarine base (Hainan)." }, "geometry": { "type": "Point", "coordinates": [109.5, 18.2] } },
+    { "type": "Feature", "properties": { "name": "Sevastopol", "detail": "Russian Black Sea Fleet (Crimea)." }, "geometry": { "type": "Point", "coordinates": [33.53, 44.62] } }
+  ]
+}

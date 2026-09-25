@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Strait of Hormuz", "detail": "~20% of global oil transits here (Persian Gulf / Gulf of Oman)." }, "geometry": { "type": "Point", "coordinates": [56.25, 26.57] } },
+    { "type": "Feature", "properties": { "name": "Strait of Malacca", "detail": "Main Indian Ocean–Pacific artery; ~25% of traded goods." }, "geometry": { "type": "Point", "coordinates": [100.35, 2.5] } },
+    { "type": "Feature", "properties": { "name": "Suez Canal", "detail": "Red Sea–Mediterranean shortcut; ~12% of global trade." }, "geometry": { "type": "Point", "coordinates": [32.35, 30.7] } },
+    { "type": "Feature", "properties": { "name": "Bab-el-Mandeb", "detail": "Red Sea–Gulf of Aden gate; feeds the Suez route." }, "geometry": { "type": "Point", "coordinates": [43.33, 12.58] } },
+    { "type": "Feature", "properties": { "name": "Panama Canal", "detail": "Atlantic–Pacific shortcut for the Americas." }, "geometry": { "type": "Point", "coordinates": [-79.68, 9.08] } },
+    { "type": "Feature", "properties": { "name": "Bosphorus Strait", "detail": "Black Sea–Mediterranean; key grain and energy route." }, "geometry": { "type": "Point", "coordinates": [29.03, 41.12] } },
+    { "type": "Feature", "properties": { "name": "Strait of Gibraltar", "detail": "Atlantic–Mediterranean gateway." }, "geometry": { "type": "Point", "coordinates": [-5.6, 35.96] } },
+    { "type": "Feature", "properties": { "name": "Danish Straits", "detail": "Baltic–North Sea; major Russian oil export path." }, "geometry": { "type": "Point", "coordinates": [11.0, 55.9] } },
+    { "type": "Feature", "properties": { "name": "Strait of Dover", "detail": "Busiest shipping lane; English Channel entrance." }, "geometry": { "type": "Point", "coordinates": [1.45, 51.0] } },
+    { "type": "Feature", "properties": { "name": "Taiwan Strait", "detail": "China–Taiwan; a major container and geopolitical corridor." }, "geometry": { "type": "Point", "coordinates": [119.5, 24.5] } },
+    { "type": "Feature", "properties": { "name": "Strait of Sunda", "detail": "Java–Sumatra alternative to Malacca." }, "geometry": { "type": "Point", "coordinates": [105.9, -6.0] } },
+    { "type": "Feature", "properties": { "name": "Cape of Good Hope", "detail": "Southern Africa route when Suez/Red Sea is disrupted." }, "geometry": { "type": "Point", "coordinates": [18.47, -34.36] } },
+    { "type": "Feature", "properties": { "name": "Strait of Ormuz — Fujairah", "detail": "UAE bypass terminal east of Hormuz." }, "geometry": { "type": "Point", "coordinates": [56.34, 25.12] } },
+    { "type": "Feature", "properties": { "name": "Kerch Strait", "detail": "Sea of Azov–Black Sea; contested Ukraine/Russia." }, "geometry": { "type": "Point", "coordinates": [36.5, 45.3] } }
+  ]
+}
