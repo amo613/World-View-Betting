@@ -323,6 +323,20 @@ Fast resolving event markets on free sources (Truth Social posts, words in speec
 - [ ] Document it: /document event markets and optimistic resolution
 Spec [0017](../specs/0017-event-markets-optimistic-resolution/index.md)
 
+## Slice 10: Information and engagement (from spec 0019)
+
+### 21. Information and engagement wave · in-progress · GA · from spec 0019
+Makes the map to market loop visible and richer: the resolution readout before the trade, edge case rules, viewers, movers and hot sorts, pins by pool, duplicates guard, chart markers, outside odds, the AI track record, creator profiles, leaderboard, share cards, new resolvable feeds (space weather, storms, disasters, energy prices, launches, outbreaks, sanctions, ground stops, GPS interference, internet outages, OSINT channels), multi source medians, CII v4, watchlist and alerts, follows, watch areas, auto suggestions from breaking events, playback, analysis, a three model judge, a public API with MCP and embeds, a command palette, German and English, and conditional exits on chain. (basis: the research of 2026-09-26; the engineer asked for all of it except the two pre mainnet items.)
+**Done when:** every AC of spec 0019 is live on Railway with tests, and the engineer has clicked through each phase.
+- [x] Design it (spec): spec 0019
+- [ ] Build it
+   - [ ] Phase A: quick wins (AC-1 to AC-8)
+   - [ ] Phase B: market information (AC-9 to AC-17)
+   - [ ] Phase C: data (AC-18 to AC-22)
+   - [ ] Phase D: return loop (AC-23 to AC-25)
+   - [ ] Phase E: larger pieces (AC-26 to AC-32)
+Spec [0019](../specs/0019-information-and-engagement-wave/index.md)
+
 ## Deferred
 Out of scope for this build pass, kept so the plan stays honest.
 - **Analytics and error monitoring**: measure active bettors, volume and markets, and catch errors · needs a decision

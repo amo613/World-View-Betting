@@ -2,6 +2,7 @@
 // AC-23): the engine holds the admin and oracle keys and signs every admin chain
 // action (hold, reopen, takedown, dispute decision, escalation proposal); the web
 // route gates the admin, audits, and calls it with the shared secret. Server only.
+import { engineUrl } from "./engine";
 
 export class EngineAdminError extends Error {
   constructor(
@@ -18,7 +19,7 @@ function link(): { url: string; secret: string } {
   if (!secret)
     throw new EngineAdminError("ADMIN_ENGINE_SECRET is not set: the engine admin link is off", 503);
   return {
-    url: (process.env.ENGINE_HTTP_URL ?? "http://localhost:8080").replace(/\/$/, ""),
+    url: engineUrl(),
     secret,
   };
 }

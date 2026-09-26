@@ -47,6 +47,8 @@ import { registerMapIcons } from "./icons";
 import { popupAnchor, resolveClick, type CountryHit } from "./click";
 import { cardFields } from "./card-fields";
 import { pinFeatures } from "./pins";
+import { nightPolygon } from "./terminator";
+import type { MapView } from "./url-state";
 import { resolveFusion, type ClickedFeature } from "./fusion";
 import { MapCard } from "./MapCard";
 import type { MarketDraftSubmission } from "@/features/market-create/types";
@@ -79,6 +81,8 @@ const PINS_SRC = "gev-pins";
 const PINS_LYR = "gev-pins-lyr";
 const PINS_LBL = "gev-pins-lbl";
 const QUAKE_LBL = "gev-quake-lbl";
+const NIGHT_SRC = "gev-night";
+const NIGHT_LYR = "gev-night-lyr";
 const LABEL_FONT = ["Noto Sans Regular"];
 const ORBIT_MINUTES = 90;
 const MOVING = new Set<LayerId>(["flights", "ships", "satellites"]); // planes and ships dead-reckoned, satellites propagated (SGP4)
@@ -105,6 +109,12 @@ interface MapShellProps {
   focus?: { lat: number; lon: number; key: number } | null;
   /** Pixels the left HUD covers on wide screens; the readouts sit beside it. */
   leftInset?: number;
+  /** Where the map opens (a shared link's view, spec 0019 AC-6). */
+  initialView?: MapView | null;
+  /** The view after each move, for the shareable URL. */
+  onView?: (view: MapView) => void;
+  /** Shade the night side (spec 0019 AC-7). */
+  dayNight?: boolean;
 }
 
 /** What the pointer is over: a layer feature or a market pin, at screen x, y. */
@@ -273,7 +283,12 @@ export function MapShell({
   onRadio,
   focus = null,
   leftInset = 0,
+  initialView = null,
+  onView,
+  dayNight = true,
 }: MapShellProps) {
+  const viewRef = useRef(onView);
+  viewRef.current = onView;
   const [hover, setHover] = useState<Hover | null>(null);
   const [coord, setCoord] = useState<{ lat: number | null; lon: number | null }>({
     lat: null,
@@ -384,8 +399,8 @@ export function MapShell({
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: OPENFREEMAP_DARK,
-      center: INITIAL.center,
-      zoom: startZoom,
+      center: initialView ? [initialView.lon, initialView.lat] : INITIAL.center,
+      zoom: initialView?.zoom ?? startZoom,
       minZoom: 0.4,
       maxZoom: 18,
       maxPitch: 70,
@@ -455,6 +470,15 @@ export function MapShell({
         })
         .catch(() => {});
 
+      // The night side, below every data layer, refreshed each minute.
+      map.addSource(NIGHT_SRC, { type: "geojson", data: nightPolygon(new Date()) });
+      map.addLayer({
+        id: NIGHT_LYR,
+        type: "fill",
+        source: NIGHT_SRC,
+        layout: { visibility: dayNight ? "visible" : "none" },
+        paint: { "fill-color": "#000000", "fill-opacity": 0.3 },
+      });
       map.addSource("gev-graticule", { type: "geojson", data: graticule() });
       map.addLayer({
         id: "gev-graticule-lyr",
@@ -565,6 +589,10 @@ export function MapShell({
     });
 
     map.on("moveend", updateViewport);
+    map.on("moveend", () => {
+      const c = map.getCenter();
+      viewRef.current?.({ lon: c.lng, lat: c.lat, zoom: map.getZoom() });
+    });
     // Hover: the reticle names the nearest feature and a tooltip shows its key
     // numbers, once per animation frame however fast the pointer moves.
     let hoverFrame = 0;
@@ -686,6 +714,21 @@ export function MapShell({
     if (map.getLayer(QUAKE_LBL))
       map.setLayoutProperty(QUAKE_LBL, "visibility", active.has("quakes") ? "visible" : "none");
   }, [active, loaded]);
+
+  // The night shade: shown or hidden, and moved along every minute.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) return;
+    if (map.getLayer(NIGHT_LYR))
+      map.setLayoutProperty(NIGHT_LYR, "visibility", dayNight ? "visible" : "none");
+    if (!dayNight) return;
+    const id = setInterval(() => {
+      const src = map.getSource(NIGHT_SRC);
+      if (src && "setData" in src)
+        (src as { setData: (d: unknown) => void }).setData(nightPolygon(new Date()));
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [dayNight, loaded]);
 
   // The market pins follow the market list.
   useEffect(() => {

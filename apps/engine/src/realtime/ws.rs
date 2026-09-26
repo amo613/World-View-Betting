@@ -19,6 +19,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::mpsc;
 
 use super::bus::{Bus, Snapshot};
+use super::viewers::market_of;
 use super::{Channel, Update};
 
 const MAX_SUBSCRIPTIONS: usize = 64;
@@ -110,6 +111,8 @@ pub fn error_frame(code: u16, channel: &str, message: &str) -> String {
 async fn client(socket: WebSocket, bus: Bus) {
     let (mut sender, mut receiver) = socket.split();
     let mut subs: HashSet<String> = HashSet::new();
+    // The markets this connection counts as a viewer of (spec 0019 AC-1).
+    let mut watching: HashSet<u64> = HashSet::new();
     let mut rx = bus.subscribe();
     let (cmd_tx, mut cmd_rx) = mpsc::channel::<Vec<Cmd>>(64);
 
@@ -148,12 +151,23 @@ async fn client(socket: WebSocket, bus: Bus) {
                                 closed = sender.send(Message::Text(error_frame(429, &key, "too many subscriptions"))).await.is_err();
                             } else {
                                 subs.insert(key.clone());
+                                if let Some(id) = market_of(&key) {
+                                    if watching.insert(id) {
+                                        bus.viewer_change(id, true).await;
+                                    }
+                                }
                                 let snap = bus.snapshot(&key).await;
                                 closed = sender.send(Message::Text(snapshot_frame(&key, snap.as_ref()))).await.is_err();
                             }
                         }
                         Cmd::Unsubscribe(key) => {
                             subs.remove(&key);
+                            if let Some(id) = market_of(&key) {
+                                let still = subs.iter().any(|k| market_of(k) == Some(id));
+                                if !still && watching.remove(&id) {
+                                    bus.viewer_change(id, false).await;
+                                }
+                            }
                         }
                         Cmd::Ping => {
                             closed = sender.send(Message::Text(json!({ "type": "pong" }).to_string())).await.is_err();
@@ -203,6 +217,9 @@ async fn client(socket: WebSocket, bus: Bus) {
         }
     }
     reader.abort();
+    for id in watching {
+        bus.viewer_change(id, false).await;
+    }
 }
 
 #[cfg(test)]

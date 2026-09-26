@@ -237,6 +237,37 @@ const storm: Draw = (c, s) => {
   c.fill();
 };
 
+const aurora: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // A soft glow with a bright core: the oval reads as a band, not as pins.
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, s * 0.42);
+  g.addColorStop(0, c.fillStyle as string);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+  c.fill();
+};
+
+const alert: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // A warning triangle with a cut out exclamation mark.
+  c.beginPath();
+  c.moveTo(0, -s * 0.4);
+  c.lineTo(s * 0.42, s * 0.34);
+  c.lineTo(-s * 0.42, s * 0.34);
+  c.closePath();
+  c.fill();
+  c.globalCompositeOperation = "destination-out";
+  c.fillRect(-s * 0.04, -s * 0.14, s * 0.08, s * 0.28);
+  c.beginPath();
+  c.arc(0, s * 0.23, s * 0.05, 0, Math.PI * 2);
+  c.fill();
+  c.globalCompositeOperation = "source-over";
+};
+
 const aqi: Draw = (c, s) => {
   const m = s / 2;
   c.translate(m, m);
@@ -316,6 +347,8 @@ const GLYPHS: Record<string, Draw> = {
   eye,
   volcano,
   storm,
+  aurora,
+  alert,
   aqi,
   satellite,
   quote,

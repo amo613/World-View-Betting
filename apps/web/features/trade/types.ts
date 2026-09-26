@@ -70,6 +70,13 @@ export interface MarketInfo {
   traders: number;
   /** Outcome 0's chance in bps, one point per hour of the last 24 hours with a trade. */
   spark: number[];
+  /** Every outcome's chance (bps) after the last trade at least 1 hour and 24 hours
+   * ago; null when the market had no trade that early (it then started even). */
+  prices1h: number[] | null;
+  prices24h: number[] | null;
+  /** e6 traded and trades made in the last 6 hours. */
+  volume6h: bigint;
+  trades6h: number;
   proposal: LiveProposal | null;
 }
 

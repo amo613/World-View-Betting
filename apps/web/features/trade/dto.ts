@@ -36,7 +36,10 @@ export interface MarketViewDto {
   info?: MarketInfoDto;
 }
 
-type MarketInfoDto = Omit<MarketInfo, "volume24h"> & { volume24h: string };
+type MarketInfoDto = Omit<MarketInfo, "volume24h" | "volume6h"> & {
+  volume24h: string;
+  volume6h: string;
+};
 
 const settlementToDto = (s: Settlement): SettlementDto => ({
   payoutMode: s.payoutMode,
@@ -81,7 +84,9 @@ export const toDto = (m: MarketView): MarketViewDto => ({
     shares: p.shares.toString(),
     costBasis: p.costBasis.toString(),
   })),
-  info: m.info ? { ...m.info, volume24h: m.info.volume24h.toString() } : undefined,
+  info: m.info
+    ? { ...m.info, volume24h: m.info.volume24h.toString(), volume6h: m.info.volume6h.toString() }
+    : undefined,
 });
 
 export const fromDto = (d: MarketViewDto): MarketView => ({
@@ -109,5 +114,7 @@ export const fromDto = (d: MarketViewDto): MarketView => ({
     shares: BigInt(p.shares),
     costBasis: BigInt(p.costBasis),
   })),
-  info: d.info ? { ...d.info, volume24h: BigInt(d.info.volume24h) } : undefined,
+  info: d.info
+    ? { ...d.info, volume24h: BigInt(d.info.volume24h), volume6h: BigInt(d.info.volume6h ?? "0") }
+    : undefined,
 });

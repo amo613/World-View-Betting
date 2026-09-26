@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MARKET_STATUS, RESOLUTION_MODE } from "@gev/domain/program";
 import type { MarketView } from "@/features/trade/types";
-import { listMarkets, matchesQuery, timeLeft } from "./list";
+import { chanceMove, listMarkets, matchesQuery, timeLeft } from "./list";
 
 const NOW = 1_790_000_000;
 
@@ -34,6 +34,10 @@ const info = (over: Partial<NonNullable<MarketView["info"]>> = {}): MarketView["
   volume24h: 0n,
   traders: 0,
   spark: [],
+  prices1h: null,
+  prices24h: null,
+  volume6h: 0n,
+  trades6h: 0,
   proposal: null,
   ...over,
 });
@@ -80,5 +84,34 @@ describe("market list", () => {
     expect(timeLeft(NOW + 86_400 + 13 * 3_600, NOW)).toBe("1d 13h");
     expect(timeLeft(NOW + 45 * 60, NOW)).toBe("45m");
     expect(timeLeft(NOW - 1, NOW)).toBeNull();
+  });
+
+  it("measures a move against the price a day ago, or an even start without one", () => {
+    expect(chanceMove([6_200, 3_800], [5_000, 5_000])).toBe(1_200);
+    expect(chanceMove([7_000, 3_000], null)).toBe(2_000);
+    expect(chanceMove([2_500, 2_500, 5_000], [3_333, 3_333, 3_334])).toBe(1_666);
+  });
+
+  it("ranks movers by their 24 hour move and hot markets by 6 hour volume, skipping thin pools", () => {
+    const pool = 50_000_000n;
+    // q of 3 to 1 gives 90 % Yes (q squared over the sum of squares).
+    const mover = market("1", {
+      poolAmount: pool,
+      q: [3_000_000n, 1_000_000n],
+      info: info({ volume24h: 1n, prices24h: [5_000, 5_000] }),
+    });
+    const calm = market("2", {
+      poolAmount: pool,
+      info: info({ volume24h: 1n, prices24h: [5_000, 5_000] }),
+    });
+    const thin = market("3", {
+      q: [3_000_000n, 1_000_000n],
+      info: info({ volume24h: 1n, prices24h: [5_000, 5_000] }),
+    });
+    const hot = market("4", { poolAmount: pool, info: info({ volume6h: 9n, trades6h: 3 }) });
+    const warm = market("5", { poolAmount: pool, info: info({ volume6h: 2n, trades6h: 8 }) });
+    const all = [calm, thin, mover, hot, warm];
+    expect(listMarkets(all, "", "all", NOW, "movers").map((m) => m.marketId)).toEqual(["1", "2"]);
+    expect(listMarkets(all, "", "all", NOW, "hot").map((m) => m.marketId)).toEqual(["4", "5"]);
   });
 });

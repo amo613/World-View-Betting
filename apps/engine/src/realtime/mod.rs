@@ -7,6 +7,7 @@
 pub mod bus;
 pub mod healing;
 pub mod mapcache;
+pub mod viewers;
 pub mod ws;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]

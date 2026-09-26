@@ -524,6 +524,12 @@ async fn run(cfg: EngineConfig) {
                 cfg.truth_poll_secs,
             ));
             // Publish approved drafts (community and AI) as markets on chain (spec 0008/0009).
+            // Markets opened before edge cases existed get their kind's defaults (spec 0019 AC-2).
+            match publish::backfill_edge_cases(&db).await {
+                Ok(n) if n > 0 => tracing::info!(markets = n, "edge cases backfilled"),
+                Ok(_) => {}
+                Err(e) => tracing::warn!(error = %e, "edge cases backfill failed"),
+            }
             tokio::spawn(publish::run(
                 db.clone(),
                 gateway.clone(),
@@ -599,6 +605,7 @@ async fn run(cfg: EngineConfig) {
         .merge(
             Router::new()
                 .route("/ws", get(realtime::ws::ws_handler))
+                .route("/viewers", get(viewers))
                 .with_state(bus),
         )
         .merge(
@@ -1140,6 +1147,16 @@ async fn templates_validate(Json(req): Json<TemplateValidateRequest>) -> (Status
             Json(json!({ "valid": false, "error": e.to_string() })),
         ),
     }
+}
+
+/// GET /viewers: every market's live viewer count (spec 0019 AC-1), keyed by market id.
+async fn viewers(State(bus): State<Bus>) -> Json<Value> {
+    let counts: serde_json::Map<String, Value> = bus
+        .viewer_counts()
+        .into_iter()
+        .map(|(id, n)| (id.to_string(), json!(n)))
+        .collect();
+    Json(Value::Object(counts))
 }
 
 async fn health() -> Json<Value> {

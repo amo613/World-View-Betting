@@ -63,6 +63,10 @@ interface MarketRow {
   volume_24h: string | null;
   traders: number | null;
   spark: (number | null)[] | null;
+  prices_1h: number[] | null;
+  prices_24h: number[] | null;
+  volume_6h: string | null;
+  trades_6h: number | null;
   proposal: { status: string; outcome: number; endsAt: string | number | null } | null;
 }
 
@@ -126,6 +130,10 @@ function toView(r: MarketRow): MarketView | null {
       volume24h: big(r.volume_24h),
       traders: r.traders ?? 0,
       spark: (r.spark ?? []).filter((v): v is number => typeof v === "number"),
+      prices1h: r.prices_1h,
+      prices24h: r.prices_24h,
+      volume6h: big(r.volume_6h),
+      trades6h: r.trades_6h ?? 0,
       proposal: liveProposal(r.proposal),
     },
   };
@@ -170,6 +178,14 @@ export async function listMarkets(
                 select date_trunc('hour', t.created_at) as h,
                        (array_agg((t.prices_after->>0)::int order by t.created_at desc))[1] as p
                 from trades t where t.market_id = m.id and t.created_at > now() - interval '24 hours' group by 1) x) as spark,
+             (select t.prices_after from trades t where t.market_id = m.id
+                and t.created_at <= now() - interval '1 hour' order by t.created_at desc limit 1) as prices_1h,
+             (select t.prices_after from trades t where t.market_id = m.id
+                and t.created_at <= now() - interval '24 hours' order by t.created_at desc limit 1) as prices_24h,
+             (select coalesce(sum(t.cost), 0)::text from trades t
+                where t.market_id = m.id and t.created_at > now() - interval '6 hours') as volume_6h,
+             (select count(*)::int from trades t
+                where t.market_id = m.id and t.created_at > now() - interval '6 hours') as trades_6h,
              (select json_build_object('status', pr.status::text, 'outcome', pr.outcome_index,
                                        'endsAt', extract(epoch from pr.challenge_ends_at)::bigint)
                 from market_proposals pr where pr.market_id = m.id order by pr.round desc limit 1) as proposal

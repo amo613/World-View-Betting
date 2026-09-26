@@ -246,6 +246,29 @@ export function ResolutionPanel({
           {view.rulesText}
         </div>
       )}
+      {view.edgeCases.length > 0 && (
+        <details className="group text-[12px]">
+          <summary className="cursor-pointer select-none font-data text-[11px] uppercase tracking-[0.08em] text-content-muted hover:text-content">
+            What happens if
+          </summary>
+          <dl className="mt-1.5 grid gap-1.5">
+            {view.edgeCases.map((e) => (
+              <div key={e.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+                <dt className="text-content">{e.label}</dt>
+                <dd
+                  className={cn(
+                    "text-right font-data text-[11px]",
+                    e.action === "not_applicable" ? "text-content-faint" : "text-content",
+                  )}
+                >
+                  {e.outcome}
+                </dd>
+                <dd className="col-span-2 leading-snug text-content-faint">{e.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
 
       {p && (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">

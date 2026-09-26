@@ -536,6 +536,24 @@ async fn write_rows(
     )
     .await
     .map_err(|e| e.to_string())?;
+    // What happens in edge cases (spec 0019 AC-2): the agent's checked answer, else the
+    // defaults of the market's kind.
+    let (kind, cancel): (String, String) = {
+        let row = c
+            .query_one(
+                "SELECT coalesce(kind::text, ''), coalesce(cancel_rule::text, 'void') FROM markets WHERE id = $1",
+                &[&id],
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+        (row.get(0), row.get(1))
+    };
+    c.execute(
+        "UPDATE markets m SET edge_cases = coalesce(d.edge_cases, $3) FROM market_drafts d WHERE m.id = $1 AND d.id = $2",
+        &[&id, &d.id, &crate::agent::edge_cases::defaults(&kind, &cancel)],
+    )
+    .await
+    .map_err(|e| e.to_string())?;
     // The binding's feed must exist as a catalog row (FK) and is live: it just answered the probe.
     c.execute(
         "INSERT INTO feeds (source, name, adapter_status) VALUES ($1, $1, 'live') ON CONFLICT (source) DO UPDATE SET adapter_status = 'live'",
@@ -597,6 +615,30 @@ pub fn kind_of_source(source: &str) -> Option<&'static str> {
 
 fn hex_of(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Give every market without edge cases its kind's defaults (spec 0019 AC-2): the
+/// markets opened before the field existed. Idempotent; runs once at startup.
+pub async fn backfill_edge_cases(db: &Db) -> Result<u64, tokio_postgres::Error> {
+    let rows = db
+        .client()
+        .query(
+            "SELECT id, coalesce(kind::text, ''), coalesce(cancel_rule::text, 'void') FROM markets WHERE edge_cases IS NULL",
+            &[],
+        )
+        .await?;
+    let mut n = 0;
+    for r in rows {
+        let (id, kind, cancel): (i64, String, String) = (r.get(0), r.get(1), r.get(2));
+        n += db
+            .client()
+            .execute(
+                "UPDATE markets SET edge_cases = $2 WHERE id = $1 AND edge_cases IS NULL",
+                &[&id, &crate::agent::edge_cases::defaults(&kind, &cancel)],
+            )
+            .await?;
+    }
+    Ok(n)
 }
 
 /// Every `every`, publish the approved drafts (a handful at a time, oldest first).

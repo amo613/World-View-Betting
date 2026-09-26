@@ -33,7 +33,8 @@ export default tseslint.config(
   // lib/chain-reads.ts, the session route) and the admin's reserve view (spec 0018
   // AC-3: lib/reserve.ts, the treasury route), and the admin write link to the
   // engine that signs admin chain actions (spec 0017 AC-17: lib/engine-admin.ts),
-  // and the browser's read only RPC for Privy's wallet screens (app/api/rpc).
+  // and the browser's read only RPC for Privy's wallet screens (app/api/rpc), and
+  // the engine's own live viewer counts over the private network (spec 0019 AC-1).
   // This is the only gate.
   {
     files: ["apps/web/app/api/**/*.ts", "apps/web/lib/**/*.ts"],
@@ -46,6 +47,7 @@ export default tseslint.config(
       "apps/web/app/api/geocode/route.ts",
       "apps/web/app/api/radio/**",
       "apps/web/app/api/rpc/route.ts",
+      "apps/web/app/api/markets/viewers/route.ts",
       "apps/web/lib/tx.ts",
       "apps/web/lib/execute.ts",
       "apps/web/lib/chain-ingest.ts",

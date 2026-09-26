@@ -7,6 +7,7 @@
 //! decisions are the pure `rules`; this module only reads, sends and mirrors.
 pub mod admin;
 pub mod drafts;
+pub mod edge_cases;
 pub mod events;
 pub mod evidence;
 pub mod hints;

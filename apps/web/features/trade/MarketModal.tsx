@@ -6,12 +6,14 @@
 import { fromE6, MARKET_STATUS } from "@gev/domain/program";
 import { Check, Copy, MapPin, X } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { PriceChart } from "@/components/chart/PriceChart";
+import { PriceChart, type ChartMark } from "@/components/chart/PriceChart";
 import { isYesNo, toneText } from "@/components/trade/palette";
 import { cn } from "@/lib/cn";
 import { MarketChat } from "@/features/chat/MarketChat";
 import { ModeBadge, ProposalChip } from "@/features/markets/ModeBadge";
 import { pricesOf, timeLeft } from "@/features/markets/list";
+import { flashClass, urgencyClass, useFlash } from "@/features/markets/live";
+import { useRealtimeChannel } from "@/features/realtime/useMarketChannel";
 import { ResolutionPanel } from "@/features/resolution/ResolutionPanel";
 import { LiveTrades } from "./LiveTrades";
 import type { FeeRates } from "./quote";
@@ -64,6 +66,7 @@ export function MarketModal({
   session,
   onClose,
   onShowOnMap,
+  myTrades = [],
 }: {
   market: MarketView;
   fees: FeeRates;
@@ -75,6 +78,8 @@ export function MarketModal({
   session: { until: number | null; fallbackReason: string | null };
   onClose: () => void;
   onShowOnMap?: (lat: number, lon: number) => void;
+  /** The viewer's own trades in this market, marked on the chart (spec 0019 AC-5). */
+  myTrades?: ChartMark[];
 }) {
   const [range, setRange] = useState<TickRange>("24h");
   const [tradeTick, setTradeTick] = useState(0);
@@ -88,6 +93,11 @@ export function MarketModal({
     tradeTick,
   );
   const onLiveTrade = useCallback(() => setTradeTick((n) => n + 1), []);
+  const viewersLive = useRealtimeChannel<{ count?: number }>({
+    kind: "marketViewers",
+    marketId: market.marketId,
+  });
+  const viewers = viewersLive.latest?.count ?? 0;
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -106,6 +116,7 @@ export function MarketModal({
   const headline = isYesNo(labels) ? 0 : leader;
   const spark = market.info?.spark ?? [];
   const change = spark.length >= 2 ? Math.round(((spark.at(-1) ?? 0) - (spark[0] ?? 0)) / 100) : 0;
+  const flash = useFlash(prices[headline]);
   const crumbs = ["Markets", market.info?.category, market.info?.country].filter(Boolean);
   const hasPlace = typeof market.latitude === "number" && typeof market.longitude === "number";
   const closes =
@@ -199,7 +210,9 @@ export function MarketModal({
 
         <div className="grid grid-cols-2 border-b border-hairline md:grid-cols-5">
           <Stat label={isYesNo(labels) ? "Yes chance" : `${labels[headline] ?? "Leader"}`}>
-            <span className={toneText(labels, headline)}>
+            <span
+              className={cn("rounded-[2px] px-0.5", toneText(labels, headline), flashClass(flash))}
+            >
               {Math.round((prices[headline] ?? 0) / 100)}%
             </span>
             {change !== 0 && (
@@ -213,8 +226,26 @@ export function MarketModal({
             <span className="text-[12px] font-normal text-content-muted"> tUSDC</span>
           </Stat>
           <Stat label="Volume 24h">{amount(market.info?.volume24h ?? 0n)}</Stat>
-          <Stat label="Traders">{market.info?.traders ?? 0}</Stat>
-          <Stat label="Closes in">{closes}</Stat>
+          <Stat label="Traders">
+            {market.info?.traders ?? 0}
+            {viewers >= 2 && (
+              <span className="text-[12px] font-normal text-content-muted">
+                {" "}
+                · {viewers} watching
+              </span>
+            )}
+          </Stat>
+          <Stat label="Closes in">
+            <span
+              className={
+                market.status === MARKET_STATUS.OPEN && market.tradingClosesAt - now < 3_600
+                  ? urgencyClass(market.tradingClosesAt, now)
+                  : ""
+              }
+            >
+              {closes}
+            </span>
+          </Stat>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
@@ -250,7 +281,7 @@ export function MarketModal({
               {loading && ticks.length === 0 ? (
                 <div className="h-40 animate-pulse rounded-panel bg-surface" aria-hidden />
               ) : (
-                <PriceChart ticks={ticks} outcomeLabels={labels} />
+                <PriceChart ticks={ticks} outcomeLabels={labels} marks={myTrades} />
               )}
             </section>
 

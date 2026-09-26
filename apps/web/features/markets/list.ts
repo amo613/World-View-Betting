@@ -13,7 +13,17 @@ export const FILTERS: { id: ListFilter; label: string }[] = [
   { id: "map", label: "On the map" },
 ];
 
+export type ListSort = "busy" | "movers" | "hot";
+
+export const SORTS: { id: ListSort; label: string }[] = [
+  { id: "busy", label: "Busy" },
+  { id: "movers", label: "Movers" },
+  { id: "hot", label: "Hot" },
+];
+
 const DAY = 86_400;
+/** Thin pools move on pennies: movers and hot need this much in the pot (e6). */
+export const MIN_RANKED_POOL = 20_000_000n;
 
 export const isOptimistic = (m: MarketView): boolean =>
   m.resolutionMode === RESOLUTION_MODE.optimistic;
@@ -54,14 +64,55 @@ function passes(m: MarketView, filter: ListFilter, now: number): boolean {
   }
 }
 
-/** Tradable markets first (the busiest, then the soonest to close), then closed
- * ones awaiting a result, then settled ones. "Ending soon" orders by close time. */
+/** The largest chance change of any outcome since `before` (bps, absolute); a
+ * market without a trade that early is measured from an even start. */
+export function chanceMove(now: number[], before: number[] | null): number {
+  const base = before ?? now.map(() => Math.round(10_000 / Math.max(1, now.length)));
+  return now.reduce((max, p, i) => Math.max(max, Math.abs(p - (base[i] ?? 0))), 0);
+}
+
+/** The signed 24 hour change of the headline outcome (outcome 0) in bps. */
+export function change24h(m: MarketView): number {
+  const now = pricesOf(m);
+  const before = m.info?.prices24h ?? null;
+  const base = before?.[0] ?? Math.round(10_000 / Math.max(1, now.length));
+  return (now[0] ?? 0) - base;
+}
+
+function ranked(m: MarketView): boolean {
+  return m.poolAmount + m.bonusAmount >= MIN_RANKED_POOL;
+}
+
+/** Busy: tradable markets first (the busiest, then the soonest to close), then
+ * closed ones awaiting a result, then settled ones; "Ending soon" orders by close
+ * time. Movers: the largest 24 hour, then 1 hour, chance change among markets
+ * traded in the last day. Hot: the most volume, then trades, of the last 6 hours. */
 export function listMarkets(
   markets: MarketView[],
   query: string,
   filter: ListFilter,
   now: number,
+  sort: ListSort = "busy",
 ): MarketView[] {
+  const shown = markets.filter((m) => passes(m, filter, now) && matchesQuery(m, query));
+  if (sort === "movers") {
+    const move = (m: MarketView, before: number[] | null) => chanceMove(pricesOf(m), before);
+    return shown
+      .filter((m) => ranked(m) && (m.info?.volume24h ?? 0n) > 0n)
+      .sort(
+        (a, b) =>
+          move(b, b.info?.prices24h ?? null) - move(a, a.info?.prices24h ?? null) ||
+          move(b, b.info?.prices1h ?? null) - move(a, a.info?.prices1h ?? null),
+      );
+  }
+  if (sort === "hot") {
+    return shown
+      .filter((m) => ranked(m) && (m.info?.trades6h ?? 0) > 0)
+      .sort((a, b) => {
+        const v = (b.info?.volume6h ?? 0n) - (a.info?.volume6h ?? 0n);
+        return v !== 0n ? (v > 0n ? 1 : -1) : (b.info?.trades6h ?? 0) - (a.info?.trades6h ?? 0);
+      });
+  }
   const rank = (m: MarketView) =>
     isTradable(m, now)
       ? 0
@@ -69,17 +120,15 @@ export function listMarkets(
         ? 2
         : 1;
   const volume = (m: MarketView) => m.info?.volume24h ?? 0n;
-  return markets
-    .filter((m) => passes(m, filter, now) && matchesQuery(m, query))
-    .sort((a, b) => {
-      const r = rank(a) - rank(b);
-      if (r !== 0) return r;
-      if (filter !== "ending") {
-        const v = volume(b) - volume(a);
-        if (v !== 0n) return v > 0n ? 1 : -1;
-      }
-      return a.tradingClosesAt - b.tradingClosesAt;
-    });
+  return shown.sort((a, b) => {
+    const r = rank(a) - rank(b);
+    if (r !== 0) return r;
+    if (filter !== "ending") {
+      const v = volume(b) - volume(a);
+      if (v !== 0n) return v > 0n ? 1 : -1;
+    }
+    return a.tradingClosesAt - b.tradingClosesAt;
+  });
 }
 
 /** "14h 22m", "1d 13h", "45m", or null once past. */

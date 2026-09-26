@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import type { ResolutionDto } from "@/features/resolution/dto";
+import { edgeCasesOf } from "@/features/resolution/types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ interface Row {
     cancel_rule: ResolutionDto["cancelRule"];
     void_reason: string | null;
     event: { title: string; starts_at: number | string; status: string } | null;
+    edge_cases: unknown;
   } | null;
   proposal: {
     id: string;
@@ -65,13 +67,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   try {
     row = (
       await getDb().execute(sql`
-        with m as (select id, kind, resolution_mode, rules_text, deadline_kind, cancel_rule, scheduled_event_id from markets where market_id = ${id}::numeric),
+        with m as (select id, kind, resolution_mode, rules_text, deadline_kind, cancel_rule, scheduled_event_id, edge_cases from markets where market_id = ${id}::numeric),
         p as (
           select p.* from market_proposals p join m on m.id = p.market_id order by p.round desc limit 1
         )
         select
           (select json_build_object('kind', m.kind::text, 'mode', m.resolution_mode::text, 'rules_text', m.rules_text,
-                  'deadline_kind', m.deadline_kind::text, 'cancel_rule', m.cancel_rule::text,
+                  'deadline_kind', m.deadline_kind::text, 'cancel_rule', m.cancel_rule::text, 'edge_cases', m.edge_cases,
                   'void_reason', (select r.void_reason::text from resolutions r where r.market_id = m.id),
                   'event', (select json_build_object('title', e.title, 'starts_at', extract(epoch from e.starts_at)::bigint, 'status', e.status::text)
                             from scheduled_events e where e.id = m.scheduled_event_id)) from m) as market,
@@ -109,6 +111,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     event: m.event
       ? { title: m.event.title, startsAt: Number(m.event.starts_at), status: m.event.status }
       : null,
+    edgeCases: edgeCasesOf(m.edge_cases),
     proposal: p
       ? {
           round: p.round,

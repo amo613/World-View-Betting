@@ -40,6 +40,49 @@ export interface EvidenceView {
   note: string | null;
 }
 
+/** What the market does in one edge case (spec 0019 AC-2). */
+export type EdgeAction = "resolve_no" | "void" | "next_value" | "wait" | "admin" | "not_applicable";
+
+export interface EdgeCase {
+  key: string;
+  /** "If a person dies" */
+  label: string;
+  action: EdgeAction;
+  /** "Resolves No" */
+  outcome: string;
+  note: string;
+}
+
+const EDGE_CASES: [string, string][] = [
+  ["death", "If a person dies"],
+  ["postponement", "If the event is postponed"],
+  ["source_outage", "If the source goes down"],
+  ["revision", "If the figure is revised"],
+  ["ambiguity", "If the result is unclear"],
+];
+
+const EDGE_OUTCOMES: Record<EdgeAction, string> = {
+  resolve_no: "Resolves No",
+  void: "Voided, refunded",
+  next_value: "The next reading counts",
+  wait: "Waits for the source",
+  admin: "The admin decides",
+  not_applicable: "Does not apply",
+};
+
+/** The five edge cases in a fixed order, from the market's `edge_cases` column;
+ * a missing or malformed case is left out. */
+export function edgeCasesOf(raw: unknown): EdgeCase[] {
+  if (!raw || typeof raw !== "object") return [];
+  const obj = raw as Record<string, { action?: unknown; note?: unknown } | undefined>;
+  return EDGE_CASES.flatMap(([key, label]) => {
+    const c = obj[key];
+    const action = c?.action as EdgeAction | undefined;
+    if (!action || !(action in EDGE_OUTCOMES) || typeof c?.note !== "string") return [];
+    return [{ key, label, action, outcome: EDGE_OUTCOMES[action], note: c.note }];
+  });
+}
+
 export interface ResolutionView {
   kind: string | null;
   mode: "direct" | "optimistic";
@@ -49,6 +92,8 @@ export interface ResolutionView {
   voidReason: string | null;
   /** The scheduled event a scheduled_event market rides on (AC-3). */
   event: { title: string; startsAt: number; status: string } | null;
+  /** What happens in the edge cases (spec 0019 AC-2). */
+  edgeCases: EdgeCase[];
   proposal: ProposalView | null;
   dispute: DisputeView | null;
   evidence: EvidenceView[];

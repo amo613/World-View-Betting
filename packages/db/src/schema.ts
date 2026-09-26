@@ -324,6 +324,7 @@ export const markets = pgTable(
     kind: marketKind("kind"),
     resolutionMode: resolutionMode("resolution_mode").notNull().default("direct"),
     rulesText: text("rules_text"),
+    edgeCases: jsonb("edge_cases"), // spec 0019 AC-2: the five edge cases, action and note each
     deadlineKind: deadlineKind("deadline_kind"),
     cancelRule: cancelRule("cancel_rule"),
     // The event a scheduled_event market rides on (spec 0017 AC-3, drizzle/0009).
@@ -592,6 +593,7 @@ export const marketDrafts = pgTable(
     kind: marketKind("kind"),
     resolutionMode: resolutionMode("resolution_mode"),
     rulesText: text("rules_text"),
+    edgeCases: jsonb("edge_cases"), // spec 0019 AC-2: the five edge cases, action and note each
     deadlineKind: deadlineKind("deadline_kind"),
     cancelRule: cancelRule("cancel_rule"),
     userQuestion: text("user_question"),

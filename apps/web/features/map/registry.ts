@@ -26,6 +26,9 @@ export type LayerId =
   | "cameras"
   | "volcanoes"
   | "storms"
+  | "cyclones"
+  | "disasters"
+  | "aurora"
   | "airquality"
   | "satellites"
   | "quotes";
@@ -170,7 +173,7 @@ export const LAYERS: LayerConfig[] = [
     source: {
       kind: "dynamic",
       endpoint: "/api/map/instability",
-      attribution: "GEV instability index (ACLED, USGS, FIRMS)",
+      attribution: "GEV instability index (UCDP, GDELT, Jev ratings, USGS, FIRMS)",
     },
     color: RED,
     zoom: [0, 20],
@@ -311,6 +314,50 @@ export const LAYERS: LayerConfig[] = [
     zoom: [0, 20],
     pointCap: 300,
     linkRadiusM: 200_000,
+    defaultOn: false,
+    status: "live",
+  },
+  // Spec 0019 AC-4: tropical cyclones, disaster alerts and the auroral oval.
+  {
+    id: "cyclones",
+    label: "Tropical cyclones",
+    archetype: "point",
+    source: { kind: "dynamic", endpoint: "/api/map/cyclones", attribution: "NOAA NHC" },
+    color: VIOLET,
+    zoom: [0, 20],
+    pointCap: 100,
+    linkRadiusM: 300_000,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "disasters",
+    label: "Disaster alerts",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/disasters",
+      attribution: "GDACS (EC JRC, UN OCHA)",
+    },
+    color: [74, 222, 128, 220],
+    zoom: [0, 20],
+    pointCap: 400,
+    linkRadiusM: 200_000,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "aurora",
+    label: "Space weather",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/aurora",
+      attribution: "NOAA SWPC (OVATION, Kp)",
+    },
+    color: [45, 212, 191, 200],
+    zoom: [0, 20],
+    pointCap: 4000,
     defaultOn: false,
     status: "live",
   },

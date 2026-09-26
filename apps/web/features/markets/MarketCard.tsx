@@ -7,7 +7,8 @@ import { isYesNo, toneBg, toneText } from "@/components/trade/palette";
 import { cn } from "@/lib/cn";
 import type { MarketView } from "@/features/trade/types";
 import { ModeBadge, ProposalChip } from "./ModeBadge";
-import { isTradable, pricesOf, timeLeft } from "./list";
+import { change24h, isTradable, pricesOf, timeLeft } from "./list";
+import { urgencyClass } from "./live";
 
 const amount = (e6: bigint) =>
   fromE6(e6).toLocaleString(undefined, { maximumFractionDigits: fromE6(e6) >= 1000 ? 0 : 2 });
@@ -25,11 +26,14 @@ export function MarketCard({
   now,
   selected,
   onOpen,
+  viewers = 0,
 }: {
   market: MarketView;
   now: number;
   selected: boolean;
   onOpen: (id: string) => void;
+  /** Live viewers (spec 0019 AC-1); shown from 2. */
+  viewers?: number;
 }) {
   const prices = pricesOf(m);
   const labels = m.outcomeLabels;
@@ -37,6 +41,7 @@ export function MarketCard({
   const where = [m.info?.category, m.info?.country].filter(Boolean).join(" · ");
   const spark = m.info?.spark ?? [];
   const tradable = isTradable(m, now);
+  const move = Math.round(change24h(m) / 100);
   return (
     <button
       type="button"
@@ -58,7 +63,12 @@ export function MarketCard({
             {where}
           </span>
         )}
-        <span className="ml-auto shrink-0 font-data text-[11px] tabular-nums text-content-muted">
+        <span
+          className={cn(
+            "ml-auto shrink-0 font-data text-[11px] tabular-nums",
+            tradable ? urgencyClass(m.tradingClosesAt, now) : "text-content-muted",
+          )}
+        >
           {stateLine(m, now)}
         </span>
       </span>
@@ -73,6 +83,11 @@ export function MarketCard({
               <span className="text-yes">Yes {pct(prices[0] ?? 0)}</span>
               <span className="text-content-faint"> · </span>
               <span className="text-no">No {pct(prices[1] ?? 0)}</span>
+              {move !== 0 && (m.info?.volume24h ?? 0n) > 0n && (
+                <span className={cn("ml-1.5 text-[11px]", move > 0 ? "text-yes" : "text-no")}>
+                  {move > 0 ? "▲" : "▼"} {Math.abs(move)}
+                </span>
+              )}
             </>
           ) : (
             <span className={toneText(labels, leader)}>
@@ -98,6 +113,7 @@ export function MarketCard({
             {m.info.traders} trader{m.info.traders === 1 ? "" : "s"}
           </span>
         )}
+        {viewers >= 2 && <span className="text-content">{viewers} watching</span>}
       </span>
     </button>
   );

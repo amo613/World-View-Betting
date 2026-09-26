@@ -89,6 +89,30 @@
   }
 }
 
+/* A chance that just moved (spec 0019 AC-5). */
+@keyframes gev-flash-up {
+  from {
+    background-color: rgba(63, 178, 127, 0.35);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes gev-flash-down {
+  from {
+    background-color: rgba(229, 83, 75, 0.35);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.gev-flash-up {
+  animation: gev-flash-up 0.9s ease-out;
+}
+.gev-flash-down {
+  animation: gev-flash-down 0.9s ease-out;
+}
+
 /* --- HUD over the globe (spec 0016 UI direction) ------------------------------ */
 @layer components {
   /* A HUD surface: the graphite surface at ~92% over the globe with a hairline. */

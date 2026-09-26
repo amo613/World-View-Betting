@@ -50,12 +50,22 @@ export const LAYER_GLYPH: Partial<Record<LayerId, { glyph: string; rotates?: boo
   cameras: { glyph: "camera" },
   volcanoes: { glyph: "volcano" },
   storms: { glyph: "storm" },
+  cyclones: { glyph: "storm" },
+  disasters: { glyph: "alert" },
+  aurora: { glyph: "aurora" },
   airquality: { glyph: "aqi" },
   satellites: { glyph: "satellite" },
   quotes: { glyph: "quote" },
 };
 
-/** Icon specs (name, glyph, solid color) for every glyph layer, for addImage. */
+/** GDACS alert colors (spec 0019 AC-4); green is the layer's own icon. */
+export const ALERT_RGB: Record<"orange" | "red", string> = {
+  orange: "rgb(251,146,60)",
+  red: "rgb(239,68,68)",
+};
+
+/** Icon specs (name, glyph, solid color) for every glyph layer, for addImage,
+ * plus the orange and red disaster alert variants. */
 export function iconSpecs(): IconSpec[] {
   const specs: IconSpec[] = [];
   for (const config of LAYERS) {
@@ -63,6 +73,8 @@ export function iconSpecs(): IconSpec[] {
     if (g)
       specs.push({ name: iconNameFor(config.id), glyph: g.glyph, color: rgbSolid(config.color) });
   }
+  for (const [level, color] of Object.entries(ALERT_RGB))
+    specs.push({ name: `${iconNameFor("disasters")}-${level}`, glyph: "alert", color });
   return specs;
 }
 
@@ -143,31 +155,70 @@ export function symbolLayout(config: LayerConfig): SymbolLayerSpecification["lay
           8,
           1.5,
         ] as unknown as DataDrivenPropertyValueSpecification<number>)
-      : config.id === "conflict"
+      : config.id === "aurora"
         ? ([
             "interpolate",
             ["linear"],
-            ["zoom"],
-            2,
-            ["*", 0.45, DEATHS_SCALE],
-            6,
-            ["*", 0.7, DEATHS_SCALE],
-            12,
-            ["*", 1.0, DEATHS_SCALE],
+            ["coalesce", ["get", "_aurora"], 10],
+            10,
+            0.5,
+            50,
+            1.1,
+            90,
+            1.6,
           ] as unknown as DataDrivenPropertyValueSpecification<number>)
-        : ([
-            "interpolate",
-            ["linear"],
-            ["zoom"],
-            2,
-            0.45,
-            6,
-            0.7,
-            12,
-            1.0,
-          ] as unknown as DataDrivenPropertyValueSpecification<number>);
+        : config.id === "cyclones"
+          ? ([
+              "+",
+              0.6,
+              ["*", 0.14, ["coalesce", ["get", "_cat"], 0]],
+            ] as unknown as DataDrivenPropertyValueSpecification<number>)
+          : config.id === "disasters"
+            ? ([
+                "match",
+                ["get", "_alert"],
+                "red",
+                1.0,
+                "orange",
+                0.8,
+                0.55,
+              ] as unknown as DataDrivenPropertyValueSpecification<number>)
+            : config.id === "conflict"
+              ? ([
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  2,
+                  ["*", 0.45, DEATHS_SCALE],
+                  6,
+                  ["*", 0.7, DEATHS_SCALE],
+                  12,
+                  ["*", 1.0, DEATHS_SCALE],
+                ] as unknown as DataDrivenPropertyValueSpecification<number>)
+              : ([
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  2,
+                  0.45,
+                  6,
+                  0.7,
+                  12,
+                  1.0,
+                ] as unknown as DataDrivenPropertyValueSpecification<number>);
   const layout: SymbolLayerSpecification["layout"] = {
-    "icon-image": iconNameFor(config.id),
+    "icon-image":
+      config.id === "disasters"
+        ? ([
+            "match",
+            ["get", "_alert"],
+            "red",
+            `${iconNameFor("disasters")}-red`,
+            "orange",
+            `${iconNameFor("disasters")}-orange`,
+            iconNameFor("disasters"),
+          ] as unknown as DataDrivenPropertyValueSpecification<string>)
+        : iconNameFor(config.id),
     "icon-allow-overlap": true,
     "icon-ignore-placement": true,
     "icon-size": size,
@@ -267,6 +318,9 @@ export function responseToFeatureCollection(res: MapLayerResponse): FeatureColle
               : null,
           _speed: num(meta.speedKts) ?? 0,
           _deaths: num(meta.deaths_best) ?? 0,
+          _aurora: num(meta.aurora_pct) ?? 0,
+          _cat: num(meta.category) ?? 0,
+          _alert: typeof meta.alert === "string" ? meta.alert : null,
         },
       });
     }

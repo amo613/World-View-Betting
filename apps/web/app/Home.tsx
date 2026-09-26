@@ -5,6 +5,8 @@ import { StatusBar, type FreshnessSummary } from "@/components/hud/StatusBar";
 import { NewsTicker } from "@/components/hud/NewsTicker";
 import { NavRail, type Nav } from "@/components/hud/NavRail";
 import { LayerRail } from "@/components/hud/LayerRail";
+import { Legend } from "@/components/hud/Legend";
+import { readUrlState, writeUrlState, type MapView } from "@/features/map/url-state";
 import { PanelHost } from "@/components/hud/PanelHost";
 import { MarketModal } from "@/features/trade/MarketModal";
 import { MarketsColumn } from "@/features/markets/MarketsColumn";
@@ -42,6 +44,7 @@ const COLUMN_PX = 372;
 
 const LAYERS_KEY = "gev.activeLayers";
 const MODE_KEY = "gev.mapMode";
+const DAYNIGHT_KEY = "gev.dayNight";
 
 const MapShell = dynamic(() => import("@/features/map/MapShell").then((m) => m.MapShell), {
   ssr: false,
@@ -74,20 +77,58 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [freshness, setFreshness] = useState<Partial<Record<LayerId, LayerFreshness>>>({});
   const [counts, setCounts] = useState<Partial<Record<LayerId, number>>>({});
   const [menuOpen, setMenuOpen] = useState(false);
-
-  // Shared links: ?country=ISO opens that brief, ?market=ID that market, ?nav= a section.
+  const [initialView] = useState<MapView | null>(() =>
+    typeof window === "undefined" ? null : (readUrlState(window.location.search).view ?? null),
+  );
+  const view = useRef<MapView | null>(initialView);
+  const [viewTick, setViewTick] = useState(0);
+  const onView = useCallback((v: MapView) => {
+    view.current = v;
+    setViewTick((n) => n + 1);
+  }, []);
+  const [dayNight, setDayNight] = useState(true);
   useEffect(() => {
     try {
-      const params = new URLSearchParams(window.location.search);
-      const iso = params.get("country");
-      if (iso && /^[A-Za-z]{2}$/.test(iso))
-        setCountry({ iso: iso.toUpperCase(), name: iso.toUpperCase() });
-      const id = params.get("market");
-      if (id && /^\d+$/.test(id)) setSelected(id);
-      const tab = params.get("nav");
-      if (tab === "portfolio" || tab === "chat" || tab === "account" || tab === "prices")
-        setSection(tab);
-      if (tab === "layers") setLeft("layers");
+      if (localStorage.getItem(DAYNIGHT_KEY) === "off") setDayNight(false);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const toggleDayNight = (on: boolean) => {
+    setDayNight(on);
+    try {
+      localStorage.setItem(DAYNIGHT_KEY, on ? "on" : "off");
+    } catch {
+      /* ignore */
+    }
+  };
+  // Live viewers per market for the cards (spec 0019 AC-1), refreshed every 30 s.
+  const [viewers, setViewers] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let ok = true;
+    const load = () =>
+      fetch("/api/markets/viewers", { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ counts?: Record<string, number> }>) : null))
+        .then((j) => ok && j?.counts && setViewers(j.counts))
+        .catch(() => {});
+    void load();
+    const id = setInterval(load, 30_000);
+    return () => {
+      ok = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  // Shared links (spec 0019 AC-6): the market, country, section, column, layers and
+  // view come from the URL and go back into it as they change.
+  useEffect(() => {
+    try {
+      const u = readUrlState(window.location.search);
+      if (u.country) setCountry({ iso: u.country, name: u.country });
+      if (u.market) setSelected(u.market);
+      if (u.nav === "portfolio" || u.nav === "chat" || u.nav === "account" || u.nav === "prices")
+        setSection(u.nav);
+      if (u.left === "layers" || u.nav === "layers") setLeft("layers");
       // A phone starts on the globe; the menu opens the column.
       if (window.matchMedia("(max-width: 767px)").matches) setLeft(null);
     } catch {
@@ -99,7 +140,8 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   // persistence), client-only to avoid an SSR hydration mismatch.
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(LAYERS_KEY);
+      const fromUrl = readUrlState(window.location.search).layers;
+      const raw = fromUrl ? JSON.stringify(fromUrl) : localStorage.getItem(LAYERS_KEY);
       if (raw) {
         const ids = JSON.parse(raw) as string[];
         // A hidden layer (quotes: now the prices section) never comes back from a stored selection.
@@ -579,6 +621,18 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   }, [left, section]);
   const leftInset = RAIL_PX + (left ? COLUMN_PX : 0);
 
+  useEffect(() => {
+    const q = writeUrlState({
+      market: selected ?? undefined,
+      country: country?.iso,
+      nav: section ?? undefined,
+      left: left === "layers" ? "layers" : undefined,
+      layers: [...active],
+      view: view.current ?? undefined,
+    });
+    if (q !== window.location.search) window.history.replaceState(null, "", `/${q}`);
+  }, [selected, country, section, left, active, viewTick]);
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-ground">
       {/* The globe fills the viewport (spec 0016 AC-18); the HUD is laid over it. */}
@@ -596,6 +650,9 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           onRadio={onRadio}
           focus={focus}
           leftInset={leftInset}
+          initialView={initialView}
+          onView={onView}
+          dayNight={dayNight}
         />
       </div>
 
@@ -642,6 +699,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           >
             {left === "markets" ? (
               <MarketsColumn
+                viewers={viewers}
                 markets={markets}
                 selectedId={selected}
                 onOpen={openMarket}
@@ -649,7 +707,13 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
                 onFaucet={onFaucet}
               />
             ) : (
-              <LayerRail active={active} onToggle={toggle} freshness={freshness} counts={counts} />
+              <LayerRail
+                active={active}
+                onToggle={toggle}
+                onPreset={(layers) => setActive(new Set(layers))}
+                freshness={freshness}
+                counts={counts}
+              />
             )}
           </div>
         )}
@@ -684,6 +748,14 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
             fallbackReason: session.fallbackReason,
           }}
           onClose={closeMarket}
+          myTrades={portfolio.trades
+            .filter((t) => t.marketId === market.marketId)
+            .map((t) => ({
+              t: t.timestamp,
+              kind: t.kind,
+              outcome: t.outcome,
+              label: `You ${t.kind === "buy" ? "bought" : "sold"} ${t.outcomeLabel}`,
+            }))}
           onShowOnMap={(lat, lon) => {
             setSelected(null);
             setFocus({ lat, lon, key: Date.now() });
@@ -716,6 +788,10 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           {noticeNode}
         </div>
       )}
+
+      <div className="pointer-events-none absolute bottom-[4.5rem] right-2 z-10 hidden md:block">
+        <Legend active={active} counts={counts} dayNight={dayNight} onDayNight={toggleDayNight} />
+      </div>
 
       <div className="absolute inset-x-0 bottom-0 z-20">
         <NewsTicker />

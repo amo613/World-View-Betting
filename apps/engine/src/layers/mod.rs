@@ -11,13 +11,16 @@ pub mod conflict;
 pub mod eonet;
 pub mod fires;
 pub mod flights;
+pub mod gdacs;
 pub mod google_news;
 pub mod instability;
 pub mod news;
+pub mod nhc;
 pub mod quakes;
 pub mod satellites;
 pub mod ships;
 pub mod store;
+pub mod swpc;
 pub mod threat;
 pub mod track;
 pub mod ucdp;
@@ -173,6 +176,35 @@ pub const STORMS: LayerSpec = LayerSpec {
     interval_secs: 600,
     window_secs: 30 * D,
     retention_secs: 30 * D,
+    replace_set: true,
+};
+// Space weather, tropical cyclones and disaster alerts (spec 0019 AC-4): each run
+// is the source's whole current set.
+pub const AURORA: LayerSpec = LayerSpec {
+    job: "aurora",
+    layer: "aurora",
+    source: "swpc",
+    interval_secs: 900,
+    window_secs: 6 * H,
+    retention_secs: 2 * D,
+    replace_set: true,
+};
+pub const CYCLONES: LayerSpec = LayerSpec {
+    job: "cyclones",
+    layer: "cyclones",
+    source: "nhc",
+    interval_secs: 600,
+    window_secs: D,
+    retention_secs: 2 * D,
+    replace_set: true,
+};
+pub const DISASTERS: LayerSpec = LayerSpec {
+    job: "disasters",
+    layer: "disasters",
+    source: "gdacs",
+    interval_secs: 900,
+    window_secs: 7 * D,
+    retention_secs: 7 * D,
     replace_set: true,
 };
 pub const AIRQUALITY: LayerSpec = LayerSpec {
@@ -403,6 +435,9 @@ pub fn spawn_all(
         "severeStorms",
         "Severe storm"
     ));
+    job!(AURORA, |c, _db| swpc::fetch(c));
+    job!(CYCLONES, |c, _db| nhc::fetch(c));
+    job!(DISASTERS, |c, _db| gdacs::fetch(c));
     job!(AIRQUALITY, |c, _db| airquality::fetch(c));
     job!(SATELLITES, |c, _db| satellites::fetch(c));
     job!(CAMERAS, |c, _db| cameras::fetch(c));
@@ -433,6 +468,9 @@ pub fn spawn_all(
             FIRES,
             VOLCANOES,
             STORMS,
+            AURORA,
+            CYCLONES,
+            DISASTERS,
             AIRQUALITY,
             SATELLITES,
             CAMERAS,

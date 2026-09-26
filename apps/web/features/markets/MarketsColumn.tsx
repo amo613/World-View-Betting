@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { MarketView } from "@/features/trade/types";
 import { MarketCard } from "./MarketCard";
-import { FILTERS, isTradable, listMarkets, type ListFilter } from "./list";
+import { FILTERS, SORTS, isTradable, listMarkets, type ListFilter, type ListSort } from "./list";
 
 const nowSecs = () => Math.floor(Date.now() / 1000);
 
@@ -17,15 +17,19 @@ export function MarketsColumn({
   onOpen,
   onCreate,
   onFaucet,
+  viewers = {},
 }: {
   markets: MarketView[];
   selectedId: string | null;
   onOpen: (id: string) => void;
   onCreate: () => void;
   onFaucet: () => void;
+  /** Live viewers per market id (spec 0019 AC-1). */
+  viewers?: Record<string, number>;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
+  const [sort, setSort] = useState<ListSort>("busy");
   const [now, setNow] = useState(nowSecs);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -46,8 +50,8 @@ export function MarketsColumn({
   }, []);
 
   const shown = useMemo(
-    () => listMarkets(markets, query, filter, now),
-    [markets, query, filter, now],
+    () => listMarkets(markets, query, filter, now, sort),
+    [markets, query, filter, now, sort],
   );
   const open = useMemo(() => markets.filter((m) => isTradable(m, now)).length, [markets, now]);
 
@@ -95,12 +99,36 @@ export function MarketsColumn({
         ))}
       </div>
 
+      <div role="group" aria-label="Sort markets" className="flex items-center gap-1">
+        <span className="mr-1 font-data text-[10px] uppercase tracking-[0.08em] text-content-faint">
+          Sort
+        </span>
+        {SORTS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={sort === o.id}
+            onClick={() => setSort(o.id)}
+            className={cn(
+              "h-6 rounded-[2px] px-2 font-data text-[11px] transition-colors ease-station",
+              sort === o.id
+                ? "border border-hairline bg-surface-raised text-content"
+                : "text-content-muted hover:text-content",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+
       <div className="hud-scroll -mr-1.5 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1.5">
         {shown.length === 0 ? (
           <p className="py-6 text-center font-data text-[12px] text-content-faint">
             {markets.length === 0
               ? "No markets yet. Create one, or start from a quake or fire card on the map."
-              : "No market fits this search."}
+              : sort === "busy"
+                ? "No market fits this search."
+                : "Nothing has moved enough yet. Try Busy."}
           </p>
         ) : (
           shown.map((m) => (
@@ -110,6 +138,7 @@ export function MarketsColumn({
               now={now}
               selected={m.marketId === selectedId}
               onOpen={onOpen}
+              viewers={viewers[m.marketId] ?? 0}
             />
           ))
         )}

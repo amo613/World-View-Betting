@@ -5,6 +5,7 @@ import {
   countdown,
   stepsOf,
   decisionLine,
+  edgeCasesOf,
   phaseOf,
   voidLabel,
   type DisputeView,
@@ -102,5 +103,45 @@ describe("stepsOf", () => {
     expect([disputed.active, disputed.tone]).toEqual([3, "alert"]);
     const voided = stepsOf("optimistic", { key: "voided", reason: null }, times, clock);
     expect([voided.active, voided.tone]).toEqual([4, "void"]);
+  });
+});
+
+describe("edge cases (spec 0019 AC-2)", () => {
+  it("reads the five cases in a fixed order with a plain outcome", () => {
+    const raw = {
+      ambiguity: { action: "admin", note: "A dispute goes to the admin." },
+      death: { action: "not_applicable", note: "No life decides this." },
+      postponement: { action: "resolve_no", note: "Moved past the deadline resolves No." },
+      revision: { action: "not_applicable", note: "The first figure counts." },
+      source_outage: { action: "wait", note: "The keeper retries." },
+    };
+    const cases = edgeCasesOf(raw);
+    expect(cases.map((c) => c.key)).toEqual([
+      "death",
+      "postponement",
+      "source_outage",
+      "revision",
+      "ambiguity",
+    ]);
+    expect(cases[1]).toMatchObject({ label: "If the event is postponed", outcome: "Resolves No" });
+  });
+
+  it("leaves out a missing or unknown case and reads nothing from null", () => {
+    expect(edgeCasesOf(null)).toEqual([]);
+    expect(edgeCasesOf("void")).toEqual([]);
+    expect(
+      edgeCasesOf({
+        death: { action: "refund_half", note: "x" },
+        revision: { action: "void", note: "y" },
+      }),
+    ).toEqual([
+      {
+        key: "revision",
+        label: "If the figure is revised",
+        action: "void",
+        outcome: "Voided, refunded",
+        note: "y",
+      },
+    ]);
   });
 });

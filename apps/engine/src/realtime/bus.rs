@@ -13,7 +13,8 @@ use futures_util::StreamExt;
 use tokio::sync::broadcast;
 
 use super::healing::Healing;
-use super::Update;
+use super::viewers::ViewerCounts;
+use super::{Channel, Update};
 
 /// A state channel's latest value with its version (slot or sequence).
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -41,6 +42,7 @@ pub struct Bus {
     redis: Option<Healing>,
     latest: Arc<Mutex<HashMap<String, Snapshot>>>,
     snapshot_ttl_secs: u64,
+    viewers: Arc<Mutex<ViewerCounts>>,
 }
 
 fn remember(latest: &Mutex<HashMap<String, Snapshot>>, update: &Update) {
@@ -71,6 +73,7 @@ impl Bus {
             redis: None,
             latest: Arc::new(Mutex::new(HashMap::new())),
             snapshot_ttl_secs: 3_600,
+            viewers: Arc::new(Mutex::new(ViewerCounts::default())),
         }
     }
 
@@ -124,6 +127,7 @@ impl Bus {
             redis: Some(healing),
             latest,
             snapshot_ttl_secs,
+            viewers: Arc::new(Mutex::new(ViewerCounts::default())),
         })
     }
 
@@ -249,6 +253,32 @@ impl Bus {
             .await
             .ok()
             .flatten()
+    }
+
+    /// A connection started (`join`) or stopped watching market `id`: publish the
+    /// new viewer count on `market:{id}:viewers` (spec 0019 AC-1).
+    pub async fn viewer_change(&self, id: u64, join: bool) {
+        let now_ms = chrono::Utc::now().timestamp_millis().max(0) as u64;
+        let changed = self.viewers.lock().ok().map(|mut v| {
+            if join {
+                v.join(id, now_ms)
+            } else {
+                v.leave(id, now_ms)
+            }
+        });
+        if let Some((count, seq)) = changed {
+            self.publish(Update {
+                channel: Channel::ViewerCount(id),
+                seq,
+                payload: serde_json::json!({ "count": count }).to_string(),
+            })
+            .await;
+        }
+    }
+
+    /// Every market's viewer count (the `/viewers` route for the market cards).
+    pub fn viewer_counts(&self) -> HashMap<u64, usize> {
+        self.viewers.lock().map(|v| v.all()).unwrap_or_default()
     }
 
     pub fn has_redis(&self) -> bool {

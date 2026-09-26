@@ -3,58 +3,11 @@
 // icon in the layer's map color, its row count in view (from the layer response)
 // and the ingest freshness badge (spec 0016 AC-7, from feed_jobs, never request
 // timing). Keyboard operable.
-import {
-  AirplaneTilt,
-  Anchor,
-  ArrowsInLineHorizontal,
-  Boat,
-  ChartLineUp,
-  Crosshair,
-  Eye,
-  Fire,
-  Hurricane,
-  Mountains,
-  Newspaper,
-  Path,
-  Pipe,
-  Planet,
-  PlugsConnected,
-  Radioactive,
-  ShieldStar,
-  VideoCamera,
-  WarningDiamond,
-  Waveform,
-  Wind,
-  type Icon,
-} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import type { LayerFreshness } from "@/features/map/aggregation";
+import { LAYER_ICONS as ICONS, PRESETS, layerRgb } from "@/features/map/layer-icons";
 import { railLayers, type LayerId } from "@/features/map/registry";
-
-/** One glyph per layer (Phosphor, design.md: no emoji). */
-const ICONS: Record<LayerId, Icon> = {
-  conflict: Crosshair,
-  quakes: Waveform,
-  fires: Fire,
-  flights: AirplaneTilt,
-  ships: Boat,
-  news: Newspaper,
-  instability: WarningDiamond,
-  cables: PlugsConnected,
-  pipelines: Pipe,
-  trade_routes: Path,
-  chokepoints: ArrowsInLineHorizontal,
-  ports: Anchor,
-  bases: ShieldStar,
-  nuclear: Radioactive,
-  intel: Eye,
-  cameras: VideoCamera,
-  volcanoes: Mountains,
-  storms: Hurricane,
-  airquality: Wind,
-  satellites: Planet,
-  quotes: ChartLineUp,
-};
 
 /** "3 min ago" style age of a unix second timestamp. */
 function ageLabel(secs: number | null, nowSecs: number): string {
@@ -71,11 +24,14 @@ const compact = (n: number) =>
 export function LayerRail({
   active,
   onToggle,
+  onPreset,
   freshness = {},
   counts = {},
 }: {
   active: Set<LayerId>;
   onToggle: (id: LayerId) => void;
+  /** Replace the active layers with a preset (spec 0019 AC-7). */
+  onPreset: (layers: LayerId[]) => void;
   freshness?: Partial<Record<LayerId, LayerFreshness>>;
   /** Rows in view per layer (the layer response length). */
   counts?: Partial<Record<LayerId, number>>;
@@ -86,6 +42,18 @@ export function LayerRail({
       <div className="flex items-baseline justify-between">
         <h1 className="text-[16px] font-semibold text-content">Layers</h1>
         <span className="font-data text-[12px] text-content-muted">{active.size} on</span>
+      </div>
+      <div role="group" aria-label="Layer presets" className="flex flex-wrap gap-1.5">
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => onPreset(p.layers)}
+            className="h-7 rounded-control border border-hairline px-2.5 text-[12px] text-content-muted transition-colors ease-station hover:bg-surface-raised hover:text-content"
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
       <div className="hud-scroll -mr-1.5 min-h-0 flex-1 overflow-y-auto pr-1.5">
         {railLayers().map((layer) => {
@@ -114,7 +82,7 @@ export function LayerRail({
             >
               <Glyph
                 icon={ICONS[layer.id]}
-                color={stale ? "var(--color-no)" : on ? rgb(layer.color) : undefined}
+                color={stale ? "var(--color-no)" : on ? layerRgb(layer.color) : undefined}
               />
               <span className="flex-1 truncate">{layer.label}</span>
               {stale ? (
@@ -139,8 +107,6 @@ export function LayerRail({
     </section>
   );
 }
-
-const rgb = (c: readonly number[]) => `rgb(${c.slice(0, 3).join(",")})`;
 
 /** The layer's icon: its map color when on, faint when off. */
 function Glyph({ icon: I, color }: { icon: Icon; color?: string }) {
