@@ -1,40 +1,45 @@
 import type { Config } from "tailwindcss";
 
 // Tailwind reads the design tokens from CSS variables (design.md is the value
-// source). No hardcoded palette here; everything maps to a `--token`.
+// source). No hardcoded palette here; everything maps to a `--token`. Each token
+// goes through color-mix so opacity modifiers work (`bg-surface/95`,
+// `border-no/50`); a bare var() takes no alpha and Tailwind then emitted nothing.
+const token = (name: string) =>
+  `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   content: ["./app/**/*.{ts,tsx}", "./features/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ground: "var(--color-ground)",
+        ground: token("--color-ground"),
         surface: {
-          DEFAULT: "var(--color-surface)",
-          raised: "var(--color-surface-raised)",
+          DEFAULT: token("--color-surface"),
+          raised: token("--color-surface-raised"),
         },
-        hairline: "var(--color-border)",
+        hairline: token("--color-border"),
         content: {
-          DEFAULT: "var(--color-text)",
-          muted: "var(--color-text-muted)",
-          faint: "var(--color-text-faint)",
+          DEFAULT: token("--color-text"),
+          muted: token("--color-text-muted"),
+          faint: token("--color-text-faint"),
         },
-        signal: "var(--color-signal)",
-        focus: "var(--color-focus)",
+        signal: token("--color-signal"),
+        focus: token("--color-focus"),
         primary: {
-          DEFAULT: "var(--color-primary)",
-          fg: "var(--color-on-primary)",
+          DEFAULT: token("--color-primary"),
+          fg: token("--color-on-primary"),
         },
-        yes: "var(--color-yes)",
-        no: "var(--color-no)",
+        yes: token("--color-yes"),
+        no: token("--color-no"),
         viz: {
-          1: "var(--viz-1)",
-          2: "var(--viz-2)",
-          3: "var(--viz-3)",
-          4: "var(--viz-4)",
-          5: "var(--viz-5)",
-          6: "var(--viz-6)",
-          7: "var(--viz-7)",
-          8: "var(--viz-8)",
+          1: token("--viz-1"),
+          2: token("--viz-2"),
+          3: token("--viz-3"),
+          4: token("--viz-4"),
+          5: token("--viz-5"),
+          6: token("--viz-6"),
+          7: token("--viz-7"),
+          8: token("--viz-8"),
         },
       },
       fontFamily: {

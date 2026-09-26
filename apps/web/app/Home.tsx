@@ -637,7 +637,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         />
         {left && (
           <div
-            className="pointer-events-auto h-full border-r border-hairline bg-surface/95"
+            className="pointer-events-auto h-full border-r border-hairline bg-surface"
             style={{ width: COLUMN_PX, maxWidth: "calc(100vw - 56px)" }}
           >
             {left === "markets" ? (

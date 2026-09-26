@@ -63,7 +63,7 @@ export function StatusBar({
   }, []);
 
   return (
-    <header className="pointer-events-auto flex h-10 items-center justify-between border-b border-hairline bg-surface/95 px-4 font-data text-[12px] text-content-muted">
+    <header className="pointer-events-auto flex h-10 items-center justify-between border-b border-hairline bg-surface px-4 font-data text-[12px] text-content-muted">
       <div className="flex items-center gap-4">
         <span className="font-semibold uppercase tracking-[0.2em] text-content">GEV</span>
         <span aria-label="UTC clock" className="tabular-nums">

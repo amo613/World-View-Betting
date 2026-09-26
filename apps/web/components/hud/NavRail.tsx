@@ -49,7 +49,7 @@ export function NavRail({
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-auto flex h-full w-14 flex-col items-center gap-1 border-r border-hairline bg-surface/95 py-3"
+      className="pointer-events-auto flex h-full w-14 flex-col items-center gap-1 border-r border-hairline bg-surface py-3"
     >
       {items.map((t) => {
         const on = active.has(t.id);

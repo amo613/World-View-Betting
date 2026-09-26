@@ -1,10 +1,60 @@
 "use client";
 // The layer list in the left column (spec 0016 UI direction): every layer with its
-// row count in view (from the layer response) and the ingest freshness badge (spec
-// 0016 AC-7, from feed_jobs, never request timing). Keyboard operable.
+// icon in the layer's map color, its row count in view (from the layer response)
+// and the ingest freshness badge (spec 0016 AC-7, from feed_jobs, never request
+// timing). Keyboard operable.
+import {
+  AirplaneTilt,
+  Anchor,
+  ArrowsInLineHorizontal,
+  Boat,
+  ChartLineUp,
+  Crosshair,
+  Eye,
+  Fire,
+  Hurricane,
+  Mountains,
+  Newspaper,
+  Path,
+  Pipe,
+  Planet,
+  PlugsConnected,
+  Radioactive,
+  ShieldStar,
+  VideoCamera,
+  WarningDiamond,
+  Waveform,
+  Wind,
+  type Icon,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import type { LayerFreshness } from "@/features/map/aggregation";
 import { railLayers, type LayerId } from "@/features/map/registry";
+
+/** One glyph per layer (Phosphor, design.md: no emoji). */
+const ICONS: Record<LayerId, Icon> = {
+  conflict: Crosshair,
+  quakes: Waveform,
+  fires: Fire,
+  flights: AirplaneTilt,
+  ships: Boat,
+  news: Newspaper,
+  instability: WarningDiamond,
+  cables: PlugsConnected,
+  pipelines: Pipe,
+  trade_routes: Path,
+  chokepoints: ArrowsInLineHorizontal,
+  ports: Anchor,
+  bases: ShieldStar,
+  nuclear: Radioactive,
+  intel: Eye,
+  cameras: VideoCamera,
+  volcanoes: Mountains,
+  storms: Hurricane,
+  airquality: Wind,
+  satellites: Planet,
+  quotes: ChartLineUp,
+};
 
 /** "3 min ago" style age of a unix second timestamp. */
 function ageLabel(secs: number | null, nowSecs: number): string {
@@ -62,12 +112,9 @@ export function LayerRail({
                   : "text-content-muted hover:bg-surface-raised hover:text-content",
               )}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "h-2 w-2 shrink-0 rounded-full",
-                  stale ? "bg-no" : on ? "bg-signal" : "bg-content-faint",
-                )}
+              <Glyph
+                icon={ICONS[layer.id]}
+                color={stale ? "var(--color-no)" : on ? rgb(layer.color) : undefined}
               />
               <span className="flex-1 truncate">{layer.label}</span>
               {stale ? (
@@ -90,5 +137,20 @@ export function LayerRail({
         })}
       </div>
     </section>
+  );
+}
+
+const rgb = (c: readonly number[]) => `rgb(${c.slice(0, 3).join(",")})`;
+
+/** The layer's icon: its map color when on, faint when off. */
+function Glyph({ icon: I, color }: { icon: Icon; color?: string }) {
+  return (
+    <I
+      size={16}
+      weight={color ? "fill" : "regular"}
+      aria-hidden
+      className={cn("shrink-0", !color && "text-content-faint")}
+      style={color ? { color } : undefined}
+    />
   );
 }
