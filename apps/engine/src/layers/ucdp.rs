@@ -584,7 +584,7 @@ pub async fn fetch(
     retention(&db).await?;
     // Its own client: an archive page takes about 35 seconds, past the layers' 30.
     let client = reqwest::Client::builder()
-        .user_agent("GodsEyeView/1.0 (+https://godseyeview.app; free public-data map)")
+        .user_agent(super::USER_AGENT)
         .timeout(std::time::Duration::from_secs(180))
         .build()
         .map_err(|e| LayerError::Network(e.to_string()))?;

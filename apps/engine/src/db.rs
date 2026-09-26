@@ -37,6 +37,9 @@ pub struct NewDraft<'a> {
     pub seed: &'a serde_json::Value,
     pub run_id: i64,
     pub filled: &'a serde_json::Value,
+    /// The model's prior and the prompt version (spec 0019 AC-14).
+    pub prior_bps: Option<i32>,
+    pub prompt_version: &'a str,
 }
 
 /// An instrument the factory may draft a price market for.
@@ -399,12 +402,12 @@ impl Db {
                 "INSERT INTO market_drafts \
                  (question, category, proposed_binding, resolved_binding, proposed_outcomes, proposed_resolve_at, status, \
                   gen_model, model_version, raw_prompt, raw_response, sampling_params, validation_status, dedup_hash, \
-                  source_seed, gen_run_id, published_by, filled_params) \
+                  source_seed, gen_run_id, published_by, filled_params, ai_prior_bps, prompt_version) \
                  VALUES ($1, $2, $3, $3, '[\"Yes\",\"No\"]'::jsonb, to_timestamp($4::float8), 'pending', \
-                         $5, $6, $7, $8, $9, 'valid', $10, $11, $12, 'system', $13) RETURNING id",
+                         $5, $6, $7, $8, $9, 'valid', $10, $11, $12, 'system', $13, $14, $15) RETURNING id",
                 &[
                     &d.question, &d.category, d.binding, &(d.resolve_at as f64), &d.model, &d.model_version, &d.prompt,
-                    &d.response, d.sampling, &d.dedup_hash, d.seed, &d.run_id, d.filled,
+                    &d.response, d.sampling, &d.dedup_hash, d.seed, &d.run_id, d.filled, &d.prior_bps, &d.prompt_version,
                 ],
             )
             .await?;

@@ -8,7 +8,12 @@
 // label and coordinates since spec 0009's template catalog and API do not
 // exist yet.
 import type { ClickedFeature } from "../map/fusion";
-import { ORACLE_TEMPLATES, isOracleTemplate, priceThreshold } from "./oracle";
+import {
+  ORACLE_TEMPLATES,
+  isOracleTemplate,
+  priceThreshold,
+  type OracleTemplateId,
+} from "./oracle";
 
 export { priceThreshold };
 import type { LayerId } from "../map/registry";
@@ -186,6 +191,13 @@ function paramsFor(threshold: Threshold | undefined): DraftParam[] {
       unit: threshold.unit,
     },
   ];
+}
+
+/** The threshold field of an oracle template picked in the dialog (spec 0019 AC-11). */
+export function templateParams(id: OracleTemplateId): DraftParam[] {
+  const t = ORACLE_TEMPLATES[id];
+  const b = t.bounds(null);
+  return b ? paramsFor({ ...b, default: t.defaultThreshold }) : [];
 }
 
 /** Whether a layer can back a market: only when an engine data source resolves

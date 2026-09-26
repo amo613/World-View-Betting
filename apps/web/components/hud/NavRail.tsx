@@ -12,19 +12,22 @@ import {
   Shield,
   Stack,
   TrendUp,
+  Trophy,
   User,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /** A left column view (markets, layers) or a right panel section. */
-export type Nav = "markets" | "layers" | "prices" | "portfolio" | "chat" | "account" | "admin";
+export type Nav =
+  "markets" | "layers" | "prices" | "portfolio" | "leaderboard" | "chat" | "account" | "admin";
 
 const ITEMS: { id: Nav; label: string; icon: ReactNode }[] = [
   { id: "markets", label: "Markets", icon: <ChartLineUp size={20} /> },
   { id: "layers", label: "Layers", icon: <Stack size={20} /> },
   { id: "prices", label: "Prices", icon: <TrendUp size={20} /> },
   { id: "portfolio", label: "Portfolio", icon: <ListBullets size={20} /> },
+  { id: "leaderboard", label: "Leaderboard", icon: <Trophy size={20} /> },
   { id: "chat", label: "Chat", icon: <ChatCircle size={20} /> },
   { id: "account", label: "Account", icon: <User size={20} /> },
 ];

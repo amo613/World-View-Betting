@@ -9,6 +9,7 @@ use shared::validation::{outcome_for_value, WinCondition};
 use crate::feeds::{FeedError, FeedRegistry};
 
 pub mod price;
+pub mod readout;
 
 /// How a reading becomes an outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]

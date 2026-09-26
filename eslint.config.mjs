@@ -48,6 +48,7 @@ export default tseslint.config(
       "apps/web/app/api/radio/**",
       "apps/web/app/api/rpc/route.ts",
       "apps/web/app/api/markets/viewers/route.ts",
+      "apps/web/app/api/markets/[[]id]/readout/route.ts",
       "apps/web/lib/tx.ts",
       "apps/web/lib/execute.ts",
       "apps/web/lib/chain-ingest.ts",

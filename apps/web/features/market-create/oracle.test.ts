@@ -3,6 +3,7 @@ import {
   ORACLE_TEMPLATES,
   easternDay,
   easternDayLabel,
+  findDuplicate,
   isOracleTemplate,
   marketIdForDraft,
   priceThreshold,
@@ -10,6 +11,7 @@ import {
   usSessionOpen,
   validateCreate,
   type CreateInput,
+  type OpenMarket,
 } from "./oracle";
 
 const NOW = 1_790_150_400; // 2026-09-23T08:00:00Z
@@ -29,6 +31,7 @@ describe("market creation templates (spec 0009): only what a data source measure
       "fires",
       "flights",
       "mention_count",
+      "quake_count",
       "quakes",
       "quotes",
       "truth_posts",
@@ -313,5 +316,87 @@ describe("mention_count, words in a speech (spec 0017 AC-3, AC-7)", () => {
     expect(validateCreate(mention({ word: "United Nations" }), NOW, null, speech).ok).toBe(true);
     expect(validateCreate(mention({ threshold: 0 }), NOW, null, speech).ok).toBe(false);
     expect(validateCreate(mention({ threshold: 2.5 }), NOW, null, speech).ok).toBe(false);
+  });
+});
+
+describe("a second quake template and the duplicate check (spec 0019 AC-11)", () => {
+  it("counts M4+ quakes near the place, as yes/no or ranges", () => {
+    const v = validateCreate(input({ template: "quake_count", threshold: 3 }), NOW, null);
+    if (!v.ok) throw new Error(v.error);
+    expect(v.question).toContain("at least 3 earthquakes of magnitude 4.0+");
+    expect(v.binding).toMatchObject({
+      feed_source: "usgs",
+      metric: "quake_count",
+      params: { comparator: "gte", threshold: 3 },
+    });
+    expect(v.binding.params.query).toContain("minmagnitude=4.0&");
+    const r = validateCreate(input({ template: "quake_count", boundaries: [2, 5] }), NOW, null);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.outcomes).toEqual(["Fewer than 2", "2 to 4", "5 or more"]);
+  });
+
+  const open = (over: Partial<OpenMarket> = {}): OpenMarket => ({
+    marketId: "4503599627370900",
+    question: "Will a magnitude 5.0+ earthquake be recorded within 500 km of Tokyo?",
+    feedSource: "usgs",
+    metric: "quake_count",
+    query: "minmagnitude=5.0&starttime=x&endtime=y&latitude=35.68&longitude=139.69&maxradiuskm=500",
+    latitude: 35.68,
+    longitude: 139.69,
+    resolveAt: NOW + 86_400,
+    tradingClosesAt: NOW + 86_000,
+    ...over,
+  });
+
+  it("finds an open market of the same template nearby within the horizon", () => {
+    const v = validateCreate(input({ latitude: 35.0, longitude: 139.0 }), NOW, null);
+    if (!v.ok) throw new Error(v.error);
+    const at = { latitude: 35.0, longitude: 139.0 };
+    expect(findDuplicate(v.binding, at, v.resolveAt, 86_400, NOW, [open()])?.marketId).toBe(
+      "4503599627370900",
+    );
+    // Another magnitude floor, another question.
+    expect(
+      findDuplicate(v.binding, at, v.resolveAt, 86_400, NOW, [
+        open({ query: "minmagnitude=4.0&maxradiuskm=500" }),
+      ]),
+    ).toBeNull();
+    // Too far away, too far apart in time, or no longer trading.
+    expect(
+      findDuplicate(v.binding, at, v.resolveAt, 86_400, NOW, [
+        open({ latitude: 43.06, longitude: 141.35 }),
+      ]),
+    ).toBeNull();
+    expect(
+      findDuplicate(v.binding, at, v.resolveAt, 86_400, NOW, [
+        open({ resolveAt: NOW + 3 * 86_400 }),
+      ]),
+    ).toBeNull();
+    expect(
+      findDuplicate(v.binding, at, v.resolveAt, 86_400, NOW, [open({ tradingClosesAt: NOW - 1 })]),
+    ).toBeNull();
+  });
+
+  it("matches a price market by its instrument, not its place", () => {
+    const binding = {
+      feed_source: "quotes",
+      metric: "price",
+      params: { query: "BTC", comparator: "gt" as const, threshold: 1, tolerance: 0 },
+    };
+    const btc = open({
+      feedSource: "quotes",
+      metric: "price",
+      query: "btc",
+      latitude: 0,
+      longitude: 0,
+    });
+    expect(
+      findDuplicate(binding, { latitude: 50, longitude: 8 }, NOW + 86_400, 86_400, NOW, [btc]),
+    ).toBe(btc);
+    expect(
+      findDuplicate(binding, { latitude: 50, longitude: 8 }, NOW + 86_400, 86_400, NOW, [
+        { ...btc, query: "ETH" },
+      ]),
+    ).toBeNull();
   });
 });

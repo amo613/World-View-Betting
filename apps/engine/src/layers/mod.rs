@@ -235,11 +235,15 @@ pub const CAMERAS: LayerSpec = LayerSpec {
     replace_set: true,
 };
 
-/// A shared HTTP client with the real user agent every public source sees (the map
-/// layers and the oracle feed adapters; adsb.lol refuses a request without one).
+/// The user agent every public source sees. adsb.lol refuses a request without
+/// one; GDACS's firewall answers 403 to a longer "; free public-data map" form.
+pub const USER_AGENT: &str = "GodsEyeView/1.0 (+https://godseyeview.app)";
+
+/// A shared HTTP client with the real user agent (the map layers and the oracle
+/// feed adapters).
 pub fn http() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent("GodsEyeView/1.0 (+https://godseyeview.app; free public-data map)")
+        .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(30))
         .build()
         .expect("reqwest client")

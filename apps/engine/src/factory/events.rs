@@ -733,9 +733,9 @@ async fn draft_one(db: &Db, research: &Research, c: &Candidate, now: i64) -> any
         .query_one(
             "INSERT INTO market_drafts (question, category, proposed_binding, resolved_binding, proposed_outcomes, proposed_location, proposed_resolve_at, \
                                         status, validation_status, dedup_hash, published_by, filled_params, kind, resolution_mode, rules_text, deadline_kind, \
-                                        cancel_rule, scheduled_event_id, topic_seed_id, gen_model, raw_prompt, raw_response) \
+                                        cancel_rule, scheduled_event_id, topic_seed_id, gen_model, raw_prompt, raw_response, edge_cases, ai_prior_bps, prompt_version) \
              VALUES ($1, $2, $3, $3, $4, $5, to_timestamp($6::float8), 'pending', 'valid', $7, 'system', $8, 'free_form', 'optimistic', $9, \
-                     $10::text::deadline_kind, $11::text::cancel_rule, $12, $13, $14, $15, $16) RETURNING id",
+                     $10::text::deadline_kind, $11::text::cancel_rule, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING id",
             &[
                 &rules.question,
                 &rules.category,
@@ -753,6 +753,9 @@ async fn draft_one(db: &Db, research: &Research, c: &Candidate, now: i64) -> any
                 &reply.model,
                 &reply.prompt,
                 &reply.raw,
+                &rules.edge_cases,
+                &rules.prior_bps,
+                &reply.prompt_version,
             ],
         )
         .await?;

@@ -16,7 +16,15 @@ const TEMPERATURE: f64 = 0.4;
 pub struct Authored {
     pub question: String,
     pub threshold: f64,
+    /// The model's chance that it trades above the threshold (spec 0019 AC-14), bps.
+    pub prior_bps: Option<i32>,
 }
+
+/// The price factory's system prompt; its hash is the stored prompt version.
+pub const PRICE_SYSTEM: &str = "You propose thresholds for neutral, verifiable yes/no prediction markets on live prices. \
+        Output STRICT JSON only: {\"question\": string, \"threshold\": number, \"prior\": integer}. No prose, no markdown. \
+        The threshold is a plain number in the same unit as the current price. Keep the question under 140 characters. \
+        prior: your honest chance in percent (1 to 99) that it trades above the threshold at resolve time.";
 
 /// One model call as stored with the draft (AC-13): what was asked and answered.
 #[derive(Debug, Clone)]
@@ -27,6 +35,7 @@ pub struct Exchange {
     /// The model OpenRouter actually routed to.
     pub model_version: Option<String>,
     pub sampling: Value,
+    pub prompt_version: String,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -75,6 +84,9 @@ pub fn parse_authored(content: &str) -> Result<Authored, AuthorError> {
     Ok(Authored {
         question,
         threshold,
+        prior_bps: v
+            .get("prior")
+            .map(|p| crate::agent::drafts::prior_bps(Some(p))),
     })
 }
 
@@ -89,9 +101,7 @@ pub fn prompt_for(subject: &str, current_usd: f64, horizon_hours: i64) -> String
 
 /// Build the OpenRouter request body. The system prompt pins strict JSON.
 pub fn request_body(model: &str, prompt: &str) -> Value {
-    let system = "You propose thresholds for neutral, verifiable yes/no prediction markets on live prices. \
-        Output STRICT JSON only: {\"question\": string, \"threshold\": number}. No prose, no markdown. \
-        The threshold is a plain number in the same unit as the current price. Keep the question under 140 characters.";
+    let system = PRICE_SYSTEM;
     serde_json::json!({
         "model": model,
         "messages": [
@@ -137,6 +147,7 @@ pub async fn author(
         response: content.to_string(),
         model_version: v.get("model").and_then(Value::as_str).map(str::to_string),
         sampling: serde_json::json!({ "temperature": TEMPERATURE }),
+        prompt_version: crate::agent::model::prompt_version(PRICE_SYSTEM),
     })
 }
 
@@ -149,6 +160,9 @@ mod tests {
         let a = parse_authored(r#"{"question":"Will X exceed 50?","threshold":50}"#).unwrap();
         assert_eq!(a.question, "Will X exceed 50?");
         assert_eq!(a.threshold, 50.0);
+        assert_eq!(a.prior_bps, None);
+        let p = parse_authored(r#"{"question":"Q?","threshold":1,"prior":42}"#).unwrap();
+        assert_eq!(p.prior_bps, Some(4_200));
         assert_eq!(
             parse_authored(r#"{"question":"Q?","threshold":88250.5}"#)
                 .unwrap()

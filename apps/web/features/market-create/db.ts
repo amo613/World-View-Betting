@@ -27,11 +27,16 @@ import {
   COMMUNITY_MAX_CREATES,
   COMMUNITY_WINDOW_SECS,
   ORACLE_TEMPLATES,
+  findDuplicate,
   isOracleTemplate,
   marketIdForDraft,
   validateCreate,
+  type OpenMarket,
   type OracleTemplateId,
 } from "./oracle";
+
+/** The first market id the engine gives a draft (publish.rs MARKET_ID_BASE). */
+const MARKET_ID_BASE = marketIdForDraft(0n);
 
 export interface CreateRequest {
   template: OracleTemplateId | EventTemplateId;
@@ -151,6 +156,45 @@ export async function createDraft(
   const at = eventTemplate
     ? placeOf(eventTemplate, event)
     : { latitude: b.latitude, longitude: b.longitude };
+
+  // An open market that already asks this about this place opens instead (spec 0019
+  // AC-11): same source and subject, within the source's radius and the horizon.
+  if (!eventTemplate && !v.event && at) {
+    const open = (
+      await db.execute(sql`
+      select m.market_id::text as "marketId", m.question, ob.feed_source as "feedSource", ob.metric,
+             ob.params->>'query' as query, m.latitude::float8 as latitude, m.longitude::float8 as longitude,
+             extract(epoch from m.resolve_at)::bigint as "resolveAt",
+             extract(epoch from m.trading_closes_at)::bigint as "tradingClosesAt"
+      from markets m join oracle_bindings ob on ob.market_id = m.id
+      where m.status = 'open' and ob.feed_source = ${v.binding.feed_source}
+        and m.market_id >= ${MARKET_ID_BASE.toString()}::numeric and m.trading_closes_at > now()`)
+    ).rows as (Omit<OpenMarket, "resolveAt" | "tradingClosesAt"> & {
+      resolveAt: string | number;
+      tradingClosesAt: string | number;
+    })[];
+    const dup = findDuplicate(
+      v.binding,
+      at,
+      v.resolveAt,
+      b.horizonSecs,
+      nowS,
+      open.map((m) => ({
+        ...m,
+        resolveAt: Number(m.resolveAt),
+        tradingClosesAt: Number(m.tradingClosesAt),
+      })),
+    );
+    if (dup)
+      return {
+        ok: true,
+        draftId: (BigInt(dup.marketId) - MARKET_ID_BASE).toString(),
+        marketId: dup.marketId,
+        status: "published",
+        question: dup.question,
+        reused: true,
+      };
+  }
 
   // The same market twice (same template, subject, threshold and resolve hour) returns the first.
   const dedup = createHash("sha256")

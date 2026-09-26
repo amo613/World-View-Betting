@@ -11,6 +11,7 @@ use sha2::{Digest, Sha256};
 use shared::validation::{validate_partition, PartitionError, WinCondition};
 
 pub mod events;
+pub mod external;
 pub mod job;
 pub mod openrouter;
 

@@ -562,11 +562,31 @@ export function MapShell({
         id: PINS_LYR,
         type: "circle",
         source: PINS_SRC,
+        // Sized by the pool, filled by the chance (red No, amber even, green Yes),
+        // ringed by how it resolves (spec 0019 AC-10).
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 4, 6, 7],
-          "circle-color": ["case", ["==", ["get", "_mode"], 1], "#b07ce8", "#4fc3f7"],
-          "circle-stroke-color": "#0b0e14",
-          "circle-stroke-width": 2,
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            1,
+            ["get", "_size"],
+            6,
+            ["*", 1.6, ["get", "_size"]],
+          ],
+          "circle-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "_chanceBps"],
+            0,
+            "#e5484d",
+            5_000,
+            "#f5a623",
+            10_000,
+            "#3fb27f",
+          ],
+          "circle-stroke-color": ["case", ["==", ["get", "_mode"], 1], "#b07ce8", "#4fc3f7"],
+          "circle-stroke-width": 2.5,
         },
       });
       map.addLayer({
@@ -591,7 +611,13 @@ export function MapShell({
     map.on("moveend", updateViewport);
     map.on("moveend", () => {
       const c = map.getCenter();
-      viewRef.current?.({ lon: c.lng, lat: c.lat, zoom: map.getZoom() });
+      const b = map.getBounds();
+      viewRef.current?.({
+        lon: c.lng,
+        lat: c.lat,
+        zoom: map.getZoom(),
+        bounds: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+      });
     });
     // Hover: the reticle names the nearest feature and a tooltip shows its key
     // numbers, once per animation frame however fast the pointer moves.

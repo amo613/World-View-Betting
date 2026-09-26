@@ -3,6 +3,7 @@
 // signed-in wallet, its live SOL + TestUSDC balances, the faucet, the trading
 // session, and a quick link to the Portfolio. No separate route: it lives as a HUD
 // panel like the others.
+import { ProfileSetting } from "./ProfileSetting";
 import { fromE6 } from "@gev/domain/program";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -139,6 +140,8 @@ export function AccountPanel({
       <Button variant="primary" onClick={onFaucet} className="justify-center">
         Faucet: 1,000 tUSDC {lowSol ? "+ SOL" : ""}
       </Button>
+
+      <ProfileSetting address={address} />
 
       {/* Trading session (spec 0016 AC-11 to AC-13): one approval, then popup free trades. */}
       <Section

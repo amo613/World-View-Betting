@@ -220,6 +220,8 @@ async fn draft_one(
         seed: &seed_json,
         run_id,
         filled: &filled,
+        prior_bps: exchange.authored.prior_bps,
+        prompt_version: &exchange.prompt_version,
     })
     .await
     .map_err(|e| format!("db:{e}"))?;

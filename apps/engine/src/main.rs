@@ -600,8 +600,14 @@ async fn run(cfg: EngineConfig) {
         oracle_key: Arc::new(oracle_key(&cfg)),
         params: agent_params.clone(),
     };
+    let readouts = oracle::readout::Readouts::new(db.clone(), registry.clone(), cfg.grace_secs);
     let app = Router::new()
         .route("/health", get(health))
+        .merge(
+            Router::new()
+                .route("/oracle/readout/:id", get(readout))
+                .with_state(readouts),
+        )
         .merge(
             Router::new()
                 .route("/ws", get(realtime::ws::ws_handler))
@@ -1157,6 +1163,34 @@ async fn viewers(State(bus): State<Bus>) -> Json<Value> {
         .map(|(id, n)| (id.to_string(), json!(n)))
         .collect();
     Json(Value::Object(counts))
+}
+
+/// GET /oracle/readout/{market}: what decides a market and where it stands now
+/// (spec 0019 AC-9), cached 60 s.
+async fn readout(
+    State(r): State<oracle::readout::Readouts>,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "market id required" })),
+        ));
+    }
+    match r.get(&id).await {
+        Ok(Some(v)) => Ok(Json(v)),
+        Ok(None) => Err((
+            StatusCode::NOT_FOUND,
+            Json(json!({ "error": "market not found" })),
+        )),
+        Err(e) => {
+            tracing::warn!(market = %id, error = %e, "readout failed");
+            Err((
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({ "error": "readout unavailable" })),
+            ))
+        }
+    }
 }
 
 async fn health() -> Json<Value> {

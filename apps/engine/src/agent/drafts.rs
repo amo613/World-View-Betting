@@ -68,6 +68,8 @@ pub struct Rules {
     pub trading_closes_at: i64,
     /// What happens in the five edge cases (spec 0019 AC-2), checked.
     pub edge_cases: Value,
+    /// The model's own chance of the first outcome (spec 0019 AC-14), in bps.
+    pub prior_bps: i32,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -86,7 +88,7 @@ pub fn rules_schema() -> Value {
         "type": "object",
         "additionalProperties": false,
         "required": ["feasible", "problem", "question", "rules_text", "outcomes", "deadline_kind", "event_starts_at", "cancel_rule",
-                     "search_query", "source_hints", "category", "place", "edge_cases"],
+                     "search_query", "source_hints", "category", "place", "edge_cases", "prior"],
         "properties": {
             "feasible": { "type": "boolean" },
             "problem": nullable,
@@ -100,6 +102,7 @@ pub fn rules_schema() -> Value {
             "source_hints": { "type": "array", "items": { "type": "string" } },
             "category": { "type": "string", "enum": CATEGORIES },
             "edge_cases": super::edge_cases::schema(),
+            "prior": { "type": "integer" },
             "place": {
                 "anyOf": [
                     { "type": "null" },
@@ -122,7 +125,20 @@ outcomes: 2 to 8 short labels; 'Yes' then 'No' for a yes/no question. deadline_k
 event_starts_at: the ISO 8601 UTC start of that scheduled event, else null. cancel_rule: 'resolve_no' only for a yes/no question where the event not happening means No, else 'void'. \
 search_query: a web search that finds the result. source_hints: up to 5 public sources or domains. place: the event's place, else the country's capital, else null for a global question. \
 edge_cases: for death (a person the question names dies or is incapacitated), postponement (the event is cancelled or moved), source_outage (the named sources are unreachable), revision (a source corrects its figure later) and ambiguity (the sources do not clearly decide), pick one action (resolve_no only for yes/no, void, next_value, wait, admin, not_applicable) and a one sentence note a trader understands. \
+prior: your honest chance in percent (1 to 99) that the first outcome wins, from what you know now. \
 Set feasible to false, with the problem, when the question cannot be decided from public sources by the deadline or is about harm to a named person, a private individual, illegal acts or sexual content.";
+
+/// The model's prior in bps: a percent from 1 to 99 (clamped; a missing one is even).
+pub fn prior_bps(v: Option<&Value>) -> i32 {
+    let pct = v
+        .and_then(|v| {
+            v.as_f64()
+                .or_else(|| v.as_str()?.trim().trim_end_matches('%').parse().ok())
+        })
+        .filter(|p| p.is_finite())
+        .unwrap_or(50.0);
+    (pct.clamp(1.0, 99.0) * 100.0).round() as i32
+}
 
 /// Check the model's rules against the user's deadline; Err is the reason shown.
 pub fn check_rules(v: &Value, resolve_at: i64, now: i64) -> Result<Rules, String> {
@@ -245,6 +261,7 @@ pub fn check_rules(v: &Value, resolve_at: i64, now: i64) -> Result<Rules, String
         _ => None,
     };
     let edge_cases = super::edge_cases::check(v.get("edge_cases"), outcomes.len())?;
+    let prior_bps = prior_bps(v.get("prior"));
     let deadline = DateTime::<Utc>::from_timestamp(resolve_at, 0)
         .map(|d| d.format("%b %-d, %Y %H:%M UTC").to_string())
         .unwrap_or_default();
@@ -260,6 +277,7 @@ pub fn check_rules(v: &Value, resolve_at: i64, now: i64) -> Result<Rules, String
         place,
         trading_closes_at,
         edge_cases,
+        prior_bps,
     })
 }
 
@@ -677,9 +695,9 @@ async fn store_rules(db: &Db, draft: &Draft, r: &Rules, reply: &Reply) -> anyhow
             "UPDATE market_drafts SET question = $2, rules_text = $3, proposed_outcomes = $4, deadline_kind = $5::text::deadline_kind, cancel_rule = $6::text::cancel_rule, \
                     category = $7, proposed_binding = $8, resolved_binding = $8, proposed_location = $9, filled_params = $10, \
                     validation_status = 'valid', status = 'rules_ready', gen_model = $11, raw_prompt = $12, raw_response = $13, approval_reason = NULL, \
-                    edge_cases = $14 \
+                    edge_cases = $14, ai_prior_bps = $15, prompt_version = $16 \
              WHERE id = $1 AND status = 'pending'",
-            &[&draft.id, &r.question, &r.rules_text, &json!(r.outcomes), &r.deadline_kind, &r.cancel_rule, &r.category, &binding, &location, &filled, &reply.model, &reply.prompt, &reply.raw, &r.edge_cases],
+            &[&draft.id, &r.question, &r.rules_text, &json!(r.outcomes), &r.deadline_kind, &r.cancel_rule, &r.category, &binding, &location, &filled, &reply.model, &reply.prompt, &reply.raw, &r.edge_cases, &r.prior_bps, &reply.prompt_version],
         )
         .await?;
     model::record(
@@ -933,6 +951,7 @@ mod tests {
             "search_query": "Geneva summit ceasefire signed",
             "source_hints": ["reuters.com", "apnews.com"],
             "edge_cases": crate::agent::edge_cases::defaults("free_form", "void"),
+            "prior": 35,
             "category": "Politics",
             "place": { "name": "Geneva", "latitude": 46.2044, "longitude": 6.1432 }
         })
@@ -953,6 +972,10 @@ mod tests {
             .contains("The deadline is Oct 13, 2026 08:00 UTC."));
         assert!(r.rules_text.contains("2 hour challenge window"));
         assert_eq!(r.edge_cases["ambiguity"]["action"], "admin");
+        assert_eq!(r.prior_bps, 3_500);
+        assert_eq!(prior_bps(Some(&json!(0))), 100);
+        assert_eq!(prior_bps(Some(&json!("62%"))), 6_200);
+        assert_eq!(prior_bps(None), 5_000);
         assert_eq!(r.place.unwrap().name, "Geneva");
     }
 

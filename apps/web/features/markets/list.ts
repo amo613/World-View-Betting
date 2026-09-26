@@ -22,6 +22,23 @@ export const SORTS: { id: ListSort; label: string }[] = [
 ];
 
 const DAY = 86_400;
+/** "Closing soon in view" (spec 0019 AC-10): trading stops within this. */
+export const SOON_SECS = 3_600;
+
+/** West, south, east, north of the visible map. */
+export type Bounds = [number, number, number, number];
+
+/** Whether a market's place lies in the view (a view across the antimeridian has
+ * west above east). */
+export function inBounds(m: MarketView, [w, s, e, n]: Bounds): boolean {
+  if (typeof m.latitude !== "number" || typeof m.longitude !== "number") return false;
+  if (m.latitude < s || m.latitude > n) return false;
+  return w <= e ? m.longitude >= w && m.longitude <= e : m.longitude >= w || m.longitude <= e;
+}
+
+/** Tradable, in the view and closing within the hour. */
+export const closingInView = (m: MarketView, now: number, b: Bounds): boolean =>
+  isTradable(m, now) && m.tradingClosesAt - now <= SOON_SECS && inBounds(m, b);
 /** Thin pools move on pennies: movers and hot need this much in the pot (e6). */
 export const MIN_RANKED_POOL = 20_000_000n;
 
@@ -93,8 +110,15 @@ export function listMarkets(
   filter: ListFilter,
   now: number,
   sort: ListSort = "busy",
+  /** With the "On the map" filter: only markets closing within 1 h in this view. */
+  soonIn: Bounds | null = null,
 ): MarketView[] {
-  const shown = markets.filter((m) => passes(m, filter, now) && matchesQuery(m, query));
+  const shown = markets.filter(
+    (m) =>
+      passes(m, filter, now) &&
+      matchesQuery(m, query) &&
+      (filter !== "map" || !soonIn || closingInView(m, now, soonIn)),
+  );
   if (sort === "movers") {
     const move = (m: MarketView, before: number[] | null) => chanceMove(pricesOf(m), before);
     return shown

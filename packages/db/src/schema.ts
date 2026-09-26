@@ -232,6 +232,8 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   isAdmin: boolean("is_admin").notNull().default(false),
   isBanned: boolean("is_banned").notNull().default(false),
+  // Spec 0019 AC-15: the user opts in to a public creator profile and leaderboard name.
+  publicProfile: boolean("public_profile").notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -598,6 +600,9 @@ export const marketDrafts = pgTable(
     cancelRule: cancelRule("cancel_rule"),
     userQuestion: text("user_question"),
     approvalReason: text("approval_reason"),
+    // Spec 0019 AC-14: the model's prior for the first outcome and the prompt's version.
+    aiPriorBps: integer("ai_prior_bps"),
+    promptVersion: text("prompt_version"),
     scheduledEventId: bigint("scheduled_event_id", { mode: "bigint" }).references(
       () => scheduledEvents.id,
     ),
@@ -954,6 +959,7 @@ export const agentRuns = pgTable(
     observedValue: numeric("observed_value"),
     costUsd: numeric("cost_usd", { precision: 12, scale: 6 }),
     error: text("error"),
+    promptVersion: text("prompt_version"), // spec 0019 AC-14
   },
   (t) => [
     index("agent_runs_market_started_idx").on(t.marketId, t.startedAt),

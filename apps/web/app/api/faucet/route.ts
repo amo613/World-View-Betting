@@ -14,7 +14,7 @@ import {
 import { getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { faucetGrants } from "@gev/db";
-import { getViewer, viewerWallet } from "@/lib/auth";
+import { getViewer, ownsAddress, viewerWallet } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getDevnetConnection } from "@/lib/solana";
 import { loadAdminKeypair } from "@/lib/server-keys";
@@ -30,9 +30,13 @@ export async function POST(request: Request) {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
+  // Only a wallet of the verified login is funded (spec 0019 AC-16): a named address
+  // must be one of the viewer's own, so test money cannot be farmed into the leaderboard.
   const body = (await request.json().catch(() => ({}))) as { address?: string };
-  const address =
-    viewerWallet(viewer)?.address ?? (typeof body.address === "string" ? body.address : null);
+  const named = typeof body.address === "string" ? body.address : null;
+  if (named && !ownsAddress(viewer, named))
+    return NextResponse.json({ error: "That wallet is not yours" }, { status: 403 });
+  const address = named ?? viewerWallet(viewer)?.address ?? null;
   if (!address) return NextResponse.json({ error: "No wallet to fund" }, { status: 400 });
   let owner: PublicKey;
   try {

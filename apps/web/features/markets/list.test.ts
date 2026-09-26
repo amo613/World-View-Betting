@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MARKET_STATUS, RESOLUTION_MODE } from "@gev/domain/program";
 import type { MarketView } from "@/features/trade/types";
-import { chanceMove, listMarkets, matchesQuery, timeLeft } from "./list";
+import { chanceMove, inBounds, listMarkets, matchesQuery, timeLeft } from "./list";
 
 const NOW = 1_790_000_000;
 
@@ -31,6 +31,7 @@ const info = (over: Partial<NonNullable<MarketView["info"]>> = {}): MarketView["
   kind: null,
   country: null,
   isAi: false,
+  creator: null,
   volume24h: 0n,
   traders: 0,
   spark: [],
@@ -77,6 +78,21 @@ describe("market list", () => {
     expect(listMarkets([done, closed, quiet, busy], "", "all", NOW).map((m) => m.marketId)).toEqual(
       ["2", "1", "3", "4"],
     );
+  });
+
+  it("narrows the map filter to markets closing within an hour in the view", () => {
+    const kyiv = { latitude: 50.45, longitude: 30.52 };
+    const soon = market("1", { ...kyiv, tradingClosesAt: NOW + 1_800 });
+    const later = market("2", { ...kyiv, tradingClosesAt: NOW + 7_200 });
+    const away = market("3", { latitude: -33.9, longitude: 151.2, tradingClosesAt: NOW + 600 });
+    const europe: [number, number, number, number] = [-10, 35, 40, 70];
+    const ids = (b: [number, number, number, number] | null) =>
+      listMarkets([soon, later, away], "", "map", NOW, "busy", b).map((m) => m.marketId);
+    expect(ids(europe)).toEqual(["1"]);
+    expect(ids(null).sort()).toEqual(["1", "2", "3"]);
+    // A view across the antimeridian keeps Sydney.
+    expect(inBounds(away, [150, -40, -170, -20])).toBe(true);
+    expect(inBounds(soon, [150, -40, -170, -20])).toBe(false);
   });
 
   it("writes the time left compactly", () => {

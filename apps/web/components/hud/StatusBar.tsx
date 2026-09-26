@@ -41,11 +41,14 @@ export function StatusBar({
   connected = true,
   session = null,
   freshness = null,
+  rank = null,
   right,
 }: {
   connected?: boolean;
   session?: StatusSession | null;
   freshness?: FreshnessSummary | null;
+  /** The viewer's all time leaderboard rank and realized P&L (spec 0019 AC-16). */
+  rank?: { rank: number; realizedE6: string } | null;
   /** The wallet chip (the only control at the top right). */
   right?: React.ReactNode;
 }) {
@@ -78,6 +81,15 @@ export function StatusBar({
         </span>
       </div>
       <div className="flex items-center gap-4">
+        {rank && (
+          <span className="hidden tabular-nums sm:inline" title="your leaderboard rank, all time">
+            #{rank.rank} ·{" "}
+            <span className={BigInt(rank.realizedE6) >= 0n ? "text-yes" : "text-no"}>
+              {BigInt(rank.realizedE6) >= 0n ? "+" : ""}
+              {(Number(rank.realizedE6) / 1e6).toFixed(2)}
+            </span>
+          </span>
+        )}
         <span className="hidden lg:inline" title="RPC lane budget (engine metrics, slice 12)">
           rpc n/a
         </span>

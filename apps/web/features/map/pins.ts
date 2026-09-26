@@ -1,10 +1,17 @@
 // What the globe draws beyond the layers (the UI overhaul), pure: a pin per market
-// with a place (colored by how it resolves, labeled with its chance), and the label
-// of a strong quake.
+// with a place (sized by its pool, filled by its chance, ringed by how it resolves,
+// labeled with its chance; spec 0019 AC-10), and the label of a strong quake.
 import type { Feature, FeatureCollection, Point } from "geojson";
 import type { LinkableMarket } from "./linking";
 
 const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** The pin radius at zoom 1 for a pool in tUSDC: 4 px empty, growing with the
+ * log of the pool, 14 px from about 100k. */
+export function pinRadius(pool: number | undefined): number {
+  const r = 4 + 2 * Math.log10(1 + Math.max(0, pool ?? 0));
+  return Math.min(14, Math.round(r * 10) / 10);
+}
 
 /** One pin per market; `_rank` puts the likeliest labels on top where they collide. */
 export function pinFeatures(markets: readonly LinkableMarket[]): FeatureCollection<Point> {
@@ -19,6 +26,8 @@ export function pinFeatures(markets: readonly LinkableMarket[]): FeatureCollecti
         _label: [chance, m.title ? short(m.title, 26) : ""].filter(Boolean).join(" "),
         _title: m.title ?? `Market #${m.marketId}`,
         _chance: chance,
+        _chanceBps: m.chanceBps ?? 5_000,
+        _size: pinRadius(m.pool),
         _rank: -(m.chanceBps ?? 0),
       },
     };

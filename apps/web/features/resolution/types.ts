@@ -2,6 +2,7 @@
 // AC-22): the rules, the live proposal with its challenge countdown, a dispute and
 // its decision, and the evidence the proposal rests on. Pure, no I/O.
 import { DISPUTE_MIN_STAKE, MARKET_STATUS } from "@gev/domain/program";
+import type { AiView } from "./ai";
 
 export interface ProposalView {
   round: number;
@@ -94,6 +95,8 @@ export interface ResolutionView {
   event: { title: string; startsAt: number; status: string } | null;
   /** What happens in the edge cases (spec 0019 AC-2). */
   edgeCases: EdgeCase[];
+  /** The AI track record of an AI drafted market (spec 0019 AC-14). */
+  ai: AiView | null;
   proposal: ProposalView | null;
   dispute: DisputeView | null;
   evidence: EvidenceView[];

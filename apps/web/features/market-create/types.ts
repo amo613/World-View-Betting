@@ -43,6 +43,8 @@ export interface MarketDraft {
  * the market opens with the project seeded depth. */
 export interface MarketDraftSubmission {
   draft: MarketDraft;
+  /** The template picked when the event offers several (spec 0019 AC-11); else the draft's layer. */
+  template?: string;
   horizonSecs: number;
   paramValues: Record<string, number>;
   resolveAtSecs: number;

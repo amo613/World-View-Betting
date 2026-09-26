@@ -69,17 +69,20 @@ export function Legend({
               ))}
             </span>
           )}
-          <span className="mt-1 flex items-center gap-2">
+          <span className="mt-1 text-content">Market pins</span>
+          <span className="flex items-center gap-1.5">
             <span
-              className="h-2.5 w-2.5 rounded-full border-2 border-ground bg-viz-1"
+              className="h-2.5 w-10 rounded-full"
+              style={{ background: "linear-gradient(90deg, #e5484d, #f5a623, #3fb27f)" }}
               aria-hidden
             />
-            data market
-            <span
-              className="ml-2 h-2.5 w-2.5 rounded-full border-2 border-ground bg-viz-3"
-              aria-hidden
-            />
-            optimistic
+            chance No to Yes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border-2 border-viz-1" aria-hidden />
+            data
+            <span className="ml-1 h-2.5 w-2.5 rounded-full border-2 border-viz-3" aria-hidden />
+            optimistic, size by pool
           </span>
           <label className="mt-1 flex items-center gap-2 text-content">
             <input

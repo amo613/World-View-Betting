@@ -58,6 +58,26 @@ interface Row {
     note: string | null;
   }[];
   evidence_count: number;
+  ai: {
+    prior_bps: number | null;
+    model: string | null;
+    prompt_version: string | null;
+    rules: { model: string | null; prompt_version: string | null } | null;
+    approval: {
+      verdict: string | null;
+      model: string | null;
+      prompt_version: string | null;
+      at: number | null;
+    } | null;
+    decision: {
+      kind: string | null;
+      verdict: string | null;
+      model: string | null;
+      prompt_version: string | null;
+      at: number | null;
+    } | null;
+    kind_record: { prior: number; won: number }[] | null;
+  } | null;
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -91,7 +111,27 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
                     e.origin::text as origin, e.review_note as note, coalesce(e.event_at, e.created_at) as sort_at
              from evidence e join m on m.id = e.market_id
              order by coalesce(e.event_at, e.created_at) desc limit ${EVIDENCE_LIMIT}) e), '[]'::json) as evidence,
-          (select count(*)::int from evidence e join m on m.id = e.market_id) as evidence_count`)
+          (select count(*)::int from evidence e join m on m.id = e.market_id) as evidence_count,
+          (select json_build_object(
+              'prior_bps', d.ai_prior_bps, 'model', coalesce(d.model_version, d.gen_model), 'prompt_version', d.prompt_version,
+              'rules', (select json_build_object('model', a.model, 'prompt_version', a.prompt_version)
+                        from agent_runs a where a.draft_id = d.id and a.kind = 'write_rules' order by a.id desc limit 1),
+              'approval', (select json_build_object('verdict', a.verdict::text, 'model', a.model, 'prompt_version', a.prompt_version,
+                                                    'at', extract(epoch from a.finished_at)::bigint)
+                           from agent_runs a where a.draft_id = d.id and a.kind = 'approve' order by a.id desc limit 1),
+              'decision', (select json_build_object('kind', a.kind::text, 'verdict', a.verdict::text, 'model', a.model,
+                                                    'prompt_version', a.prompt_version, 'at', extract(epoch from a.finished_at)::bigint)
+                           from agent_runs a join m on a.market_id = m.id
+                           where a.kind in ('propose', 'early_check', 'recheck') and a.model is not null order by a.id desc limit 1),
+              'kind_record', (select json_agg(json_build_object('prior', d2.ai_prior_bps, 'won', r.winning_outcome_index))
+                              from markets m2
+                              join market_drafts d2 on d2.id = (m2.market_id - 4503599627370496)::bigint
+                              join resolutions r on r.market_id = m2.id
+                              where m2.kind is not distinct from (select kind from m) and d2.ai_prior_bps is not null
+                                and r.winning_outcome_index is not null and jsonb_array_length(d2.proposed_outcomes) = 2))
+             from market_drafts d
+             where d.id = (select (mm.market_id - 4503599627370496)::bigint from markets mm where mm.market_id = ${id}::numeric)
+               and (d.ai_prior_bps is not null or d.published_by::text = 'system' or d.kind::text = 'free_form')) as ai`)
     ).rows[0] as Row | undefined;
   } catch (err) {
     console.error("markets/resolution: read failed", err);
@@ -112,6 +152,34 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       ? { title: m.event.title, startsAt: Number(m.event.starts_at), status: m.event.status }
       : null,
     edgeCases: edgeCasesOf(m.edge_cases),
+    ai: row.ai
+      ? {
+          priorBps: row.ai.prior_bps,
+          model: row.ai.model,
+          promptVersion: row.ai.prompt_version,
+          rules: row.ai.rules
+            ? { model: row.ai.rules.model, promptVersion: row.ai.rules.prompt_version }
+            : null,
+          approval: row.ai.approval
+            ? {
+                model: row.ai.approval.model,
+                promptVersion: row.ai.approval.prompt_version,
+                verdict: row.ai.approval.verdict,
+                at: row.ai.approval.at === null ? null : Number(row.ai.approval.at),
+              }
+            : null,
+          decision: row.ai.decision
+            ? {
+                model: row.ai.decision.model,
+                promptVersion: row.ai.decision.prompt_version,
+                verdict: row.ai.decision.verdict,
+                kind: row.ai.decision.kind,
+                at: row.ai.decision.at === null ? null : Number(row.ai.decision.at),
+              }
+            : null,
+          kindRecord: row.ai.kind_record ?? [],
+        }
+      : null,
     proposal: p
       ? {
           round: p.round,

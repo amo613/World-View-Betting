@@ -27,6 +27,19 @@ pub struct Reply {
     pub raw: String,
     pub model: String,
     pub cost_usd: f64,
+    /// The system prompt's version (spec 0019 AC-14): a short hash of its text.
+    pub prompt_version: String,
+}
+
+/// A prompt's version: the first 8 hex digits of the SHA-256 of its text, so every
+/// wording change is a new version with no bookkeeping.
+pub fn prompt_version(system: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(system.as_bytes())
+        .iter()
+        .take(4)
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -163,6 +176,7 @@ impl Model {
             raw,
             model: model.unwrap_or_else(|| self.name.clone()),
             cost_usd,
+            prompt_version: prompt_version(system),
         };
         match value {
             Some(_) => Ok(reply),
@@ -219,8 +233,8 @@ pub async fn record(db: &Db, run: &ModelRun<'_>) -> Result<i64, tokio_postgres::
     let row = db
         .client()
         .query_one(
-            "INSERT INTO agent_runs (market_id, draft_id, kind, finished_at, model, prompt, response, evidence_ids, verdict, reason, outcome_index, cost_usd, error) \
-             VALUES ($1, $2, $3::text::agent_run_kind, now(), $4, $5, $6, $7, $8::text::agent_verdict, $9, $10, $11::float8::numeric, $12) RETURNING id",
+            "INSERT INTO agent_runs (market_id, draft_id, kind, finished_at, model, prompt, response, evidence_ids, verdict, reason, outcome_index, cost_usd, error, prompt_version) \
+             VALUES ($1, $2, $3::text::agent_run_kind, now(), $4, $5, $6, $7, $8::text::agent_verdict, $9, $10, $11::float8::numeric, $12, $13) RETURNING id",
             &[
                 &market,
                 &draft,
@@ -234,6 +248,7 @@ pub async fn record(db: &Db, run: &ModelRun<'_>) -> Result<i64, tokio_postgres::
                 &run.outcome.map(i16::from),
                 &r.map(|r| r.cost_usd),
                 &run.error,
+                &r.map(|r| r.prompt_version.as_str()),
             ],
         )
         .await?;

@@ -92,7 +92,7 @@ export function usSessionOpen(ts: number): boolean {
 }
 
 export type OracleTemplateId =
-  "quotes" | "quakes" | "fires" | "flights" | "truth_posts" | "mention_count";
+  "quotes" | "quakes" | "quake_count" | "fires" | "flights" | "truth_posts" | "mention_count";
 
 const HOUR = 3_600;
 const DAY = 24 * HOUR;
@@ -348,6 +348,31 @@ export const ORACLE_TEMPLATES: Record<OracleTemplateId, OracleTemplate> = {
         query: `minmagnitude=${i.threshold.toFixed(1)}&starttime=${iso(nowS)}&endtime=${iso(resolveAt)}&latitude=${fixed(clampLat(i.latitude), 3)}&longitude=${fixed(clampLon(i.longitude), 3)}&maxradiuskm=500`,
         comparator: "gte",
         threshold: 1,
+        tolerance: 0,
+      },
+    }),
+  },
+  // The second quake template (spec 0019 AC-11): how many M4+ quakes, yes/no or ranges.
+  quake_count: {
+    category: "Earthquakes",
+    horizonsSecs: [DAY, 3 * DAY, 7 * DAY, 30 * DAY],
+    defaultThreshold: 3,
+    bounds: () => ({ min: 1, max: 100, step: 1 }),
+    question: (name, threshold, resolveAt) =>
+      `Will at least ${threshold} earthquakes of magnitude 4.0+ be recorded within 500 km of ${name} before ${utcLabel(resolveAt)}?`,
+    ranges: {
+      question: (name, resolveAt) =>
+        `How many earthquakes of magnitude 4.0+ will be recorded within 500 km of ${name} before ${utcLabel(resolveAt)}?`,
+      scale: (v) => v,
+      labels: (b) => rangeLabels(b, (v) => String(v), true),
+    },
+    binding: (i, nowS, resolveAt) => ({
+      feed_source: "usgs",
+      metric: "quake_count",
+      params: {
+        query: `minmagnitude=4.0&starttime=${iso(nowS)}&endtime=${iso(resolveAt)}&latitude=${fixed(clampLat(i.latitude), 3)}&longitude=${fixed(clampLon(i.longitude), 3)}&maxradiuskm=500`,
+        comparator: "gte",
+        threshold: i.threshold,
         tolerance: 0,
       },
     }),
@@ -672,3 +697,80 @@ export function validateCreate(
 
 /** The deterministic market id the engine opens for a draft (publish.rs MARKET_ID_BASE + id). */
 export const marketIdForDraft = (draftId: bigint): bigint => (1n << 52n) + draftId;
+
+/** The templates a clicked map event offers (spec 0019 AC-11), first the default;
+ * with the yes/no and ranges shapes each event has 2 or 3 ways to ask. */
+export const TEMPLATE_CHOICES: Partial<Record<string, { id: OracleTemplateId; label: string }[]>> =
+  {
+    quakes: [
+      { id: "quakes", label: "A strong quake" },
+      { id: "quake_count", label: "How many quakes" },
+    ],
+  };
+
+/** How far apart two markets of a source may sit and still ask the same thing (km);
+ * null: the subject is the query itself (an instrument). */
+const DUPLICATE_RADIUS_KM: Record<string, number | null> = {
+  quotes: null,
+  usgs: 500,
+  firms: 100,
+  adsb: 185,
+};
+
+/** An open market as the duplicate check sees it. */
+export interface OpenMarket {
+  marketId: string;
+  question: string;
+  feedSource: string;
+  metric: string | null;
+  query: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  resolveAt: number;
+  tradingClosesAt: number;
+}
+
+const km = (aLat: number, aLon: number, bLat: number, bLon: number) => {
+  const r = Math.PI / 180;
+  const h =
+    Math.sin(((bLat - aLat) * r) / 2) ** 2 +
+    Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(((bLon - aLon) * r) / 2) ** 2;
+  return 12_742 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+/** A USGS query's magnitude floor: an M5+ market and an M4+ count ask different things. */
+const minMagnitude = (q: string | null) => /minmagnitude=([\d.]+)/.exec(q ?? "")?.[1] ?? null;
+
+/** An open market that already asks this (spec 0019 AC-11): the same source and
+ * metric, still trading, about the same instrument (or quake floor) and within the
+ * source's radius, resolving within a quarter of the requested horizon (at least an
+ * hour) of the new resolve time. The nearest in time wins. Pure. */
+export function findDuplicate(
+  binding: Binding,
+  at: { latitude: number; longitude: number },
+  resolveAt: number,
+  horizonSecs: number,
+  nowS: number,
+  open: OpenMarket[],
+): OpenMarket | null {
+  const source = binding.feed_source;
+  if (!(source in DUPLICATE_RADIUS_KM)) return null;
+  const radius = DUPLICATE_RADIUS_KM[source] ?? null;
+  const slack = Math.max(HOUR, horizonSecs / 4);
+  const hits = open.filter((m) => {
+    if (m.feedSource !== source || m.metric !== binding.metric || m.tradingClosesAt <= nowS)
+      return false;
+    if (Math.abs(m.resolveAt - resolveAt) > slack) return false;
+    if (radius === null)
+      return (m.query ?? "").toLowerCase() === binding.params.query.toLowerCase();
+    if (source === "usgs" && minMagnitude(m.query) !== minMagnitude(binding.params.query))
+      return false;
+    return (
+      m.latitude !== null &&
+      m.longitude !== null &&
+      km(at.latitude, at.longitude, m.latitude, m.longitude) <= radius
+    );
+  });
+  hits.sort((a, b) => Math.abs(a.resolveAt - resolveAt) - Math.abs(b.resolveAt - resolveAt));
+  return hits[0] ?? null;
+}

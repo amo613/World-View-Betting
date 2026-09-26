@@ -64,6 +64,8 @@ export interface MarketInfo {
   /** ISO2 of `markets.country`. */
   country: string | null;
   isAi: boolean;
+  /** The creator's wallet when they keep a public profile (spec 0019 AC-15). */
+  creator: string | null;
   /** e6 traded in the last 24 hours. */
   volume24h: bigint;
   /** Distinct wallets that ever traded it. */

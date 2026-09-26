@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { fromE6 } from "@gev/domain/program";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusBar, type FreshnessSummary } from "@/components/hud/StatusBar";
 import { NewsTicker } from "@/components/hud/NewsTicker";
@@ -23,6 +24,7 @@ import { PortfolioPanel } from "@/features/portfolio/PortfolioPanel";
 import { portfolioFromDto, type PortfolioDto } from "@/features/portfolio/dto";
 import type { PortfolioView } from "@/features/portfolio/types";
 import { AccountPanel } from "@/features/account/AccountPanel";
+import { LeaderboardPanel } from "@/features/leaderboard/LeaderboardPanel";
 import { useSession } from "@/features/account/useSession";
 import { ChatPanel } from "@/features/chat/ChatPanel";
 import { RadioPanel } from "@/features/radio/RadioPanel";
@@ -57,6 +59,26 @@ const MapShell = dynamic(() => import("@/features/map/MapShell").then((m) => m.M
 
 export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates }) {
   const { ready, authenticated, address, login, logout, runTx, faucet } = useAuth(server);
+  useEffect(() => {
+    if (!address) {
+      setMyRank(null);
+      return;
+    }
+    let alive = true;
+    const load = () =>
+      fetch(`/api/leaderboard?period=all&wallet=${address}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { me?: { rank: number; realizedE6: string } | null } | null) => {
+          if (alive) setMyRank(d?.me ? { rank: d.me.rank, realizedE6: d.me.realizedE6 } : null);
+        })
+        .catch(() => {});
+    void load();
+    const id = setInterval(load, 300_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [address]);
   // The trading session (spec 0016 AC-11 to AC-13): local key + mirrored row.
   const session = useSession(authenticated ? address : null, runTx);
   const [active, setActive] = useState<Set<LayerId>>(() => new Set<LayerId>(defaultActiveLayers()));
@@ -87,6 +109,8 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     setViewTick((n) => n + 1);
   }, []);
   const [dayNight, setDayNight] = useState(true);
+  // The viewer's all time rank for the status bar (spec 0019 AC-16), every 5 minutes.
+  const [myRank, setMyRank] = useState<{ rank: number; realizedE6: string } | null>(null);
   useEffect(() => {
     try {
       if (localStorage.getItem(DAYNIGHT_KEY) === "off") setDayNight(false);
@@ -126,7 +150,13 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       const u = readUrlState(window.location.search);
       if (u.country) setCountry({ iso: u.country, name: u.country });
       if (u.market) setSelected(u.market);
-      if (u.nav === "portfolio" || u.nav === "chat" || u.nav === "account" || u.nav === "prices")
+      if (
+        u.nav === "portfolio" ||
+        u.nav === "chat" ||
+        u.nav === "account" ||
+        u.nav === "prices" ||
+        u.nav === "leaderboard"
+      )
         setSection(u.nav);
       if (u.left === "layers" || u.nav === "layers") setLeft("layers");
       // A phone starts on the globe; the menu opens the column.
@@ -239,6 +269,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           title: m.title,
           chanceBps: pricesOf(m)[0],
           mode: m.resolutionMode,
+          pool: fromE6(m.poolAmount + m.bonusAmount),
         })),
     [markets],
   );
@@ -369,13 +400,17 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   // A dispute is signed by the main wallet, never the session key (spec 0017 AC-14).
   const onDispute = (id: string, reason: string) =>
     withNotice("Dispute", () => runTx({ kind: "dispute", marketId: id, reason }));
-  const onFaucet = () => withNotice("Faucet 1,000 tUSDC", async () => void (await faucet()));
+  // Test money only for a verified login (spec 0019 AC-16): signed out, the button signs in.
+  const onFaucet = () =>
+    authenticated
+      ? withNotice("Faucet 1,000 tUSDC", async () => void (await faucet()))
+      : void login();
   // Create a market (spec 0009): the server validates and stores the draft, the
   // engine probes the data source and opens it on chain; poll until it is live, then
   // open it. A rejection shows its reason.
   const onCreateMarket = (s: MarketDraftSubmission) =>
     createMarket({
-      template: s.draft.sourceLayerId,
+      template: s.template ?? s.draft.sourceLayerId,
       name: s.draft.sourceEventName,
       latitude: s.draft.latitude,
       longitude: s.draft.longitude,
@@ -554,9 +589,13 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     if (section === "portfolio")
       return {
         title: "Portfolio",
-        body: <PortfolioPanel portfolio={portfolio} fees={fees} onClaim={onClaim} />,
+        body: (
+          <PortfolioPanel portfolio={portfolio} fees={fees} onClaim={onClaim} wallet={address} />
+        ),
         close,
       };
+    if (section === "leaderboard")
+      return { title: "Leaderboard", body: <LeaderboardPanel wallet={address} />, close };
     if (section === "prices")
       return {
         title: "Stocks and crypto",
@@ -661,6 +700,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         <StatusBar
           connected={realtimeOpen ?? true}
           freshness={feedSummary}
+          rank={myRank}
           session={
             session.usable && session.expiresTs
               ? { expiresTs: session.expiresTs, spentE6: session.spentE6 }
@@ -700,6 +740,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
             {left === "markets" ? (
               <MarketsColumn
                 viewers={viewers}
+                bounds={view.current?.bounds ?? null}
                 markets={markets}
                 selectedId={selected}
                 onOpen={openMarket}

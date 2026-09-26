@@ -31,6 +31,8 @@ export interface LinkableMarket extends GeoPoint {
   title?: string;
   chanceBps?: number;
   mode?: number;
+  /** Pool plus bonus in tUSDC: the pin's size (spec 0019 AC-10). */
+  pool?: number;
 }
 
 export interface MapEvent extends GeoPoint {

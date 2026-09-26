@@ -330,7 +330,7 @@ Makes the map to market loop visible and richer: the resolution readout before t
 **Done when:** every AC of spec 0019 is live on Railway with tests, and the engineer has clicked through each phase.
 - [x] Design it (spec): spec 0019
 - [ ] Build it
-   - [ ] Phase A: quick wins (AC-1 to AC-8)
+   - [x] Phase A: quick wins (AC-1 to AC-8)
    - [ ] Phase B: market information (AC-9 to AC-17)
    - [ ] Phase C: data (AC-18 to AC-22)
    - [ ] Phase D: return loop (AC-23 to AC-25)

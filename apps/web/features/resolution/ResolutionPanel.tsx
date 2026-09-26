@@ -12,6 +12,8 @@ import { ModeBadge } from "@/features/markets/ModeBadge";
 import type { MarketView } from "@/features/trade/types";
 import { useMarketChannel } from "@/features/realtime/useMarketChannel";
 import { fromDto, type ResolutionDto } from "./dto";
+import { brier, runLabel } from "./ai";
+import { ReadoutBlock } from "./ReadoutBlock";
 import {
   canDispute,
   countdown,
@@ -181,6 +183,12 @@ export function ResolutionPanel({
           </button>
         )}
       </div>
+      <ReadoutBlock
+        marketId={market.marketId}
+        labels={market.outcomeLabels}
+        status={market.status}
+        day={day}
+      />
       <ol
         className="grid gap-1.5"
         style={{ gridTemplateColumns: `repeat(${steps.steps.length}, minmax(0, 1fr))` }}
@@ -246,6 +254,7 @@ export function ResolutionPanel({
           {view.rulesText}
         </div>
       )}
+      {view.ai && <AiLine ai={view.ai} kind={view.kind} />}
       {view.edgeCases.length > 0 && (
         <details className="group text-[12px]">
           <summary className="cursor-pointer select-none font-data text-[11px] uppercase tracking-[0.08em] text-content-muted hover:text-content">
@@ -378,5 +387,49 @@ export function ResolutionPanel({
         </div>
       )}
     </section>
+  );
+}
+
+/** The AI track record (spec 0019 AC-14): the prior, who wrote the rules and made
+ * the last decision (model and prompt version), and the kind's Brier score. */
+function AiLine({ ai, kind }: { ai: NonNullable<ResolutionView["ai"]>; kind: string | null }) {
+  const record = brier(ai.kindRecord);
+  const rows = [
+    ai.priorBps !== null
+      ? ["AI prior", `${Math.round(ai.priorBps / 100)}% for the first outcome`]
+      : null,
+    runLabel(ai.rules)
+      ? ["Rules by", runLabel(ai.rules)]
+      : ai.model
+        ? ["Drafted by", runLabel(ai)]
+        : null,
+    ai.approval && runLabel(ai.approval)
+      ? [`Approval (${ai.approval.verdict ?? "?"})`, runLabel(ai.approval)]
+      : null,
+    ai.decision && runLabel(ai.decision)
+      ? [
+          `Last AI ${ai.decision.kind === "propose" ? "proposal" : "check"} (${(ai.decision.verdict ?? "?").replace(/_/g, " ")})`,
+          runLabel(ai.decision),
+        ]
+      : null,
+    record
+      ? [
+          `Track record${kind ? ` (${kind.replace(/_/g, " ")})` : ""}`,
+          `Brier ${record.score.toFixed(3)} over ${record.n} resolved market${record.n === 1 ? "" : "s"}`,
+        ]
+      : null,
+  ].filter((r): r is [string, string] => r !== null && r[1] !== null);
+  if (rows.length === 0) return null;
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 rounded-control border border-hairline px-2.5 py-1.5 text-[11px]">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="text-content-muted">{k}</dt>
+          <dd className="truncate text-right font-data text-content" title={v}>
+            {v}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

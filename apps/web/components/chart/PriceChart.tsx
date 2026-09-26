@@ -96,9 +96,12 @@ export function PriceChart({
                 <span
                   key={`e-${m.t}-${i}`}
                   title={m.label}
-                  className="absolute bottom-0 top-0 w-0 border-l border-dashed border-signal/80"
+                  className="absolute bottom-0 top-0 w-3 -translate-x-1/2 cursor-help"
                   style={{ left: `${left}%` }}
-                />
+                >
+                  <span className="absolute bottom-0 left-1/2 top-1.5 border-l border-dashed border-signal/70" />
+                  <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rotate-45 bg-signal" />
+                </span>
               );
             return (
               <span

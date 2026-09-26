@@ -7,6 +7,8 @@ export interface MapView {
   lon: number;
   lat: number;
   zoom: number;
+  /** West, south, east, north of the visible map; not written to the URL. */
+  bounds?: [number, number, number, number];
 }
 
 export interface UrlState {

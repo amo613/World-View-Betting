@@ -7,7 +7,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { MarketView } from "@/features/trade/types";
 import { MarketCard } from "./MarketCard";
-import { FILTERS, SORTS, isTradable, listMarkets, type ListFilter, type ListSort } from "./list";
+import {
+  FILTERS,
+  SORTS,
+  isTradable,
+  listMarkets,
+  type Bounds,
+  type ListFilter,
+  type ListSort,
+} from "./list";
 
 const nowSecs = () => Math.floor(Date.now() / 1000);
 
@@ -18,6 +26,7 @@ export function MarketsColumn({
   onCreate,
   onFaucet,
   viewers = {},
+  bounds = null,
 }: {
   markets: MarketView[];
   selectedId: string | null;
@@ -26,10 +35,13 @@ export function MarketsColumn({
   onFaucet: () => void;
   /** Live viewers per market id (spec 0019 AC-1). */
   viewers?: Record<string, number>;
+  /** The visible map, for "closing within 1 h in view" (spec 0019 AC-10). */
+  bounds?: Bounds | null;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
   const [sort, setSort] = useState<ListSort>("busy");
+  const [soonInView, setSoonInView] = useState(false);
   const [now, setNow] = useState(nowSecs);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -50,8 +62,8 @@ export function MarketsColumn({
   }, []);
 
   const shown = useMemo(
-    () => listMarkets(markets, query, filter, now, sort),
-    [markets, query, filter, now, sort],
+    () => listMarkets(markets, query, filter, now, sort, soonInView ? bounds : null),
+    [markets, query, filter, now, sort, soonInView, bounds],
   );
   const open = useMemo(() => markets.filter((m) => isTradable(m, now)).length, [markets, now]);
 
@@ -97,6 +109,21 @@ export function MarketsColumn({
             {f.label}
           </button>
         ))}
+        {filter === "map" && bounds && (
+          <button
+            type="button"
+            aria-pressed={soonInView}
+            onClick={() => setSoonInView((s) => !s)}
+            className={cn(
+              "flex h-7 items-center rounded-control border px-2.5 text-[12px] transition-colors ease-station",
+              soonInView
+                ? "border-primary text-content"
+                : "border-dashed border-hairline text-content-muted hover:text-content",
+            )}
+          >
+            Closing within 1 h in view
+          </button>
+        )}
       </div>
 
       <div role="group" aria-label="Sort markets" className="flex items-center gap-1">

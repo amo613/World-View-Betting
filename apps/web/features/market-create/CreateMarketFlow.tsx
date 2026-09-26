@@ -9,8 +9,8 @@ import { X } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { MAX_BOUNDARIES, ORACLE_TEMPLATES, isOracleTemplate } from "./oracle";
-import { renderTitle, resolveAtFromHorizon } from "./prefill";
+import { MAX_BOUNDARIES, ORACLE_TEMPLATES, TEMPLATE_CHOICES, isOracleTemplate } from "./oracle";
+import { renderTitle, resolveAtFromHorizon, templateParams } from "./prefill";
 import type { MarketDraft, MarketDraftSubmission } from "./types";
 
 const DAY_SECS = 86_400;
@@ -33,21 +33,37 @@ export function CreateMarketFlow({
   onSubmit: (submission: MarketDraftSubmission) => void;
 }) {
   const [horizonSecs, setHorizonSecs] = useState(draft.resolveHorizonSecs);
+  // An event may offer several templates (spec 0019 AC-11); the first is the draft's own.
+  const choices = TEMPLATE_CHOICES[draft.sourceLayerId];
+  const [templateId, setTemplateId] = useState<string>(draft.sourceLayerId);
+  const params = useMemo(
+    () =>
+      templateId !== draft.sourceLayerId && isOracleTemplate(templateId)
+        ? templateParams(templateId)
+        : draft.params,
+    [templateId, draft],
+  );
   const [paramValues, setParamValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(draft.params.map((p) => [p.key, p.value])),
   );
-  const template = isOracleTemplate(draft.sourceLayerId)
-    ? ORACLE_TEMPLATES[draft.sourceLayerId]
-    : null;
-  const thresholdParam = draft.params.find((p) => p.key === "threshold");
+  const template = isOracleTemplate(templateId) ? ORACLE_TEMPLATES[templateId] : null;
+  const thresholdParam = params.find((p) => p.key === "threshold");
   // A range market (spec 0018 AC-9): 2..7 rising boundaries make 3..8 outcomes.
   const [ranged, setRanged] = useState(false);
-  const [boundaries, setBoundaries] = useState<number[]>(() => {
-    const p = thresholdParam;
+  const startBoundaries = (p: typeof thresholdParam): number[] => {
     if (!p) return [];
     const next = Math.min(p.value + p.step * 10, p.max);
     return next > p.value ? [p.value, next] : [Math.max(p.value - p.step * 10, p.min), p.value];
-  });
+  };
+  const [boundaries, setBoundaries] = useState<number[]>(() => startBoundaries(thresholdParam));
+  const pickTemplate = (id: string) => {
+    const next =
+      id !== draft.sourceLayerId && isOracleTemplate(id) ? templateParams(id) : draft.params;
+    setTemplateId(id);
+    setParamValues(Object.fromEntries(next.map((p) => [p.key, p.value])));
+    setBoundaries(startBoundaries(next.find((p) => p.key === "threshold")));
+    setRanged(false);
+  };
   const rising = boundaries.every((v, k) => k === 0 || v > boundaries[k - 1]!);
 
   // The exact question and outcomes the server will store (features/market-create/oracle.ts).
@@ -74,6 +90,7 @@ export function CreateMarketFlow({
   const submit = () => {
     onSubmit({
       draft,
+      template: templateId,
       horizonSecs,
       paramValues,
       resolveAtSecs: resolveAtFromHorizon(Math.floor(Date.now() / 1_000), horizonSecs),
@@ -107,6 +124,25 @@ export function CreateMarketFlow({
               {outcomes.join(" · ")}
             </span>
           </p>
+
+          {choices && (
+            <div className="mb-2 flex rounded-control border border-hairline p-0.5">
+              {choices.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => pickTemplate(c.id)}
+                  className={cn(
+                    "flex-1 rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 text-[12px] transition-colors",
+                    templateId === c.id
+                      ? "bg-surface-raised text-content"
+                      : "text-content-muted hover:text-content",
+                  )}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {template?.ranges && thresholdParam && (
             <div className="mb-3 flex rounded-control border border-hairline p-0.5">
@@ -180,7 +216,7 @@ export function CreateMarketFlow({
               )}
             </div>
           ) : (
-            draft.params.map((p) => (
+            params.map((p) => (
               <label key={p.key} className="mb-3 flex flex-col gap-1">
                 <span className="flex items-center justify-between text-[12px] uppercase tracking-wider text-content-muted">
                   {p.label}

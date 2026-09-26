@@ -35,8 +35,11 @@ export function PortfolioPanel({
   portfolio = EMPTY_PORTFOLIO,
   fees,
   onClaim,
+  wallet = null,
 }: {
   portfolio?: PortfolioView;
+  /** The viewer's wallet, for the share link of a win (spec 0019 AC-17). */
+  wallet?: string | null;
   /** The Config fee rates: a live position is worth its sale value after the fee. */
   fees: FeeRates;
   onClaim?: (marketId: string) => void;
@@ -105,6 +108,16 @@ export function PortfolioPanel({
               <div className="text-[11px] text-content-faint">
                 pays {usd(r.payoutIfWins)} if it wins and ended now
               </div>
+            )}
+            {wallet && r.status === MARKET_STATUS.RESOLVED && r.winningOutcome === r.outcome && (
+              <a
+                href={`/share/${r.marketId}/${wallet}`}
+                target="_blank"
+                rel="noreferrer"
+                className="self-start text-[11px] text-primary hover:underline"
+              >
+                Share this win
+              </a>
             )}
           </div>
         ))}

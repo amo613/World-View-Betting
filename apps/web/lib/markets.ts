@@ -60,6 +60,7 @@ interface MarketRow {
   kind: string | null;
   country: string | null;
   is_ai: boolean | null;
+  creator: string | null;
   volume_24h: string | null;
   traders: number | null;
   spark: (number | null)[] | null;
@@ -127,6 +128,7 @@ function toView(r: MarketRow): MarketView | null {
       kind: r.kind,
       country: r.country,
       isAi: r.is_ai === true,
+      creator: r.creator,
       volume24h: big(r.volume_24h),
       traders: r.traders ?? 0,
       spark: (r.spark ?? []).filter((v): v is number => typeof v === "number"),
@@ -144,6 +146,8 @@ export interface MarketFilters {
   country?: string;
   /** `markets.instrument_id` for price markets (spec 0016 market sources). */
   instrumentId?: string;
+  /** One market by its chain id (the share page, spec 0019 AC-17). */
+  marketId?: string;
 }
 
 /** Every mirrored on chain market, newest first, with `wallet`'s positions when
@@ -156,6 +160,7 @@ export async function listMarkets(
   const country = filters.country?.toUpperCase() ?? null;
   const instrumentId =
     filters.instrumentId && /^\d+$/.test(filters.instrumentId) ? filters.instrumentId : null;
+  const marketId = filters.marketId && /^\d+$/.test(filters.marketId) ? filters.marketId : null;
   const rows = (
     await getDb().execute(sql`
       select m.market_id::text as market_id, m.question, m.status::text as status, m.winning_outcome_index, m.outcome_count,
@@ -171,6 +176,7 @@ export async function listMarkets(
              (select json_agg(json_build_object('i', p.outcome_index, 'shares', p.shares::text, 'costBasis', p.cost_basis::text))
                 from positions p where p.market_id = m.id and p.wallet_pubkey = ${w}) as positions,
              m.category, m.kind::text as kind, m.country, m.is_ai,
+             (select u.wallet_pubkey from users u where u.wallet_pubkey = m.creator_pubkey and u.public_profile limit 1) as creator,
              (select coalesce(sum(t.cost), 0)::text from trades t
                 where t.market_id = m.id and t.created_at > now() - interval '24 hours') as volume_24h,
              (select count(distinct t.wallet_pubkey)::int from trades t where t.market_id = m.id) as traders,
@@ -193,6 +199,7 @@ export async function listMarkets(
       where m.market_pubkey is not null and m.market_id is not null
         and (${country}::text is null or m.country = ${country})
         and (${instrumentId}::text is null or m.instrument_id = ${instrumentId}::bigint)
+        and (${marketId}::text is null or m.market_id = ${marketId}::numeric)
       order by m.market_id desc`)
   ).rows as unknown as MarketRow[];
   const out: MarketView[] = [];

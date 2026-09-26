@@ -5,7 +5,7 @@
 // right the order ticket and the market's own chat. Esc or the backdrop closes it.
 import { fromE6, MARKET_STATUS } from "@gev/domain/program";
 import { Check, Copy, MapPin, X } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PriceChart, type ChartMark } from "@/components/chart/PriceChart";
 import { isYesNo, toneText } from "@/components/trade/palette";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,7 @@ import type { FeeRates } from "./quote";
 import { RelatedNews } from "./RelatedNews";
 import { TradeTicket } from "./TradeTicket";
 import type { MarketView, TradeIntent } from "./types";
+import { useChartEvents } from "./useChartEvents";
 import { useMarketTicks, type TickRange } from "./useMarketTicks";
 
 const RANGES: { id: TickRange; label: string }[] = [
@@ -93,6 +94,8 @@ export function MarketModal({
     tradeTick,
   );
   const onLiveTrade = useCallback(() => setTradeTick((n) => n + 1), []);
+  const eventMarks = useChartEvents(market.marketId, range);
+  const marks = useMemo(() => [...myTrades, ...eventMarks], [myTrades, eventMarks]);
   const viewersLive = useRealtimeChannel<{ count?: number }>({
     kind: "marketViewers",
     marketId: market.marketId,
@@ -197,6 +200,14 @@ export function MarketModal({
                 AI MARKET
               </span>
             )}
+            {market.info?.creator && (
+              <a
+                href={`/creator/${market.info.creator}`}
+                className="rounded-[2px] border border-hairline px-1.5 py-px font-data text-[10px] text-content-muted hover:text-content"
+              >
+                BY {market.info.creator.slice(0, 4)}…{market.info.creator.slice(-4)}
+              </a>
+            )}
             {market.info?.country && (
               <span className="rounded-[2px] border border-hairline px-1.5 py-px font-data text-[10px] text-content-muted">
                 {market.info.country}
@@ -281,7 +292,7 @@ export function MarketModal({
               {loading && ticks.length === 0 ? (
                 <div className="h-40 animate-pulse rounded-panel bg-surface" aria-hidden />
               ) : (
-                <PriceChart ticks={ticks} outcomeLabels={labels} marks={myTrades} />
+                <PriceChart ticks={ticks} outcomeLabels={labels} marks={marks} />
               )}
             </section>
 
