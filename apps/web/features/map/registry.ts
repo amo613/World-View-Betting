@@ -29,6 +29,13 @@ export type LayerId =
   | "cyclones"
   | "disasters"
   | "aurora"
+  | "power_prices"
+  | "launches"
+  | "outbreaks"
+  | "sanctions"
+  | "ground_stops"
+  | "gps_jam"
+  | "osint"
   | "airquality"
   | "satellites"
   | "quotes";
@@ -358,6 +365,105 @@ export const LAYERS: LayerConfig[] = [
     color: [45, 212, 191, 200],
     zoom: [0, 20],
     pointCap: 4000,
+    defaultOn: false,
+    status: "live",
+  },
+  // Spec 0019 AC-18: resolvable feeds, each with a template and a readout.
+  {
+    id: "power_prices",
+    label: "Power prices",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/power_prices",
+      attribution: "Energy-Charts (Bundesnetzagentur | SMARD.de, CC BY 4.0)",
+    },
+    color: [250, 204, 21, 220],
+    zoom: [0, 20],
+    pointCap: 50,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "launches",
+    label: "Rocket launches",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/launches",
+      attribution: "Launch Library 2 (The Space Devs)",
+    },
+    color: [226, 232, 240, 220],
+    zoom: [0, 20],
+    pointCap: 60,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "outbreaks",
+    label: "Disease outbreaks",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/outbreaks",
+      attribution: "WHO Disease Outbreak News",
+    },
+    color: [244, 114, 182, 220],
+    zoom: [0, 20],
+    pointCap: 100,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "sanctions",
+    label: "Sanctions",
+    archetype: "point",
+    source: { kind: "dynamic", endpoint: "/api/map/sanctions", attribution: "OFAC Recent Actions" },
+    color: [148, 163, 184, 230],
+    zoom: [0, 20],
+    pointCap: 100,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "ground_stops",
+    label: "Airport ground stops",
+    archetype: "point",
+    source: { kind: "dynamic", endpoint: "/api/map/ground_stops", attribution: "FAA NAS status" },
+    color: [248, 113, 113, 230],
+    zoom: [0, 20],
+    pointCap: 80,
+    defaultOn: false,
+    status: "live",
+  },
+  {
+    id: "gps_jam",
+    label: "GPS interference",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/gps_jam",
+      attribution: "ADS-B position accuracy (adsb.lol), our readings",
+    },
+    color: [251, 113, 133, 220],
+    zoom: [0, 20],
+    pointCap: 400,
+    defaultOn: false,
+    status: "live",
+  },
+  // Spec 0019 AC-22: evidence only, never a resolution source.
+  {
+    id: "osint",
+    label: "OSINT channels",
+    archetype: "point",
+    source: {
+      kind: "dynamic",
+      endpoint: "/api/map/osint",
+      attribution: "Telegram public channel previews (partisan, evidence only)",
+    },
+    color: [56, 189, 248, 200],
+    zoom: [0, 20],
+    pointCap: 300,
     defaultOn: false,
     status: "live",
   },

@@ -18,6 +18,8 @@ pub fn hold_secs(kind: &str) -> i64 {
         "econ_release" => 15 * 60,
         "attention" => 24 * 3_600, // a day's views are complete the next day
         "free_form" => 3_600,
+        // Launch Library marks a lift off within minutes; give it half an hour.
+        "launch" => 30 * 60,
         // A mention count waits for a stable transcript (its own gate); votes, polls,
         // sports results and hazards propose with their record.
         _ => 0,

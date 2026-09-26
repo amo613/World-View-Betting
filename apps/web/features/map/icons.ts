@@ -268,6 +268,137 @@ const alert: Draw = (c, s) => {
   c.globalCompositeOperation = "source-over";
 };
 
+const bolt: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  c.beginPath();
+  c.moveTo(s * 0.06, -s * 0.44);
+  c.lineTo(-s * 0.26, s * 0.06);
+  c.lineTo(-s * 0.02, s * 0.06);
+  c.lineTo(-s * 0.1, s * 0.44);
+  c.lineTo(s * 0.26, -s * 0.08);
+  c.lineTo(s * 0.02, -s * 0.08);
+  c.closePath();
+  c.fill();
+};
+
+const rocket: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // A body with a nose cone, two fins and a flame.
+  c.beginPath();
+  c.moveTo(0, -s * 0.44);
+  c.quadraticCurveTo(s * 0.14, -s * 0.24, s * 0.12, s * 0.16);
+  c.lineTo(-s * 0.12, s * 0.16);
+  c.quadraticCurveTo(-s * 0.14, -s * 0.24, 0, -s * 0.44);
+  c.fill();
+  c.beginPath();
+  c.moveTo(s * 0.12, 0);
+  c.lineTo(s * 0.26, s * 0.26);
+  c.lineTo(s * 0.12, s * 0.18);
+  c.moveTo(-s * 0.12, 0);
+  c.lineTo(-s * 0.26, s * 0.26);
+  c.lineTo(-s * 0.12, s * 0.18);
+  c.fill();
+  c.globalAlpha = 0.6;
+  c.beginPath();
+  c.moveTo(-s * 0.07, s * 0.2);
+  c.lineTo(0, s * 0.44);
+  c.lineTo(s * 0.07, s * 0.2);
+  c.fill();
+  c.globalAlpha = 1;
+};
+
+const virus: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  c.beginPath();
+  c.arc(0, 0, s * 0.2, 0, Math.PI * 2);
+  c.fill();
+  c.lineWidth = s * 0.06;
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    c.beginPath();
+    c.moveTo(Math.cos(a) * s * 0.2, Math.sin(a) * s * 0.2);
+    c.lineTo(Math.cos(a) * s * 0.36, Math.sin(a) * s * 0.36);
+    c.stroke();
+    c.beginPath();
+    c.arc(Math.cos(a) * s * 0.38, Math.sin(a) * s * 0.38, s * 0.05, 0, Math.PI * 2);
+    c.fill();
+  }
+};
+
+const ban: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  c.lineWidth = s * 0.1;
+  c.beginPath();
+  c.arc(0, 0, s * 0.34, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-s * 0.24, -s * 0.24);
+  c.lineTo(s * 0.24, s * 0.24);
+  c.stroke();
+};
+
+const stop: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // An octagon with a cut out bar.
+  c.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI / 8 + (i * Math.PI) / 4;
+    const x = Math.cos(a) * s * 0.42;
+    const y = Math.sin(a) * s * 0.42;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+  c.fill();
+  c.globalCompositeOperation = "destination-out";
+  c.fillRect(-s * 0.24, -s * 0.06, s * 0.48, s * 0.12);
+  c.globalCompositeOperation = "source-over";
+};
+
+const jam: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // Signal arcs with a slash through them.
+  c.lineWidth = s * 0.07;
+  for (const r of [0.14, 0.26, 0.38]) {
+    c.beginPath();
+    c.arc(0, s * 0.1, s * r, -Math.PI * 0.8, -Math.PI * 0.2);
+    c.stroke();
+  }
+  c.beginPath();
+  c.arc(0, s * 0.1, s * 0.05, 0, Math.PI * 2);
+  c.fill();
+  c.lineWidth = s * 0.09;
+  c.beginPath();
+  c.moveTo(-s * 0.36, s * 0.36);
+  c.lineTo(s * 0.36, -s * 0.36);
+  c.stroke();
+};
+
+const bubble: Draw = (c, s) => {
+  const m = s / 2;
+  c.translate(m, m);
+  // A speech bubble with three lines of text cut out.
+  c.beginPath();
+  c.moveTo(-s * 0.38, -s * 0.3);
+  c.lineTo(s * 0.38, -s * 0.3);
+  c.lineTo(s * 0.38, s * 0.16);
+  c.lineTo(-s * 0.06, s * 0.16);
+  c.lineTo(-s * 0.26, s * 0.4);
+  c.lineTo(-s * 0.22, s * 0.16);
+  c.lineTo(-s * 0.38, s * 0.16);
+  c.closePath();
+  c.fill();
+  c.globalCompositeOperation = "destination-out";
+  for (const y of [-0.17, -0.06, 0.05]) c.fillRect(-s * 0.26, s * y, s * 0.52, s * 0.05);
+  c.globalCompositeOperation = "source-over";
+};
+
 const aqi: Draw = (c, s) => {
   const m = s / 2;
   c.translate(m, m);
@@ -349,6 +480,13 @@ const GLYPHS: Record<string, Draw> = {
   storm,
   aurora,
   alert,
+  bolt,
+  rocket,
+  virus,
+  ban,
+  stop,
+  jam,
+  bubble,
   aqi,
   satellite,
   quote,

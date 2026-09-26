@@ -30,17 +30,26 @@ fn bps(p: f64) -> Option<u32> {
         .then(|| (p * 10_000.0).round() as u32)
 }
 
+/// How many words a venue question must share with ours (Jaccard) to stand as a
+/// reference; an event with a single market needs less. Below it nothing is shown,
+/// so a different question is never passed off as ours.
+const MIN_MATCH: f64 = 0.3;
+const MIN_MATCH_SINGLE: f64 = 0.15;
+
 /// The best matching candidate for our question: most shared words, then volume.
 fn best(ours: &str, candidates: Vec<Quote>) -> Option<Quote> {
     let mine = words(ours);
-    candidates.into_iter().max_by(|a, b| {
-        let (sa, sb) = (
-            similarity(&mine, &words(&a.question)),
-            similarity(&mine, &words(&b.question)),
-        );
-        sa.total_cmp(&sb)
-            .then(a.volume_24h.total_cmp(&b.volume_24h))
-    })
+    let floor = if candidates.len() == 1 {
+        MIN_MATCH_SINGLE
+    } else {
+        MIN_MATCH
+    };
+    candidates
+        .into_iter()
+        .map(|q| (similarity(&mine, &words(&q.question)), q))
+        .filter(|(s, _)| *s >= floor)
+        .max_by(|(sa, a), (sb, b)| sa.total_cmp(sb).then(a.volume_24h.total_cmp(&b.volume_24h)))
+        .map(|(_, q)| q)
 }
 
 /// A Polymarket event (Gamma `/events/{id}`): its open markets, Yes = the first
@@ -162,8 +171,13 @@ mod tests {
         .unwrap();
         assert!(q.question.contains("Luiz Inácio Lula"));
         assert_eq!(q.yes_bps, 4_250);
-        // No word in common: the busiest open market stands in.
-        assert_eq!(polymarket(body, "Something else").unwrap().yes_bps, 4_250);
+        // A different question gets no reference at all.
+        assert!(polymarket(body, "Something else").is_none());
+        assert!(polymarket(
+            body,
+            "Will a candidate win Brazil's presidential election outright in the first round on October 4, 2026?"
+        )
+        .is_none());
         assert!(polymarket(r#"{"markets":[]}"#, "x").is_none());
     }
 

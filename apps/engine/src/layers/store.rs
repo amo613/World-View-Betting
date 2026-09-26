@@ -253,6 +253,35 @@ pub async fn budget_set(
 }
 
 /// Countries ranked by the instability score, highest first.
+/// Fold the military aircraft over each country right now into the hourly log
+/// (spec 0019 AC-20): the highest count seen in the hour stays.
+pub async fn log_military(db: &Db) -> Result<u64, LayerError> {
+    db.client()
+        .execute(
+            "INSERT INTO military_flight_log (country, hour, aircraft)              SELECT country, date_trunc('hour', now()), count(DISTINCT event_key)::int              FROM map_events_latest              WHERE layer = 'flights' AND country IS NOT NULL AND props->>'military' = 'true'                AND observed_at > now() - interval '10 minutes'              GROUP BY country              ON CONFLICT (country, hour) DO UPDATE SET aircraft = GREATEST(military_flight_log.aircraft, EXCLUDED.aircraft)",
+            &[],
+        )
+        .await
+        .map_err(pg)
+}
+
+/// Military aircraft per hour over each country: the last 24 hours and the six days
+/// before (hours with none count as zero).
+pub async fn military_rates(db: &Db) -> Result<HashMap<String, (f64, f64)>, LayerError> {
+    let rows = db
+        .client()
+        .query(
+            "SELECT country,                     coalesce(sum(aircraft) FILTER (WHERE hour > now() - interval '24 hours'), 0)::float8 / 24.0,                     coalesce(sum(aircraft) FILTER (WHERE hour <= now() - interval '24 hours'), 0)::float8 / 144.0              FROM military_flight_log WHERE hour > now() - interval '7 days' GROUP BY country",
+            &[],
+        )
+        .await
+        .map_err(pg)?;
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.get::<_, String>(0), (r.get(1), r.get(2))))
+        .collect())
+}
+
 pub async fn ranked_countries(db: &Db) -> Result<Vec<(String, f64)>, LayerError> {
     let rows = db
         .client()

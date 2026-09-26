@@ -41,6 +41,7 @@ fn failure_kind(err: &OracleError) -> FailureKind {
             FailureKind::FeedUnreachable
         }
         OracleError::Feed(FeedError::NoData) => FailureKind::NoQuorum,
+        OracleError::Feed(FeedError::Disagree(_)) => FailureKind::Ambiguous,
         OracleError::Resolve(_) => FailureKind::NoQuorum, // no samples / spread too wide
         OracleError::NoOutcome(_) => FailureKind::Ambiguous, // a reading no outcome holds
     }

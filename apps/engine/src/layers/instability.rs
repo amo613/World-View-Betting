@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::cii::{parts, trend_label, Inputs};
+use crate::cii::{band, parts, trend_label, Inputs};
 use crate::db::Db;
 
 use super::store;
@@ -24,6 +24,13 @@ pub async fn compute_once(db: &Db) -> Result<usize, super::LayerError> {
     let threats = store::headline_threats(db).await?;
     let quakes = store::counts_by_country(db, "quakes", 7.0 * 24.0, Some(("mag", 4.5))).await?;
     let fires = store::counts_by_country(db, "fires", 24.0, None).await?;
+    // cii-v4 (spec 0019 AC-20): military flights, outages and travel advisories.
+    store::log_military(db).await?;
+    let military = store::military_rates(db).await?;
+    let outages = super::ioda::scores(&super::http(), chrono::Utc::now().timestamp()).await;
+    let advisories = super::advisories::levels(db)
+        .await
+        .map_err(|e| super::LayerError::Db(e.to_string()))?;
     let previous: HashMap<String, f64> = store::ranked_countries(db).await?.into_iter().collect();
     let mut isos: HashSet<&String> = previous.keys().collect();
     isos.extend(ucdp.keys());
@@ -31,6 +38,9 @@ pub async fn compute_once(db: &Db) -> Result<usize, super::LayerError> {
     isos.extend(threats.keys());
     isos.extend(quakes.keys());
     isos.extend(fires.keys());
+    isos.extend(military.keys());
+    isos.extend(outages.keys());
+    isos.extend(advisories.keys());
     let get = |m: &HashMap<String, i64>, k: &String| m.get(k).copied().unwrap_or(0);
     let mut written = 0usize;
     for iso in isos {
@@ -45,13 +55,24 @@ pub async fn compute_once(db: &Db) -> Result<usize, super::LayerError> {
             rated_24h,
             quakes_45_7d: get(&quakes, iso),
             fires_24h: get(&fires, iso),
+            military_today: military.get(iso).map_or(0.0, |m| m.0),
+            military_week: military.get(iso).map_or(0.0, |m| m.1),
+            outage_score: outages.get(iso).map_or(0.0, |o| o.0),
+            advisory: advisories.get(iso).copied(),
         });
         let score = p.score().round();
         let (sub_c, sub_u, sub_s, sub_i) = p.subs();
         let trend = trend_label(previous.get(iso).copied(), score);
-        db.write_country_instability(iso, score, trend, sub_u, sub_c, sub_s, sub_i)
-            .await
-            .map_err(|e| super::LayerError::Db(e.to_string()))?;
+        db.write_country_instability(&crate::db::Instability {
+            country: iso,
+            score,
+            trend,
+            band: band(score),
+            advisory: p.advisory,
+            subs: (sub_u, sub_c, sub_s, sub_i),
+        })
+        .await
+        .map_err(|e| super::LayerError::Db(e.to_string()))?;
         written += 1;
     }
     Ok(written)

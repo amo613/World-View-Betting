@@ -13,6 +13,33 @@ export interface BriefInstability {
     information: number | null;
   };
   observed_at: string | null;
+  /** cii-v4 (spec 0019 AC-20): the named band, the US travel advisory level and the
+   * change against about a day ago. Absent in a brief built before v4. */
+  band?: "Low" | "Guarded" | "Elevated" | "High" | "Severe" | null;
+  advisory_level?: number | null;
+  change_24h?: number | null;
+}
+
+/** "Level 4: do not travel" for a US travel advisory level. */
+export function advisoryLabel(level: number | null | undefined): string | null {
+  switch (level) {
+    case 4:
+      return "US advisory level 4: do not travel";
+    case 3:
+      return "US advisory level 3: reconsider travel";
+    case 2:
+      return "US advisory level 2: increased caution";
+    case 1:
+      return "US advisory level 1: normal precautions";
+    default:
+      return null;
+  }
+}
+
+/** "+19 in 24 h" (null without a day ago). */
+export function changeLabel(change: number | null | undefined): string | null {
+  if (change === null || change === undefined) return null;
+  return `${change > 0 ? "+" : ""}${change} in 24 h`;
 }
 export interface BriefScore {
   factor: string;

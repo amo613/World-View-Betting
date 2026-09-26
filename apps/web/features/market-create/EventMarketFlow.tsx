@@ -5,6 +5,7 @@
 // validateCreate, events.ts validateEvent); the engine opens the pool and its agent
 // resolves it by proposal.
 import * as Dialog from "@radix-ui/react-dialog";
+import type { EventPreset } from "./presets";
 import { X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -88,12 +89,15 @@ export function EventMarketFlow({
   onSubmit,
   requireSignIn,
   onPublished,
+  preset = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (body: EventCreateBody) => void;
   requireSignIn: () => boolean;
   onPublished: (marketId: string) => void;
+  /** Opened from a map point: its template, prefilled (spec 0019 AC-18). */
+  preset?: EventPreset | null;
 }) {
   const [freeForm, setFreeForm] = useState(false);
   const [templateId, setTemplateId] = useState<TemplateId>("truth_posts");
@@ -106,6 +110,17 @@ export function EventMarketFlow({
   // Upcoming scheduled events per kind (speeches, matches, data releases; spec 0017 AC-3).
   const [events, setEvents] = useState<Partial<Record<string, EventInfo[]>>>({});
   const [eventId, setEventId] = useState("");
+
+  // A map preset picks its template and fills it once per opening.
+  useEffect(() => {
+    if (!open || !preset) return;
+    setFreeForm(false);
+    setTemplateId(preset.template);
+    setShowRules(false);
+    setEventId("");
+    setValues({ ...defaultsOf(preset.template), ...preset.values });
+    setHorizonDays(EVENT_TEMPLATES[preset.template].horizonsDays?.[0]);
+  }, [open, preset]);
 
   const eventKind = eventKindOf(templateId);
   useEffect(() => {
@@ -300,35 +315,37 @@ export function EventMarketFlow({
                 </label>
               )}
 
-              {eventTemplate?.fields.map((f) => (
-                <label key={f.key} className="mb-3 flex flex-col gap-1">
-                  <span className={label}>{f.label}</span>
-                  {f.type === "choice" ? (
-                    <select
-                      value={values[f.key] ?? ""}
-                      onChange={(e) => setValues((m) => ({ ...m, [f.key]: e.target.value }))}
-                      className={field}
-                    >
-                      {f.options?.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type={f.type}
-                      min={f.min}
-                      max={f.max}
-                      step={f.step}
-                      placeholder={f.placeholder}
-                      value={values[f.key] ?? ""}
-                      onChange={(e) => setValues((m) => ({ ...m, [f.key]: e.target.value }))}
-                      className={field}
-                    />
-                  )}
-                </label>
-              ))}
+              {eventTemplate?.fields
+                .filter((f) => f.type !== "hidden")
+                .map((f) => (
+                  <label key={f.key} className="mb-3 flex flex-col gap-1">
+                    <span className={label}>{f.label}</span>
+                    {f.type === "choice" ? (
+                      <select
+                        value={values[f.key] ?? ""}
+                        onChange={(e) => setValues((m) => ({ ...m, [f.key]: e.target.value }))}
+                        className={field}
+                      >
+                        {f.options?.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={f.type}
+                        min={f.min}
+                        max={f.max}
+                        step={f.step}
+                        placeholder={f.placeholder}
+                        value={values[f.key] ?? ""}
+                        onChange={(e) => setValues((m) => ({ ...m, [f.key]: e.target.value }))}
+                        className={field}
+                      />
+                    )}
+                  </label>
+                ))}
 
               {templateId === "truth_posts" && own && (
                 <div className="mb-3 flex flex-col gap-1">

@@ -12,6 +12,7 @@ import { PanelHost } from "@/components/hud/PanelHost";
 import { MarketModal } from "@/features/trade/MarketModal";
 import { MarketsColumn } from "@/features/markets/MarketsColumn";
 import { pricesOf } from "@/features/markets/list";
+import type { EventPreset } from "@/features/market-create/presets";
 import { EventMarketFlow, type EventCreateBody } from "@/features/market-create/EventMarketFlow";
 import { fromDto, type MarketViewDto } from "@/features/trade/dto";
 import { isOddsState, mergeLiveOdds } from "@/features/trade/live";
@@ -96,6 +97,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [notice, setNotice] = useState<{ msg: string; sig?: string } | null>(null);
   const [tradeNonce, setTradeNonce] = useState(0);
   const [eventOpen, setEventOpen] = useState(false);
+  const [eventPreset, setEventPreset] = useState<EventPreset | null>(null);
   const [freshness, setFreshness] = useState<Partial<Record<LayerId, LayerFreshness>>>({});
   const [counts, setCounts] = useState<Partial<Record<LayerId, number>>>({});
   const [menuOpen, setMenuOpen] = useState(false);
@@ -687,6 +689,11 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           onOpenMarket={openMarket}
           onCreateMarket={onCreateMarket}
           onRadio={onRadio}
+          onCreateEvent={(p) => {
+            if (!authenticated) return void login();
+            setEventPreset(p);
+            setEventOpen(true);
+          }}
           focus={focus}
           leftInset={leftInset}
           initialView={initialView}
@@ -806,7 +813,11 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
 
       <EventMarketFlow
         open={eventOpen}
-        onOpenChange={setEventOpen}
+        preset={eventPreset}
+        onOpenChange={(o) => {
+          setEventOpen(o);
+          if (!o) setEventPreset(null);
+        }}
         onSubmit={(b) => {
           setEventOpen(false);
           void createMarket(b);

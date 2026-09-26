@@ -415,6 +415,8 @@ async fn find(
                 counts: snapshot,
             })
         }
+        // Sources that must agree do not (spec 0019 AC-19): the admin's queue.
+        Err(oracle::OracleError::Feed(FeedError::Disagree(why))) => Ok(Finding::Disagree(why)),
         Err(e) => Ok(Finding::NotYet(format!(
             "{} cannot answer yet: {e}",
             binding.source_id

@@ -26,6 +26,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   real,
   smallint,
   text,
@@ -165,6 +166,15 @@ export const marketKind = pgEnum("market_kind", [
   "hazard",
   "attention",
   "free_form",
+  // Spec 0019 AC-18 and AC-21.
+  "energy_price",
+  "launch",
+  "outbreak",
+  "sanctions",
+  "ground_stop",
+  "gps_jam",
+  "weather",
+  "conflict_count",
 ]);
 export const resolutionMode = pgEnum("resolution_mode", ["direct", "optimistic"]);
 export const deadlineKind = pgEnum("deadline_kind", ["by_date", "scheduled_event"]);
@@ -290,6 +300,12 @@ export const countryInstability = pgTable("country_instability", {
   subS: numeric("sub_s"),
   subI: numeric("sub_i"),
   updatedAt: timestamp("updated_at", { withTimezone: true }),
+  // cii-v4 (spec 0019 AC-20): the named band, the US travel advisory level, and the
+  // score of about a day ago (rotated once a day) for the 24 hour change.
+  band: text("band"),
+  advisoryLevel: smallint("advisory_level"),
+  score24h: numeric("score_24h"),
+  score24hAt: timestamp("score_24h_at", { withTimezone: true }),
 });
 
 // --- Markets and oracle ---
@@ -1147,4 +1163,74 @@ export const topicSeeds = pgTable(
     draftId: bigint("draft_id", { mode: "bigint" }).references((): AnyPgColumn => marketDrafts.id),
   },
   (t) => [uniqueIndex("topic_seeds_source_ref_uk").on(t.source, t.externalRef)],
+);
+
+/** The engine's hourly log of FAA ground stops and delay programs (spec 0019 AC-18). */
+export const groundStopLog = pgTable(
+  "ground_stop_log",
+  {
+    airport: text("airport").notNull(),
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    kind: text("kind").notNull(), // ground_stop or ground_delay
+    reason: text("reason"),
+  },
+  (t) => [primaryKey({ columns: [t.airport, t.hour, t.kind] })],
+);
+
+/** Conflict days per country and source, folded hourly from the conflict layer (spec 0019 AC-19). */
+export const conflictDayLog = pgTable(
+  "conflict_day_log",
+  {
+    country: text("country").notNull(),
+    day: date("day").notNull(),
+    source: text("source").notNull(), // gdelt or ucdp
+    events: integer("events").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.country, t.day, t.source] })],
+);
+
+/** US travel advisory levels per country (spec 0019 AC-20, the index floors). */
+export const travelAdvisories = pgTable("travel_advisories", {
+  country: text("country").primaryKey(),
+  level: smallint("level").notNull(),
+  title: text("title"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Military aircraft over a country per hour (spec 0019 AC-20, the security part). */
+export const militaryFlightLog = pgTable(
+  "military_flight_log",
+  {
+    country: text("country").notNull(),
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    aircraft: integer("aircraft").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.country, t.hour] })],
+);
+
+/** A 24 hour index change of at least 15, once a day per country (spec 0019 AC-20). */
+export const instabilityAlerts = pgTable(
+  "instability_alerts",
+  {
+    country: text("country").notNull(),
+    day: date("day").notNull(),
+    score: numeric("score").notNull(),
+    delta: numeric("delta").notNull(),
+    band: text("band"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.country, t.day] })],
+);
+
+/** GPS interference per 1 degree cell and hour from our flight readings (spec 0019 AC-21). */
+export const gpsJamLog = pgTable(
+  "gps_jam_log",
+  {
+    cellLat: integer("cell_lat").notNull(),
+    cellLon: integer("cell_lon").notNull(),
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    aircraft: integer("aircraft").notNull(),
+    degraded: integer("degraded").notNull(), // NACp 7 or below
+  },
+  (t) => [primaryKey({ columns: [t.cellLat, t.cellLon, t.hour] })],
 );

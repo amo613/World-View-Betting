@@ -3,8 +3,14 @@
 //! `tests/fixtures/<adapter>/`, plus a thin fetch.
 pub mod calendars;
 pub mod catalog;
+pub mod energy;
 pub mod factbase;
+pub mod ground_stops;
+pub mod launches;
+pub mod osint;
+pub mod outbreaks;
 pub mod politics;
+pub mod sanctions;
 pub mod signals;
 pub mod singjupost;
 pub mod sports;

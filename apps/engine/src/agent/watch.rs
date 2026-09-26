@@ -36,6 +36,12 @@ pub fn cadence_secs(kind: &str) -> Option<i64> {
         "vote_result" => Some(900),
         "hazard" => Some(900),
         "attention" => Some(600),
+        // Spec 0019 AC-18: a lift off, a report or a designation settles Yes early.
+        "launch" => Some(900),
+        "outbreak" => Some(1_800),
+        "sanctions" => Some(3_600),
+        "ground_stop" => Some(300),
+        "gps_jam" => Some(900),
         _ => None,
     }
 }

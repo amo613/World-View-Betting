@@ -8,6 +8,7 @@
 // markets with their odds bar, the amber create action. Every section carries its
 // own freshness; the header the brief's build age; an empty section says "no data
 // yet". Nothing here resolves a market.
+import { cn } from "@/lib/cn";
 import {
   ArrowSquareOut,
   ArrowsInSimple,
@@ -50,6 +51,8 @@ import {
   type BriefNews,
   type BriefUcdp,
   type CountryBrief,
+  advisoryLabel,
+  changeLabel,
 } from "./brief";
 
 type Tab = "overview" | "security" | "economy" | "news" | "markets";
@@ -475,8 +478,25 @@ export function CountryPanel({
             <DataRow label="Information" value={b.instability.sub.information ?? "—"} />
           </dl>
           <div className="mt-1 font-data text-[11px] text-content-faint">
-            {b.instability.trend ?? "no trend"} · {fresh(b.instability.observed_at)}
+            {[
+              b.instability.band,
+              changeLabel(b.instability.change_24h),
+              b.instability.trend ?? "no trend",
+              fresh(b.instability.observed_at),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
+          {advisoryLabel(b.instability.advisory_level) && (
+            <div
+              className={cn(
+                "mt-0.5 font-data text-[11px]",
+                (b.instability.advisory_level ?? 0) >= 3 ? "text-no" : "text-content-muted",
+              )}
+            >
+              {advisoryLabel(b.instability.advisory_level)}
+            </div>
+          )}
         </div>
       </div>
 

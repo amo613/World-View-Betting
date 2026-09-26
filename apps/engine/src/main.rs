@@ -85,6 +85,13 @@ fn build_registry() -> FeedRegistry {
     registry.register(Arc::new(sources::signals::Bls::new()));
     registry.register(Arc::new(sources::signals::Hazards::new()));
     registry.register(Arc::new(sources::signals::Attention::new()));
+    // Spec 0019 AC-18: power prices, launches, outbreaks and sanctions.
+    registry.register(Arc::new(sources::energy::EnergyPrices::new()));
+    registry.register(Arc::new(sources::launches::Launches::new()));
+    registry.register(Arc::new(sources::outbreaks::Outbreaks::new()));
+    registry.register(Arc::new(sources::sanctions::Sanctions::new()));
+    // Spec 0019 AC-19: the temperature median of three sources.
+    registry.register(Arc::new(feeds::weather::WeatherMedian::new()));
     // The deterministic local source for the end-to-end loop with no network.
     registry.register(Arc::new(MockAdapter::new("mock")));
     registry
@@ -319,8 +326,6 @@ async fn run(cfg: EngineConfig) {
     registry.register(Arc::new(sources::politics::Congress::new(
         cfg.congress_gov_api_key.clone(),
     )));
-    let registry = Arc::new(registry);
-    tracing::info!(sources = ?registry.source_ids(), "feed adapters ready");
 
     // Realtime bus: Redis-bridged when REDIS_URL is set, else in-process (spec 0012).
     let bus = match &cfg.redis_url {
@@ -409,6 +414,18 @@ async fn run(cfg: EngineConfig) {
         }
     };
     let db = Arc::new(db);
+    // The ground stop source reads the engine's own FAA poll log (spec 0019 AC-18).
+    registry.register(Arc::new(sources::ground_stops::GroundStops::new(
+        db.clone(),
+    )));
+    // Conflict days read the GDELT and UCDP day log (spec 0019 AC-19).
+    registry.register(Arc::new(feeds::conflict_days::ConflictDays::new(
+        db.clone(),
+    )));
+    // GPS interference reads the cell log of our flight readings (spec 0019 AC-21).
+    registry.register(Arc::new(layers::gps_jam::GpsJam::new(db.clone())));
+    let registry = Arc::new(registry);
+    tracing::info!(sources = ?registry.source_ids(), "feed adapters ready");
     // Every transaction the engine sends is queued for the mirror too (a missed logs
     // notification once left a void without its resolution row).
     gateway.mirror_into(&db);

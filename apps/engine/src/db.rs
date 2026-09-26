@@ -526,28 +526,52 @@ impl Db {
     /// `trend` is 'up' | 'down' | 'stable'; the index is display only at GA
     /// (spec 0006 AC-10), never a resolution source.
     #[allow(clippy::too_many_arguments)]
-    pub async fn write_country_instability(
-        &self,
-        country: &str,
-        score: f64,
-        trend: &str,
-        sub_u: f64,
-        sub_c: f64,
-        sub_s: f64,
-        sub_i: f64,
-    ) -> Result<(), DbError> {
-        self.client()
-            .execute(
-                "INSERT INTO country_instability (country, score, trend, sub_u, sub_c, sub_s, sub_i, updated_at) \
-                 VALUES ($1, $2::float8, $3::text::instability_trend, $4::float8, $5::float8, $6::float8, $7::float8, now()) \
+    /// Write a country's index (cii-v4): the score, trend, band, advisory level and
+    /// sub scores. The score of a day ago rotates once a day; a change of at least
+    /// cii::ALERT_DELTA against it is recorded once a day for the watchers (spec 0019
+    /// AC-20).
+    pub async fn write_country_instability(&self, i: &Instability<'_>) -> Result<(), DbError> {
+        let (sub_u, sub_c, sub_s, sub_i) = i.subs;
+        let advisory = i.advisory.map(i16::from);
+        let row = self
+            .client()
+            .query_one(
+                "INSERT INTO country_instability (country, score, trend, sub_u, sub_c, sub_s, sub_i, updated_at, band, advisory_level, score_24h, score_24h_at) \
+                 VALUES ($1, $2::float8, $3::text::instability_trend, $4::float8, $5::float8, $6::float8, $7::float8, now(), $8, $9, $2::float8, now()) \
                  ON CONFLICT (country) DO UPDATE SET score = EXCLUDED.score, trend = EXCLUDED.trend, \
                    sub_u = EXCLUDED.sub_u, sub_c = EXCLUDED.sub_c, sub_s = EXCLUDED.sub_s, sub_i = EXCLUDED.sub_i, \
-                   updated_at = EXCLUDED.updated_at",
-                &[&country, &score, &trend, &sub_u, &sub_c, &sub_s, &sub_i],
+                   updated_at = EXCLUDED.updated_at, band = EXCLUDED.band, advisory_level = EXCLUDED.advisory_level, \
+                   score_24h = CASE WHEN country_instability.score_24h_at IS NULL OR country_instability.score_24h_at < now() - interval '24 hours' \
+                                    THEN country_instability.score ELSE country_instability.score_24h END, \
+                   score_24h_at = CASE WHEN country_instability.score_24h_at IS NULL OR country_instability.score_24h_at < now() - interval '24 hours' \
+                                    THEN now() ELSE country_instability.score_24h_at END \
+                 RETURNING score_24h::float8",
+                &[&i.country, &i.score, &i.trend, &sub_u, &sub_c, &sub_s, &sub_i, &i.band, &advisory],
             )
             .await?;
+        let day_ago: Option<f64> = row.get(0);
+        if crate::cii::alerts(day_ago, i.score) {
+            self.client()
+                .execute(
+                    "INSERT INTO instability_alerts (country, day, score, delta, band) \
+                     VALUES ($1, (now() AT TIME ZONE 'UTC')::date, $2::float8, $3::float8, $4) ON CONFLICT (country, day) DO NOTHING",
+                    &[&i.country, &i.score, &(i.score - day_ago.unwrap_or(i.score)), &i.band],
+                )
+                .await?;
+        }
         Ok(())
     }
+}
+
+/// One country's index to write (cii-v4).
+pub struct Instability<'a> {
+    pub country: &'a str,
+    pub score: f64,
+    pub trend: &'a str,
+    pub band: &'a str,
+    pub advisory: Option<u8>,
+    /// Unrest, conflict, security, information.
+    pub subs: (f64, f64, f64, f64),
 }
 
 /// Void reason code -> the label stored in resolutions.void_reason (spec 0007 AC-13).

@@ -154,7 +154,7 @@ export async function createDraft(
   if (!v.ok) return { ok: false, httpStatus: 422, error: v.error };
   // An event template's market sits where its subject is, or in the world list.
   const at = eventTemplate
-    ? placeOf(eventTemplate, event)
+    ? placeOf(eventTemplate, event, b.values ?? {})
     : { latitude: b.latitude, longitude: b.longitude };
 
   // An open market that already asks this about this place opens instead (spec 0019

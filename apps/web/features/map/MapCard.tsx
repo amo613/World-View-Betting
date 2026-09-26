@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Sparkline } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { CreateMarketFlow } from "@/features/market-create/CreateMarketFlow";
+import { eventPreset, type EventPreset } from "@/features/market-create/presets";
 import { canCreateMarket, draftFromEvent } from "@/features/market-create/prefill";
 import type { MarketDraftSubmission } from "@/features/market-create/types";
 import { cardFields, trackKind } from "./card-fields";
@@ -31,6 +32,8 @@ export interface MapCardProps {
   onOpenMarket: (marketId: string) => void;
   onCreateMarket: (submission: MarketDraftSubmission) => void;
   onRadio: (lat: number, lon: number, label: string) => void;
+  /** Opens the event template of a resolvable feed (spec 0019 AC-18). */
+  onCreateEvent?: (preset: EventPreset) => void;
 }
 
 interface NewsDetail {
@@ -59,6 +62,7 @@ export function MapCard({
   onOpenMarket,
   onCreateMarket,
   onRadio,
+  onCreateEvent,
 }: MapCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -72,6 +76,7 @@ export function MapCard({
     () => cardFields(feature.layerId, feature.meta),
     [feature.layerId, feature.meta],
   );
+  const preset = useMemo(() => eventPreset(feature), [feature]);
   const draft = useMemo(
     () => (canCreateMarket(feature.layerId) ? draftFromEvent(feature) : null),
     [feature],
@@ -308,6 +313,15 @@ export function MapCard({
           <Button
             variant="primary"
             onClick={() => setCreateOpen(true)}
+            className="flex-1 justify-center py-1 text-[12px]"
+          >
+            <Plus size={12} weight="bold" /> Create a market on this
+          </Button>
+        )}
+        {!draft && preset && onCreateEvent && (
+          <Button
+            variant="primary"
+            onClick={() => onCreateEvent(preset)}
             className="flex-1 justify-center py-1 text-[12px]"
           >
             <Plus size={12} weight="bold" /> Create a market on this

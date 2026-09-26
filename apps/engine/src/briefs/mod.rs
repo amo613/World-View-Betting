@@ -87,6 +87,10 @@ pub struct Instability {
     pub sub_s: Option<f64>,
     pub sub_i: Option<f64>,
     pub observed_at: Option<String>,
+    /// cii-v4 (spec 0019 AC-20): the band, the US travel advisory, the score a day ago.
+    pub band: Option<String>,
+    pub advisory: Option<i16>,
+    pub score_24h: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -248,6 +252,10 @@ pub fn assemble(facts: &CountryFacts, i: &Inputs, computed_at: &str) -> Value {
             "trend": trend_word(ins.trend.as_deref()),
             "sub": { "unrest": round1(ins.sub_u), "conflict": round1(ins.sub_c), "security": round1(ins.sub_s), "information": round1(ins.sub_i) },
             "observed_at": ins.observed_at,
+            "band": ins.band,
+            "advisory_level": ins.advisory,
+            "change_24h": ins.score.zip(ins.score_24h).map(|(s, d)| (s - d).round() as i64),
+            "version": crate::cii::VERSION,
         },
         "scorecard": scorecard,
         "economy": {
@@ -280,7 +288,7 @@ pub fn assemble(facts: &CountryFacts, i: &Inputs, computed_at: &str) -> Value {
         "news_observed_at": i.news_observed_at,
         "markets": i.markets,
         "sources": {
-            "instability": "GEV CII from GDELT, UCDP, USGS, FIRMS and the news wire",
+            "instability": "GEV CII v4 from UCDP, GDELT, Jev ratings, military flights, IODA outages, US travel advisories, USGS and FIRMS",
             "economy": "Natural Earth",
             "news": ["Google News RSS", "webz.io (top 20)", "RSS wire"],
             "hazards": ["USGS", "NASA FIRMS", "NASA EONET", "Open-Meteo"],
@@ -346,7 +354,7 @@ async fn instability_rows(db: &Db) -> Result<HashMap<String, Instability>, Layer
         .client()
         .query(
             "SELECT country, score::float8, trend::text, sub_u::float8, sub_c::float8, sub_s::float8, sub_i::float8, \
-                    to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') \
+                    to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), band, advisory_level, score_24h::float8 \
              FROM country_instability",
             &[],
         )
@@ -365,6 +373,9 @@ async fn instability_rows(db: &Db) -> Result<HashMap<String, Instability>, Layer
                     sub_s: r.get::<_, Option<f64>>(5),
                     sub_i: r.get::<_, Option<f64>>(6),
                     observed_at: r.get::<_, Option<String>>(7),
+                    band: r.get::<_, Option<String>>(8),
+                    advisory: r.get::<_, Option<i16>>(9),
+                    score_24h: r.get::<_, Option<f64>>(10),
                 },
             )
         })
@@ -762,6 +773,9 @@ mod tests {
                 sub_s: Some(70.0),
                 sub_i: Some(55.0),
                 observed_at: Some("2026-09-22T15:50:00Z".into()),
+                band: Some("High".into()),
+                advisory: Some(4),
+                score_24h: Some(52.0),
             },
             hazards: HazardCounts {
                 fires_24h: 118,
@@ -785,6 +799,9 @@ mod tests {
         assert_eq!(b["instability"]["score"], 71);
         assert_eq!(b["instability"]["trend"], "rising");
         assert_eq!(b["instability"]["sub"]["conflict"], 80.3);
+        assert_eq!(b["instability"]["band"], "High");
+        assert_eq!(b["instability"]["advisory_level"], 4);
+        assert_eq!(b["instability"]["change_24h"], 19);
         assert_eq!(b["hazards"]["observed_at"], "2026-09-22T13:00:00Z");
         assert_eq!(b["security"]["observed_at"], "2026-09-22T15:40:00Z");
         assert_eq!(b["security"]["chokepoints_nearby"], 1);

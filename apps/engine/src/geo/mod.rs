@@ -35,6 +35,8 @@ pub struct CountryFacts {
 struct Country {
     iso: String,
     name: String,
+    /// Lower case names a text may use: common, long and admin names (iso_named).
+    names: Vec<String>,
     bbox: [f64; 4],           // min lon, min lat, max lon, max lat
     polygons: Vec<Vec<Ring>>, // polygon = outer ring then holes
     facts: CountryFacts,
@@ -188,9 +190,24 @@ impl Countries {
                 vintage: int_prop(&props, "POP_YEAR").or(int_prop(&props, "GDP_YEAR")),
                 center: ((bbox[0] + bbox[2]) / 2.0, (bbox[1] + bbox[3]) / 2.0),
             };
+            let mut names: Vec<String> = ["NAME", "NAME_LONG", "ADMIN", "FORMAL_EN"]
+                .iter()
+                .filter_map(|k| props.get(*k).and_then(Value::as_str))
+                .map(str::to_lowercase)
+                .chain(
+                    ALIASES
+                        .iter()
+                        .filter(|(_, i)| *i == iso)
+                        .map(|(a, _)| a.to_string()),
+                )
+                .filter(|n| n.chars().count() >= 4)
+                .collect();
+            names.sort();
+            names.dedup();
             list.push(Country {
                 iso,
                 name,
+                names,
                 bbox,
                 polygons,
                 facts,
@@ -241,6 +258,20 @@ impl Countries {
             .map(|(iso, _)| *iso)
     }
 
+    /// The country a text names, by its common, long or admin name or a known
+    /// alias, the longest match first ("South Sudan" before "Sudan"), whole words
+    /// only ("Niger" is not found in "Nigeria"). For feeds that give only a name:
+    /// WHO outbreak titles, OFAC programs (spec 0019 AC-18).
+    pub fn iso_named(&self, text: &str) -> Option<&str> {
+        let t = text.to_lowercase();
+        self.list
+            .iter()
+            .flat_map(|c| c.names.iter().map(move |n| (n.as_str(), c.iso.as_str())))
+            .filter(|(n, _)| contains_word(&t, n))
+            .max_by_key(|(n, _)| n.len())
+            .map(|(_, iso)| iso)
+    }
+
     pub fn name_of(&self, iso: &str) -> Option<&str> {
         self.list
             .iter()
@@ -274,6 +305,22 @@ impl Countries {
 /// (west, south, east, north): the Gaza Strip, where UCDP and GDELT report daily.
 const GAPS: &[(&str, [f64; 4])] = &[("PS", [34.2, 31.2, 34.6, 31.6])];
 
+/// Names feeds use that the map data does not carry (lower case, ISO2).
+const ALIASES: [(&str, &str); 4] = [
+    ("burma", "MM"),
+    ("dprk", "KP"),
+    ("drc", "CD"),
+    ("russia-related", "RU"),
+];
+
+/// Whether `word` occurs in `text` with no letter or digit on either side.
+fn contains_word(text: &str, word: &str) -> bool {
+    let boundary = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+    text.match_indices(word).any(|(i, w)| {
+        boundary(text[..i].chars().next_back()) && boundary(text[i + w.len()..].chars().next())
+    })
+}
+
 /// The bundled set, parsed once per process.
 pub fn countries() -> &'static Countries {
     static CELL: OnceLock<Countries> = OnceLock::new();
@@ -287,6 +334,24 @@ pub fn country_of(lon: f64, lat: f64) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use super::countries as all_countries;
+
+    #[test]
+    fn finds_the_country_a_text_names() {
+        let c = all_countries();
+        assert_eq!(
+            c.iso_named(
+                "Ebola disease caused by Bundibugyo virus - Democratic Republic of the Congo"
+            ),
+            Some("CD")
+        );
+        assert_eq!(c.iso_named("South Sudan-related Designations"), Some("SS"));
+        assert_eq!(c.iso_named("Russia-related Designations"), Some("RU"));
+        assert_eq!(c.iso_named("Burma-related Designations"), Some("MM"));
+        assert_eq!(c.iso_named("Nigeria floods"), Some("NG"));
+        assert_eq!(c.iso_named("Counter Terrorism Designations"), None);
+    }
+
     use super::*;
 
     #[test]

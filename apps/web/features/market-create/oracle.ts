@@ -167,6 +167,14 @@ export interface EventRules {
     | "econ_release"
     | "hazard"
     | "attention"
+    | "energy_price"
+    | "launch"
+    | "outbreak"
+    | "sanctions"
+    | "ground_stop"
+    | "weather"
+    | "conflict_count"
+    | "gps_jam"
     | "free_form";
   deadlineKind: "by_date" | "scheduled_event";
   cancelRule: "resolve_no" | "void";

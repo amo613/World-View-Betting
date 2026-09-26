@@ -7,6 +7,7 @@ use async_trait::async_trait;
 pub mod binance;
 pub mod celestrak;
 pub mod coingecko;
+pub mod conflict_days;
 pub mod dia;
 pub mod eia;
 pub mod entsoe;
@@ -18,6 +19,7 @@ pub mod nasa_firms;
 pub mod open_meteo;
 pub mod registry;
 pub mod usgs;
+pub mod weather;
 
 pub use binance::BinanceAdapter;
 pub use celestrak::CelestrakAdapter;
@@ -50,6 +52,9 @@ pub enum FeedError {
     Parse(String),
     #[error("no data returned")]
     NoData,
+    /// Two sources that must agree do not (spec 0019 AC-19): the admin decides.
+    #[error("sources disagree: {0}")]
+    Disagree(String),
 }
 
 /// A bound data source. `query` identifies what to fetch and is adapter specific

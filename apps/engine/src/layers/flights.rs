@@ -128,6 +128,8 @@ pub fn parse_aircraft(body: &str, observed_at: i64) -> Result<Vec<MapEvent>, Lay
                 "alt_ft": alt,
                 "gs_kt": a.get("gs").and_then(|g| g.as_f64()).map(|g| g.round()),
                 "heading": a.get("track").and_then(|t| t.as_f64()).map(|t| t.round()),
+                // Navigation accuracy (0..11): 7 or below is a degraded GPS position (spec 0019 AC-21).
+                "nac_p": a.get("nac_p").and_then(|n| n.as_i64()),
                 "source": "adsb.lol",
             }),
         });

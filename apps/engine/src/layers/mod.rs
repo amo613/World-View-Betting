@@ -5,6 +5,7 @@
 //! advances `last_success_at` only when it wrote rows, two empty runs in a row set
 //! `last_error = 'empty result'` (AC-7), and a failed run keeps the old rows.
 //! Jobs run one request at a time with exponential backoff on 429 and 503.
+pub mod advisories;
 pub mod airquality;
 pub mod cameras;
 pub mod conflict;
@@ -13,7 +14,9 @@ pub mod fires;
 pub mod flights;
 pub mod gdacs;
 pub mod google_news;
+pub mod gps_jam;
 pub mod instability;
+pub mod ioda;
 pub mod news;
 pub mod nhc;
 pub mod quakes;
@@ -206,6 +209,73 @@ pub const DISASTERS: LayerSpec = LayerSpec {
     window_secs: 7 * D,
     retention_secs: 7 * D,
     replace_set: true,
+};
+// The resolvable feeds of spec 0019 AC-18. Power prices keep a zone's last row for
+// a day when Energy-Charts throttles; ground stops expire unless seen again.
+pub const POWER_PRICES: LayerSpec = LayerSpec {
+    job: "power_prices",
+    layer: "power_prices",
+    source: "energy_price",
+    interval_secs: 3_600,
+    window_secs: 26 * H,
+    retention_secs: 2 * D,
+    replace_set: false,
+};
+pub const LAUNCHES: LayerSpec = LayerSpec {
+    job: "launches",
+    layer: "launches",
+    source: "launch",
+    interval_secs: 1_800,
+    window_secs: 60 * D,
+    retention_secs: 60 * D,
+    replace_set: true,
+};
+pub const OUTBREAKS: LayerSpec = LayerSpec {
+    job: "outbreaks",
+    layer: "outbreaks",
+    source: "outbreak",
+    interval_secs: 6 * 3_600,
+    window_secs: 120 * D,
+    retention_secs: 120 * D,
+    replace_set: true,
+};
+pub const SANCTIONS: LayerSpec = LayerSpec {
+    job: "sanctions",
+    layer: "sanctions",
+    source: "sanctions",
+    interval_secs: 6 * 3_600,
+    window_secs: 45 * D,
+    retention_secs: 45 * D,
+    replace_set: true,
+};
+pub const GROUND_STOPS: LayerSpec = LayerSpec {
+    job: "ground_stops",
+    layer: "ground_stops",
+    source: "ground_stop",
+    interval_secs: 300,
+    window_secs: 600,
+    retention_secs: H,
+    replace_set: false,
+};
+// GPS interference (spec 0019 AC-21): folded from our flight rows every 15 minutes.
+pub const GPS_JAM: LayerSpec = LayerSpec {
+    job: "gps_jam",
+    layer: "gps_jam",
+    source: "gps_jam",
+    interval_secs: 900,
+    window_secs: 2 * H,
+    retention_secs: D,
+    replace_set: false,
+};
+// OSINT channels (spec 0019 AC-22): a day of posts, kept a week for the judge.
+pub const OSINT: LayerSpec = LayerSpec {
+    job: "osint",
+    layer: "osint",
+    source: "telegram",
+    interval_secs: 900,
+    window_secs: D,
+    retention_secs: 7 * D,
+    replace_set: false,
 };
 pub const AIRQUALITY: LayerSpec = LayerSpec {
     job: "airquality",
@@ -442,6 +512,19 @@ pub fn spawn_all(
     job!(AURORA, |c, _db| swpc::fetch(c));
     job!(CYCLONES, |c, _db| nhc::fetch(c));
     job!(DISASTERS, |c, _db| gdacs::fetch(c));
+    job!(POWER_PRICES, |c, _db| crate::sources::energy::fetch_layer(
+        c
+    ));
+    job!(LAUNCHES, |c, _db| crate::sources::launches::fetch_layer(c));
+    job!(OUTBREAKS, |c, _db| crate::sources::outbreaks::fetch_layer(
+        c
+    ));
+    job!(SANCTIONS, |c, _db| crate::sources::sanctions::fetch_layer(
+        c
+    ));
+    job!(GROUND_STOPS, crate::sources::ground_stops::fetch_layer);
+    job!(GPS_JAM, gps_jam::fetch_layer);
+    job!(OSINT, crate::sources::osint::fetch_layer);
     job!(AIRQUALITY, |c, _db| airquality::fetch(c));
     job!(SATELLITES, |c, _db| satellites::fetch(c));
     job!(CAMERAS, |c, _db| cameras::fetch(c));
@@ -455,6 +538,8 @@ pub fn spawn_all(
     flights::spawn(db.clone(), client.clone());
     ships::spawn(db.clone());
     tokio::spawn(instability::run(db.clone(), Duration::from_secs(900)));
+    tokio::spawn(crate::feeds::conflict_days::run_log(db.clone()));
+    tokio::spawn(advisories::run(db.clone()));
     tokio::spawn(threat::run(
         db.clone(),
         crate::jev::Jev::new(openrouter_key),
@@ -475,6 +560,13 @@ pub fn spawn_all(
             AURORA,
             CYCLONES,
             DISASTERS,
+            POWER_PRICES,
+            LAUNCHES,
+            OUTBREAKS,
+            SANCTIONS,
+            GROUND_STOPS,
+            GPS_JAM,
+            OSINT,
             AIRQUALITY,
             SATELLITES,
             CAMERAS,

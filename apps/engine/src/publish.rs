@@ -598,7 +598,15 @@ pub fn own_resolver(kind: Option<&str>) -> bool {
 pub fn record_comes_later(kind: Option<&str>) -> bool {
     matches!(
         kind,
-        Some("poll_threshold" | "sports_result" | "econ_release" | "vote_result" | "attention")
+        Some(
+            "poll_threshold"
+                | "sports_result"
+                | "econ_release"
+                | "vote_result"
+                | "attention"
+                | "energy_price"
+                | "conflict_count"
+        )
     )
 }
 
