@@ -7,9 +7,10 @@ use anchor_lang::{AnchorDeserialize, Discriminator};
 use base64::Engine as _;
 
 pub use market::events::{
-    Claimed, DisputeDecided, DisputeExpired, MarketClosed, MarketOpened, MarketResolved,
-    MarketStatusChanged, MarketVoided, ProposalCreated, ProposalDisputed, ProposalFinalized,
-    ReserveFunded, SessionCreated, SessionRevoked, Traded,
+    Claimed, DisputeDecided, DisputeExpired, ExitOrderCancelled, ExitOrderExecuted,
+    ExitOrderPlaced, MarketClosed, MarketOpened, MarketResolved, MarketStatusChanged, MarketVoided,
+    ProposalCreated, ProposalDisputed, ProposalFinalized, ReserveFunded, SessionCreated,
+    SessionRevoked, Traded,
 };
 
 const PROGRAM_DATA: &str = "Program data: ";
@@ -70,6 +71,9 @@ program_events!(
     ProposalFinalized,
     DisputeDecided,
     DisputeExpired,
+    ExitOrderPlaced,
+    ExitOrderCancelled,
+    ExitOrderExecuted,
 );
 
 /// The market program's own events in a transaction's logs, in order. A `Program

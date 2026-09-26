@@ -6,8 +6,9 @@
 //! No vault and no house: winners split the pot. Direct markets resolve by a signed
 //! Ed25519 oracle attestation (GEVATT1); optimistic markets resolve by a proposal
 //! (keeper plus the GEVPROP1 oracle attestation, bonded from the reserve), a
-//! challenge window, disputes by position holders, and admin decisions. The pool
-//! money math lives in `crates/pool`, shared with the engine.
+//! challenge window, disputes by position holders, and admin decisions. Owners may
+//! leave exit orders that anyone executes once the chance meets their trigger
+//! (spec 0019). The pool money math lives in `crates/pool`, shared with the engine.
 use anchor_lang::prelude::*;
 
 pub mod constants;
@@ -132,5 +133,30 @@ pub mod market {
 
     pub fn expire_dispute(ctx: Context<SettleProposal>) -> Result<()> {
         instructions::expire_dispute(ctx)
+    }
+
+    // --- Conditional exits (spec 0019 AC-32) ---
+
+    /// Sell up to `shares` of `outcome` once its chance is at or above (direction 0)
+    /// or at or below (1) `trigger_bps`, for at least `min_payout`; replaces the
+    /// owner's order of the same outcome and direction.
+    pub fn place_exit_order(
+        ctx: Context<PlaceExitOrder>,
+        outcome: u8,
+        direction: u8,
+        trigger_bps: u16,
+        shares: u64,
+        min_payout: u64,
+    ) -> Result<()> {
+        instructions::place_exit_order(ctx, outcome, direction, trigger_bps, shares, min_payout)
+    }
+
+    pub fn cancel_exit_order(ctx: Context<CancelExitOrder>) -> Result<()> {
+        instructions::cancel_exit_order(ctx)
+    }
+
+    /// Permissionless: sells a due order, paid to its owner.
+    pub fn execute_exit_order(ctx: Context<ExecuteExitOrder>) -> Result<()> {
+        instructions::execute_exit_order(ctx)
     }
 }

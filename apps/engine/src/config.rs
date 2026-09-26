@@ -2,6 +2,10 @@
 //! or URL fails fast with a clear message (AGENTS.md rule) instead of a late panic.
 //! Secrets live only in the environment (`.env.local`), never in the repo.
 
+/// The two more judges when AGENT_JUDGE_MODELS is unset: other vendors than the
+/// agent model, with strict JSON output (spec 0019 AC-29).
+pub const DEFAULT_JUDGES: &str = "openai/gpt-5-mini,google/gemini-2.5-flash";
+
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
     /// Helius write lane (submit transactions).
@@ -44,6 +48,8 @@ pub struct EngineConfig {
     /// that judges free form evidence (AC-20), and the Congress.gov key (votes).
     pub searxng_url: String,
     pub agent_model: String,
+    /// The two more judges of a free form result (spec 0019 AC-29), comma separated.
+    pub agent_judge_models: Vec<String>,
     pub congress_gov_api_key: String,
     /// Optional: without them their adapters report `planned` and stay off.
     pub parallel_api_key: Option<String>,
@@ -173,6 +179,12 @@ impl EngineConfig {
             admin_engine_secret: val("ADMIN_ENGINE_SECRET"),
             searxng_url: searxng_url.trim_end_matches('/').to_string(),
             agent_model,
+            agent_judge_models: val("AGENT_JUDGE_MODELS")
+                .unwrap_or_else(|| DEFAULT_JUDGES.into())
+                .split(',')
+                .map(|m| m.trim().to_string())
+                .filter(|m| !m.is_empty())
+                .collect(),
             congress_gov_api_key,
             parallel_api_key: val("PARALLEL_API_KEY"),
             bundestag_dip_api_key: val("BUNDESTAG_DIP_API_KEY"),

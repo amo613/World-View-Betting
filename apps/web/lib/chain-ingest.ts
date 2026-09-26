@@ -121,6 +121,18 @@ export interface DecisionRow {
   toReserve: string;
   timestamp: number;
 }
+/** An exit order placed, cancelled or executed (spec 0019 AC-32). */
+export interface ExitOrderRow {
+  marketPubkey: string;
+  walletPubkey: string;
+  outcomeIndex: number;
+  direction: number;
+  status: "open" | "cancelled" | "executed";
+  triggerBps?: number;
+  shares?: string;
+  minPayout?: string;
+  payout?: string;
+}
 export interface MirrorPlan {
   trades: TradeRow[];
   claims: ClaimRow[];
@@ -131,6 +143,7 @@ export interface MirrorPlan {
   marketHold: MarketHoldRow[];
   disputes: DisputeRow[];
   decisions: DecisionRow[];
+  exitOrders: ExitOrderRow[];
 }
 
 const str = (v: unknown): string => {
@@ -169,6 +182,7 @@ export function planMirror(events: MarketEvent[]): MirrorPlan {
     marketHold: [],
     disputes: [],
     decisions: [],
+    exitOrders: [],
   };
   for (const e of events) {
     const d = e.data;
@@ -213,6 +227,29 @@ export function planMirror(events: MarketEvent[]): MirrorPlan {
           });
         break;
       }
+      case "exitorderplaced":
+        plan.exitOrders.push({
+          marketPubkey: str(d.market),
+          walletPubkey: str(d.owner),
+          outcomeIndex: num(d.outcome),
+          direction: num(d.direction),
+          status: "open",
+          triggerBps: num(d.triggerBps),
+          shares: str(d.shares),
+          minPayout: str(d.minPayout),
+        });
+        break;
+      case "exitordercancelled":
+      case "exitorderexecuted":
+        plan.exitOrders.push({
+          marketPubkey: str(d.market),
+          walletPubkey: str(d.owner),
+          outcomeIndex: num(d.outcome),
+          direction: num(d.direction),
+          status: e.name.toLowerCase() === "exitorderexecuted" ? "executed" : "cancelled",
+          payout: d.payout === undefined ? undefined : str(d.payout),
+        });
+        break;
       case "sessioncreated":
         plan.sessionsCreated.push({
           sessionPubkey: str(d.sessionKey),
@@ -410,6 +447,23 @@ export async function applyPlan(
         values (${s.sessionPubkey}, ${s.walletPubkey}, 0, 0, ${s.spentE6}::numeric, 0, ${toTs(ctx)}, ${slot}::bigint, now())
         on conflict (session_pubkey) do update
           set revoked_at = excluded.revoked_at, spent_e6 = excluded.spent_e6, sol_lamports = 0, slot = greatest(coalesce(sessions.slot, 0), excluded.slot), updated_at = now()`);
+    }
+    for (const o of plan.exitOrders) {
+      const id = await marketDbId(tx, o.marketPubkey, undefined, hint);
+      if (o.status === "open")
+        await tx.execute(sql`
+          insert into exit_orders (market_id, wallet_pubkey, outcome_index, direction, trigger_bps, shares, min_payout, status, payout, tx_sig, slot, updated_at)
+          values (${id}, ${o.walletPubkey}, ${o.outcomeIndex}, ${o.direction}, ${o.triggerBps ?? 0}, ${o.shares ?? "0"}::numeric, ${o.minPayout ?? "0"}::numeric,
+                  'open', null, ${ctx.txSig}, ${slot}::bigint, now())
+          on conflict (market_id, wallet_pubkey, outcome_index, direction) do update
+            set trigger_bps = excluded.trigger_bps, shares = excluded.shares, min_payout = excluded.min_payout, status = 'open',
+                payout = null, tx_sig = excluded.tx_sig, slot = excluded.slot, updated_at = now()
+            where coalesce(exit_orders.slot, 0) <= excluded.slot`);
+      else
+        await tx.execute(sql`
+          update exit_orders set status = ${o.status}, payout = ${o.payout ?? null}::numeric, tx_sig = ${ctx.txSig}, slot = ${slot}::bigint, updated_at = now()
+          where market_id = ${id} and wallet_pubkey = ${o.walletPubkey} and outcome_index = ${o.outcomeIndex}
+            and direction = ${o.direction} and coalesce(slot, 0) <= ${slot}::bigint`);
     }
     for (const h of plan.marketHold) {
       const id = await marketDbId(tx, h.marketPubkey, undefined, hint);

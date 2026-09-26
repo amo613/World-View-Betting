@@ -390,96 +390,92 @@ pub async fn finding(
     }
     let shown: Vec<i64> = found.iter().map(|i| i.id).collect();
     let system = if early { EARLY_SYSTEM } else { JUDGE_SYSTEM };
-    let reply = match research
-        .model
-        .ask(
-            "market_judgment",
-            &judge_schema(),
-            system,
-            &prompt(&question, &rules, &outcomes, window, &found),
-            500,
-        )
-        .await
-    {
-        Ok(r) => r,
-        Err(e) => {
-            let err = e.to_string();
-            model::record(
-                db,
-                &ModelRun {
-                    subject: Subject::Market(om.db_id),
-                    kind,
-                    verdict: "error",
-                    reason: None,
-                    outcome: None,
-                    evidence_ids: &shown,
-                    reply: e.reply(),
-                    error: Some(&err),
-                },
-            )
-            .await?;
-            return Ok(Finding::NotYet(format!("the model could not judge: {err}")));
+    let user = prompt(&question, &rules, &outcomes, window, &found);
+    // Three judges (spec 0019 AC-29): AGENT_MODEL and the AGENT_JUDGE_MODELS, the same
+    // items and prompt, each answer checked by the same code; the majority decides.
+    let models: Vec<&model::Model> = std::iter::once(&research.model)
+        .chain(research.judges.iter())
+        .collect();
+    let schema = judge_schema();
+    let replies = futures_util::future::join_all(
+        models
+            .iter()
+            .map(|m| m.ask("market_judgment", &schema, system, &user, 500)),
+    )
+    .await;
+    let mut results = Vec::with_capacity(replies.len());
+    let mut reasonings = Vec::new();
+    for reply in replies {
+        match reply {
+            Ok(reply) => {
+                let r = accept(&reply.value, outcomes.len(), &found, window);
+                let reasoning = reply
+                    .value
+                    .get("reasoning")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string();
+                let (verdict, why, outcome, cited) = match &r {
+                    Ok(j) => (
+                        "propose",
+                        reasoning.clone(),
+                        Some(j.outcome),
+                        j.cited.clone(),
+                    ),
+                    Err((v, why)) => (*v, why.clone(), None, shown.clone()),
+                };
+                model::record(
+                    db,
+                    &ModelRun {
+                        subject: Subject::Market(om.db_id),
+                        kind,
+                        verdict,
+                        reason: Some(&why),
+                        outcome,
+                        evidence_ids: &cited,
+                        reply: Some(&reply),
+                        error: None,
+                    },
+                )
+                .await?;
+                if r.is_ok() {
+                    reasonings.push(format!("{}: {reasoning}", reply.model));
+                }
+                results.push(r);
+            }
+            Err(e) => {
+                let err = e.to_string();
+                model::record(
+                    db,
+                    &ModelRun {
+                        subject: Subject::Market(om.db_id),
+                        kind,
+                        verdict: "error",
+                        reason: None,
+                        outcome: None,
+                        evidence_ids: &shown,
+                        reply: e.reply(),
+                        error: Some(&err),
+                    },
+                )
+                .await?;
+                results.push(Err(("error", err)));
+            }
         }
-    };
-    let j = match accept(&reply.value, outcomes.len(), &found, window) {
-        Ok(j) => j,
-        Err((verdict, why)) => {
-            model::record(
-                db,
-                &ModelRun {
-                    subject: Subject::Market(om.db_id),
-                    kind,
-                    verdict,
-                    reason: Some(&why),
-                    outcome: None,
-                    evidence_ids: &shown,
-                    reply: Some(&reply),
-                    error: None,
-                },
-            )
-            .await?;
-            return Ok(Finding::NotYet(format!("{verdict}: {why}")));
+    }
+    let j = match majority(&results) {
+        Vote::Propose(j) => j,
+        Vote::Wait(why) => return Ok(Finding::NotYet(why)),
+        Vote::Split(why) => {
+            store::escalate_once(db, om.db_id, &why).await?;
+            return Ok(Finding::NotYet(why));
         }
     };
     if early && !hint_corroborated(&j, &found) {
         let why = "a hint without corroboration: no item the agent found itself on another domain";
-        model::record(
-            db,
-            &ModelRun {
-                subject: Subject::Market(om.db_id),
-                kind,
-                verdict: "escalate",
-                reason: Some(why),
-                outcome: Some(j.outcome),
-                evidence_ids: &j.cited,
-                reply: Some(&reply),
-                error: None,
-            },
-        )
-        .await?;
         store::escalate_once(db, om.db_id, why).await?;
         return Ok(Finding::NotYet(why.into()));
     }
-    let reasoning = reply
-        .value
-        .get("reasoning")
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .to_string();
-    model::record(
-        db,
-        &ModelRun {
-            subject: Subject::Market(om.db_id),
-            kind,
-            verdict: "propose",
-            reason: Some(&reasoning),
-            outcome: Some(j.outcome),
-            evidence_ids: &j.cited,
-            reply: Some(&reply),
-            error: None,
-        },
-    )
-    .await?;
     let used: Vec<UsedRow> = found
         .iter()
         .filter(|i| j.cited.contains(&i.id))
@@ -492,8 +488,61 @@ pub async fn finding(
         outcome: j.outcome,
         value: i64::from(j.outcome),
         used,
-        counts: json!({ "judged_by": reply.model, "reasoning": reasoning, "cited": j.cited, "early": early }),
+        counts: json!({ "judged_by": models.iter().map(|m| m.name.clone()).collect::<Vec<_>>(), "reasoning": reasonings, "cited": j.cited, "early": early }),
     })
+}
+
+/// What the judges' answers add up to (spec 0019 AC-29).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Vote {
+    /// A majority proposes the same outcome; the citations are theirs combined.
+    Propose(Judgment),
+    /// A majority says it is not known yet, or a judge failed and no majority is left.
+    Wait(String),
+    /// The judges disagree: the admin decides.
+    Split(String),
+}
+
+/// The majority of the judges' checked answers: more than half must propose the same
+/// outcome. A failed call is an abstention that can only delay, never decide.
+pub fn majority(results: &[Result<Judgment, (&'static str, String)>]) -> Vote {
+    let need = results.len() / 2 + 1;
+    let proposals: Vec<&Judgment> = results.iter().filter_map(|r| r.as_ref().ok()).collect();
+    let mut outcomes: Vec<u8> = proposals.iter().map(|j| j.outcome).collect();
+    outcomes.sort_unstable();
+    outcomes.dedup();
+    for o in outcomes {
+        let agreeing: Vec<&&Judgment> = proposals.iter().filter(|j| j.outcome == o).collect();
+        if agreeing.len() >= need {
+            let mut cited: Vec<i64> = agreeing.iter().flat_map(|j| j.cited.clone()).collect();
+            cited.sort_unstable();
+            cited.dedup();
+            return Vote::Propose(Judgment { outcome: o, cited });
+        }
+    }
+    let waiting = results
+        .iter()
+        .filter(|r| matches!(r, Err((v, _)) if *v == "not_yet" || *v == "no_evidence"))
+        .count();
+    let failed = results
+        .iter()
+        .filter(|r| matches!(r, Err((v, _)) if *v == "error"))
+        .count();
+    if waiting >= need {
+        return Vote::Wait(format!(
+            "{waiting} of {} judges: not known yet",
+            results.len()
+        ));
+    }
+    // A failed judge may still tip a split: wait for all of them before escalating.
+    if failed > 0 {
+        return Vote::Wait(format!("{failed} judge call failed; asking again"));
+    }
+    Vote::Split(format!(
+        "the judges disagree: {} propose different outcomes, {} wait",
+        proposals.len(),
+        waiting
+    ))
 }
 
 /// A hint checked since the market's last early check: the trigger of an early judgment.
@@ -578,6 +627,44 @@ mod tests {
                 .0,
             "no_evidence"
         );
+    }
+
+    #[test]
+    fn two_of_three_judges_decide() {
+        let p = |o: u8, cited: &[i64]| {
+            Ok(Judgment {
+                outcome: o,
+                cited: cited.to_vec(),
+            })
+        };
+        let wait: Result<Judgment, (&'static str, String)> = Err(("not_yet", "x".into()));
+        let failed: Result<Judgment, (&'static str, String)> = Err(("error", "x".into()));
+        assert_eq!(
+            majority(&[p(0, &[2]), p(0, &[5, 2]), p(1, &[3])]),
+            Vote::Propose(Judgment {
+                outcome: 0,
+                cited: vec![2, 5]
+            })
+        );
+        assert!(matches!(
+            majority(&[p(0, &[1]), p(1, &[1]), wait.clone()]),
+            Vote::Split(_)
+        ));
+        assert!(matches!(
+            majority(&[p(0, &[1]), wait.clone(), wait.clone()]),
+            Vote::Wait(_)
+        ));
+        // One failed call and one lone proposal: wait, never decide or escalate on it.
+        assert!(matches!(
+            majority(&[p(0, &[1]), failed.clone(), wait.clone()]),
+            Vote::Wait(_)
+        ));
+        assert!(matches!(
+            majority(&[p(0, &[1]), p(1, &[1]), failed]),
+            Vote::Wait(_)
+        ));
+        // A single judge (no AGENT_JUDGE_MODELS) decides alone.
+        assert!(matches!(majority(&[p(1, &[4])]), Vote::Propose(_)));
     }
 
     #[test]

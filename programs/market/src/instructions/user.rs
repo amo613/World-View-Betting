@@ -339,7 +339,6 @@ pub struct Sell<'info> {
 /// the same way as on a buy, and the owner receives the rest.
 pub fn sell(ctx: Context<Sell>, outcome: u8, shares: u64, min_proceeds: u64) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    require!(shares > 0, MarketError::InvalidParam);
     let a = ctx.accounts;
     require!(
         outcome < a.market.outcome_count,
@@ -348,43 +347,87 @@ pub fn sell(ctx: Context<Sell>, outcome: u8, shares: u64, min_proceeds: u64) -> 
     require_tradable(&a.config, &a.market, now)?;
     // Sells spend no session budget (money flows to the owner).
     authorize(&a.authority.key(), &a.owner.key(), &mut a.session, 0, now)?;
+    sell_core(
+        Sale {
+            config: &mut a.config,
+            market: &mut a.market,
+            position: &mut a.position,
+            owner_usdc: &a.owner_usdc,
+            collateral_vault: &mut a.collateral_vault,
+            seed_reserve: &a.seed_reserve,
+            treasury_usdc: &a.treasury_usdc,
+            creator_usdc: &a.creator_usdc,
+            token_program: &a.token_program,
+        },
+        a.owner.key(),
+        outcome,
+        shares,
+        min_proceeds,
+        now,
+    )?;
+    Ok(())
+}
 
+/// The accounts a sale moves money through: a sell, and an executed exit order.
+pub(crate) struct Sale<'a, 'info> {
+    pub config: &'a mut Box<Account<'info, Config>>,
+    pub market: &'a mut Box<Account<'info, Market>>,
+    pub position: &'a mut Box<Account<'info, Position>>,
+    pub owner_usdc: &'a Account<'info, TokenAccount>,
+    pub collateral_vault: &'a mut Box<Account<'info, TokenAccount>>,
+    pub seed_reserve: &'a Account<'info, TokenAccount>,
+    pub treasury_usdc: &'a Account<'info, TokenAccount>,
+    pub creator_usdc: &'a Option<Box<Account<'info, TokenAccount>>>,
+    pub token_program: &'a Program<'info, Token>,
+}
+
+/// Sell `shares` of `outcome` for `owner_key` on a tradable market: pay the owner
+/// the gross less the fee (at least `min_proceeds`), split the fee, update the pool
+/// and the position, and emit `Traded`. Returns the owner's payout.
+pub(crate) fn sell_core(
+    s: Sale,
+    owner_key: Pubkey,
+    outcome: u8,
+    shares: u64,
+    min_proceeds: u64,
+    now: i64,
+) -> Result<u64> {
+    require!(shares > 0, MarketError::InvalidParam);
     let oi = outcome as usize;
-    let n = a.market.outcome_count as usize;
-    let held = a.position.shares[oi];
+    let n = s.market.outcome_count as usize;
+    let held = s.position.shares[oi];
     require!(shares <= held, MarketError::InsufficientShares);
-    let gross = sell_gross(&a.market.q[..n], oi, shares)?;
+    let gross = sell_gross(&s.market.q[..n], oi, shares)?;
     require!(gross >= MIN_TRADE, MarketError::TradeTooSmall);
-    let fee = total_fee(gross, a.config.trading_fee_bps);
+    let fee = total_fee(gross, s.config.trading_fee_bps);
     let payout = sub_u64(gross, fee)?;
     require!(payout >= min_proceeds, MarketError::ProceedsBelowMinimum);
-    let owner_key = a.owner.key();
     let split = split_fee(
         fee,
-        a.config.fee_pool_bps,
-        a.config.fee_creator_bps,
-        creator_eligible(&a.market, &owner_key),
+        s.config.fee_pool_bps,
+        s.config.fee_creator_bps,
+        creator_eligible(s.market, &owner_key),
     );
     let (to_reserve, to_treasury) = route_platform(
         split.platform,
-        a.seed_reserve.amount,
-        a.config.reserve_target,
+        s.seed_reserve.amount,
+        s.config.reserve_target,
     );
 
-    let config_info = a.config.to_account_info();
-    let bump = a.config.bump;
-    let vault = a.collateral_vault.to_account_info();
-    let token_program = a.token_program.to_account_info();
+    let config_info = s.config.to_account_info();
+    let bump = s.config.bump;
+    let vault = s.collateral_vault.to_account_info();
+    let token_program = s.token_program.to_account_info();
     usdc_from_program(
         &vault,
-        &a.owner_usdc.to_account_info(),
+        &s.owner_usdc.to_account_info(),
         &config_info,
         bump,
         &token_program,
         payout,
     )?;
     if split.creator > 0 {
-        let cu = creator_account(&a.creator_usdc, &a.market, &a.config)?;
+        let cu = creator_account(s.creator_usdc, s.market, s.config)?;
         usdc_from_program(
             &vault,
             &cu.to_account_info(),
@@ -396,7 +439,7 @@ pub fn sell(ctx: Context<Sell>, outcome: u8, shares: u64, min_proceeds: u64) -> 
     }
     usdc_from_program(
         &vault,
-        &a.seed_reserve.to_account_info(),
+        &s.seed_reserve.to_account_info(),
         &config_info,
         bump,
         &token_program,
@@ -404,27 +447,27 @@ pub fn sell(ctx: Context<Sell>, outcome: u8, shares: u64, min_proceeds: u64) -> 
     )?;
     usdc_from_program(
         &vault,
-        &a.treasury_usdc.to_account_info(),
+        &s.treasury_usdc.to_account_info(),
         &config_info,
         bump,
         &token_program,
         to_treasury,
     )?;
 
-    let pos = &mut a.position;
+    let pos = s.position;
     let cost_removed = cost_basis_removed(pos.cost_basis[oi], held, shares);
     pos.cost_basis[oi] = sub_u64(pos.cost_basis[oi], cost_removed)?;
     pos.shares[oi] = sub_u64(held, shares)?;
-    let m = &mut a.market;
+    let m = s.market;
     m.q[oi] = sub_u64(m.q[oi], shares)?;
     m.pool_amount = sub_u64(m.pool_amount, gross)?;
     m.bonus_amount = add_u64(m.bonus_amount, split.pool)?;
     m.cost_basis_total = sub_u64(m.cost_basis_total, cost_removed)?;
     // What left the vault: the proceeds, the creator part and the platform part.
-    a.config.total_booked = sub_u64(a.config.total_booked, sub_u64(gross, split.pool)?)?;
+    s.config.total_booked = sub_u64(s.config.total_booked, sub_u64(gross, split.pool)?)?;
 
     assert_pool_covers(m)?;
-    assert_booked(&mut a.collateral_vault, a.config.total_booked)?;
+    assert_booked(s.collateral_vault, s.config.total_booked)?;
 
     emit!(Traded {
         market: m.key(),
@@ -448,7 +491,7 @@ pub fn sell(ctx: Context<Sell>, outcome: u8, shares: u64, min_proceeds: u64) -> 
         cost_basis_after: pos.cost_basis[oi],
         timestamp: now,
     });
-    Ok(())
+    Ok(payout)
 }
 
 // ---------------------------------------------------------------------------

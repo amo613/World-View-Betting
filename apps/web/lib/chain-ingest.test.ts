@@ -240,4 +240,55 @@ describe("planMirror (spec 0018 pools)", () => {
       },
     ]);
   });
+
+  it("maps the exit order events (spec 0019 AC-32)", () => {
+    const plan = planMirror([
+      {
+        name: "exitOrderPlaced",
+        data: {
+          market: "M7",
+          owner: "W1",
+          outcome: 1,
+          direction: 0,
+          triggerBps: 7_000,
+          shares: bn(5_000_000),
+          minPayout: bn(3_000_000),
+          timestamp: bn(900),
+        },
+      },
+      { name: "exitOrderCancelled", data: { market: "M7", owner: "W2", outcome: 0, direction: 1 } },
+      {
+        name: "exitOrderExecuted",
+        data: { market: "M7", owner: "W1", outcome: 1, direction: 0, payout: bn(3_400_000) },
+      },
+    ]);
+    expect(plan.exitOrders).toEqual([
+      {
+        marketPubkey: "M7",
+        walletPubkey: "W1",
+        outcomeIndex: 1,
+        direction: 0,
+        status: "open",
+        triggerBps: 7_000,
+        shares: "5000000",
+        minPayout: "3000000",
+      },
+      {
+        marketPubkey: "M7",
+        walletPubkey: "W2",
+        outcomeIndex: 0,
+        direction: 1,
+        status: "cancelled",
+        payout: undefined,
+      },
+      {
+        marketPubkey: "M7",
+        walletPubkey: "W1",
+        outcomeIndex: 1,
+        direction: 0,
+        status: "executed",
+        payout: "3400000",
+      },
+    ]);
+  });
 });

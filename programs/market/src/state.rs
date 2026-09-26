@@ -161,6 +161,29 @@ impl Proposal {
     pub const LEN: usize = 8 + 32 + 4 + 32 + 4 + 8 + 32 + 8 * 3 + 32 + 8 + 32 + 8 + 32;
 }
 
+/// PDA [b"exit_order", market, owner, [outcome, direction]] (spec 0019 AC-32): sell
+/// up to `shares` of `outcome` once the pool's chance of it reaches `trigger_bps`
+/// (at or above for direction 0, at or below for 1), for at least `min_payout`.
+/// Anyone may execute it when due; it closes to the owner when executed or cancelled.
+#[account]
+#[derive(Debug)]
+pub struct ExitOrder {
+    pub owner: Pubkey,      // 32
+    pub market: Pubkey,     // 32
+    pub outcome: u8,        // 1
+    pub direction: u8,      // 1
+    pub trigger_bps: u16,   // 2
+    pub shares: u64,        // 8
+    pub min_payout: u64,    // 8  after the fee
+    pub created_ts: i64,    // 8
+    pub bump: u8,           // 1
+    pub _padding: [u8; 32], // 32
+}
+
+impl ExitOrder {
+    pub const LEN: usize = 8 + 32 * 2 + 1 + 1 + 2 + 8 * 3 + 1 + 32;
+}
+
 /// The settable Config values (init and update share them).
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub struct ConfigParams {

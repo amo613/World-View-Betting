@@ -15,6 +15,7 @@ use serde_json::{json, Value};
 mod adsb_gate;
 mod agent;
 mod alerts;
+mod analysis;
 mod briefs;
 mod chain;
 mod cii;
@@ -96,6 +97,20 @@ fn build_registry() -> FeedRegistry {
     // The deterministic local source for the end-to-end loop with no network.
     registry.register(Arc::new(MockAdapter::new("mock")));
     registry
+}
+
+/// The two more judges of a free form result (spec 0019 AC-29).
+fn judges(cfg: &EngineConfig) -> Vec<agent::model::Model> {
+    cfg.agent_judge_models
+        .iter()
+        .map(|m| {
+            agent::model::Model::new(
+                cfg.openrouter_api_key.clone(),
+                m.clone(),
+                cfg.agent_budget_daily_usd,
+            )
+        })
+        .collect()
 }
 
 /// The alert delivery channels this configuration has (spec 0019 AC-23). Mismatched
@@ -215,6 +230,7 @@ async fn main() {
                     cfg.agent_model.clone(),
                     cfg.agent_budget_daily_usd,
                 ),
+                judges: judges(&cfg),
             };
             let mut registry = build_registry();
             registry.register(Arc::new(sources::politics::Congress::new(
@@ -255,13 +271,14 @@ async fn one_shot_factory_events(cfg: &EngineConfig) {
             cfg.agent_model.clone(),
             cfg.agent_budget_daily_usd,
         ),
+        judges: judges(cfg),
     };
     let now = now_ts();
     match factory::events::collect(&db, &layers::http(), now).await {
         Ok(n) => println!("seeds collected: {n}"),
         Err(e) => eprintln!("collection failed: {e}"),
     }
-    match factory::events::run_once(&db, &research, cfg.factory_ai_max_per_day, now).await {
+    match factory::events::run_once(&db, &research, cfg.factory_ai_max_per_day, now, false).await {
         Ok(n) => println!("drafts written: {n}"),
         Err(e) => eprintln!("pass failed: {e}"),
     }
@@ -484,6 +501,7 @@ async fn run(cfg: EngineConfig) {
             cfg.agent_model.clone(),
             cfg.agent_budget_daily_usd,
         ),
+        judges: judges(&cfg),
     });
     let agent_params = Arc::new(agent::AgentParams {
         program_id: program_id().to_bytes(),
@@ -520,6 +538,8 @@ async fn run(cfg: EngineConfig) {
                 research.clone(),
                 Duration::from_secs(30),
             ));
+            // Exit orders (spec 0019 AC-32): sell the due ones, clear those of final markets.
+            tokio::spawn(keeper::exits::run(gateway.clone(), Duration::from_secs(15)));
             // Data kinds whose outcome can settle early: halt, then propose (AC-15, AC-28).
             tokio::spawn(agent::watch::run(
                 db.clone(),
@@ -545,6 +565,14 @@ async fn run(cfg: EngineConfig) {
             ));
             // The AI factory's event markets from topic seeds, hourly, sharing the daily quota.
             tokio::spawn(factory::events::run(
+                db.clone(),
+                research.clone(),
+                cfg.factory_ai_max_per_day,
+            ));
+            // Analysis snapshots (spec 0019 AC-28): keyword spikes, anomalies, convergence.
+            tokio::spawn(analysis::run(db.clone()));
+            // Suggested markets from breaking events (spec 0019 AC-26), in the same quota.
+            tokio::spawn(factory::breaking::run(
                 db.clone(),
                 research.clone(),
                 cfg.factory_ai_max_per_day,

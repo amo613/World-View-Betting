@@ -70,6 +70,13 @@ export const sessionPda = (owner: PublicKey, sessionKey: PublicKey) =>
 export const proposalPda = (market: PublicKey, round: number) =>
   pda([seed("proposal"), market.toBuffer(), u32le(round)]);
 export const bondEscrowPda = (market: PublicKey) => pda([seed("bond_escrow"), market.toBuffer()]);
+export const exitOrderPda = (
+  market: PublicKey,
+  owner: PublicKey,
+  outcome: number,
+  direction: number,
+) =>
+  pda([seed("exit_order"), market.toBuffer(), owner.toBuffer(), Buffer.from([outcome, direction])]);
 
 /** bigint/number -> Anchor BN (u64/i64/u128). */
 export const bn = (v: bigint | number) => new BN(v.toString());
@@ -539,3 +546,102 @@ export const decideDisputeIx = (
 
 export const expireDisputeIx = (program: MarketProgram, a: SettleProposalAccounts) =>
   program.methods.expireDispute().accountsStrict(settleAccounts(a)).instruction();
+
+// --- Conditional exits (spec 0019 AC-32) --------------------------------------
+
+/** Who signs an exit order: the owner, or their session key with its session PDA. */
+export interface ExitSigner {
+  authority: PublicKey;
+  owner: PublicKey;
+  session: PublicKey | null;
+}
+
+export interface ExitOrderArgs {
+  outcome: number;
+  /** EXIT_DIRECTION.atOrAbove or atOrBelow. */
+  direction: number;
+  triggerBps: number;
+  shares: bigint;
+  /** The least payout after the fee. */
+  minPayout: bigint;
+}
+
+export const placeExitOrderIx = (
+  program: MarketProgram,
+  marketId: bigint,
+  s: ExitSigner,
+  o: ExitOrderArgs,
+) => {
+  const market = marketPda(marketId);
+  return program.methods
+    .placeExitOrder(o.outcome, o.direction, o.triggerBps, bn(o.shares), bn(o.minPayout))
+    .accountsStrict({
+      authority: s.authority,
+      owner: s.owner,
+      session: s.session,
+      config: configPda(),
+      market,
+      position: positionPda(market, s.owner),
+      exitOrder: exitOrderPda(market, s.owner, o.outcome, o.direction),
+      systemProgram: SystemProgram.programId,
+    })
+    .instruction();
+};
+
+/** The owner (or session) any time; anyone once the market is final or closed. */
+export const cancelExitOrderIx = (
+  program: MarketProgram,
+  marketId: bigint,
+  s: ExitSigner,
+  outcome: number,
+  direction: number,
+) => {
+  const market = marketPda(marketId);
+  return program.methods
+    .cancelExitOrder()
+    .accountsStrict({
+      authority: s.authority,
+      owner: s.owner,
+      session: s.session,
+      market,
+      exitOrder: exitOrderPda(market, s.owner, outcome, direction),
+    })
+    .instruction();
+};
+
+export interface ExecuteExitAccounts {
+  cranker: PublicKey;
+  owner: PublicKey;
+  ownerUsdc: PublicKey;
+  treasuryUsdc: PublicKey;
+  /** The market creator's ATA when the creator earns on this sale, else null. */
+  creatorUsdc: PublicKey | null;
+}
+
+/** Permissionless: sells a due order, paid to its owner. */
+export const executeExitOrderIx = (
+  program: MarketProgram,
+  marketId: bigint,
+  a: ExecuteExitAccounts,
+  outcome: number,
+  direction: number,
+) => {
+  const market = marketPda(marketId);
+  return program.methods
+    .executeExitOrder()
+    .accountsStrict({
+      cranker: a.cranker,
+      owner: a.owner,
+      config: configPda(),
+      market,
+      position: positionPda(market, a.owner),
+      exitOrder: exitOrderPda(market, a.owner, outcome, direction),
+      ownerUsdc: a.ownerUsdc,
+      collateralVault: collateralVaultPda(),
+      seedReserve: seedReservePda(),
+      treasuryUsdc: a.treasuryUsdc,
+      creatorUsdc: a.creatorUsdc,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .instruction();
+};

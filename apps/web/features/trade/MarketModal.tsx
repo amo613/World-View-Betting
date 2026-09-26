@@ -19,9 +19,12 @@ import { LiveTrades } from "./LiveTrades";
 import type { FeeRates } from "./quote";
 import { RelatedNews } from "./RelatedNews";
 import { TradeTicket } from "./TradeTicket";
+import type { ExitControls } from "./ExitOrders";
 import type { MarketView, TradeIntent } from "./types";
 import { WatchButton } from "@/features/alerts/WatchButton";
+import { MovedBefore } from "@/features/analysis/MovedBefore";
 import { useChartEvents } from "./useChartEvents";
+import { useT } from "@/features/i18n/useT";
 import { useMarketTicks, type TickRange } from "./useMarketTicks";
 
 const RANGES: { id: TickRange; label: string }[] = [
@@ -68,6 +71,7 @@ export function MarketModal({
   session,
   onClose,
   onShowOnMap,
+  exit = null,
   myTrades = [],
 }: {
   market: MarketView;
@@ -82,7 +86,10 @@ export function MarketModal({
   onShowOnMap?: (lat: number, lon: number) => void;
   /** The viewer's own trades in this market, marked on the chart (spec 0019 AC-5). */
   myTrades?: ChartMark[];
+  /** Exit orders in the ticket (spec 0019 AC-32), when signed in. */
+  exit?: ExitControls | null;
 }) {
+  const { t } = useT();
   const [range, setRange] = useState<TickRange>("24h");
   const [tradeTick, setTradeTick] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -121,14 +128,14 @@ export function MarketModal({
   const spark = market.info?.spark ?? [];
   const change = spark.length >= 2 ? Math.round(((spark.at(-1) ?? 0) - (spark[0] ?? 0)) / 100) : 0;
   const flash = useFlash(prices[headline]);
-  const crumbs = ["Markets", market.info?.category, market.info?.country].filter(Boolean);
+  const crumbs = [t("nav.markets"), market.info?.category, market.info?.country].filter(Boolean);
   const hasPlace = typeof market.latitude === "number" && typeof market.longitude === "number";
   const closes =
     market.status === MARKET_STATUS.RESOLVED
-      ? `Resolved`
+      ? t("market.resolved")
       : market.status === MARKET_STATUS.VOID
-        ? "Voided"
-        : (timeLeft(market.tradingClosesAt, now) ?? "Resolving");
+        ? t("market.voided")
+        : (timeLeft(market.tradingClosesAt, now) ?? t("market.resolving"));
 
   const copyLink = () => {
     const url = `${window.location.origin}/?market=${market.marketId}`;
@@ -162,10 +169,10 @@ export function MarketModal({
               <button
                 type="button"
                 onClick={() => onShowOnMap(market.latitude as number, market.longitude as number)}
-                aria-label="Show on the map"
+                aria-label={t("market.showOnMap")}
                 className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control border border-hairline px-2.5 text-[12px] text-content-muted hover:text-content"
               >
-                <MapPin size={14} /> <span className="hidden sm:inline">On the map</span>
+                <MapPin size={14} /> <span className="hidden sm:inline">{t("filter.map")}</span>
               </button>
             )}
             <WatchButton
@@ -176,8 +183,8 @@ export function MarketModal({
             <button
               type="button"
               onClick={copyLink}
-              aria-label="Copy the link to this market"
-              title="Copy link"
+              aria-label={t("market.copyLink")}
+              title={t("market.copy")}
               className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline text-content-muted hover:text-content"
             >
               {copied ? <Check size={14} className="text-yes" /> : <Copy size={14} />}
@@ -186,7 +193,7 @@ export function MarketModal({
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label="Close the market"
+              aria-label={t("market.close")}
               className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline text-content hover:bg-surface-raised"
             >
               <X size={14} />
@@ -203,7 +210,7 @@ export function MarketModal({
             {market.info?.proposal && <ProposalChip proposal={market.info.proposal} now={now} />}
             {market.info?.isAi && (
               <span className="rounded-[2px] border border-hairline px-1.5 py-px font-data text-[10px] text-content-muted">
-                AI MARKET
+                {t("market.ai")}
               </span>
             )}
             {market.info?.creator && (
@@ -211,7 +218,9 @@ export function MarketModal({
                 href={`/creator/${market.info.creator}`}
                 className="rounded-[2px] border border-hairline px-1.5 py-px font-data text-[10px] text-content-muted hover:text-content"
               >
-                BY {market.info.creator.slice(0, 4)}…{market.info.creator.slice(-4)}
+                {t("market.by", {
+                  who: `${market.info.creator.slice(0, 4)}…${market.info.creator.slice(-4)}`,
+                })}
               </a>
             )}
             {market.info?.country && (
@@ -220,13 +229,20 @@ export function MarketModal({
               </span>
             )}
             <span className="text-[12px] text-content-faint">
-              opened {day(market.openedTs)} · trading closes {day(market.tradingClosesAt)}
+              {t("market.dates", {
+                opened: day(market.openedTs),
+                closes: day(market.tradingClosesAt),
+              })}
             </span>
           </div>
         </header>
 
         <div className="grid grid-cols-2 border-b border-hairline md:grid-cols-5">
-          <Stat label={isYesNo(labels) ? "Yes chance" : `${labels[headline] ?? "Leader"}`}>
+          <Stat
+            label={
+              isYesNo(labels) ? t("market.yesChance") : (labels[headline] ?? t("market.leader"))
+            }
+          >
             <span
               className={cn("rounded-[2px] px-0.5", toneText(labels, headline), flashClass(flash))}
             >
@@ -238,21 +254,21 @@ export function MarketModal({
               </span>
             )}
           </Stat>
-          <Stat label="Pool">
+          <Stat label={t("market.pool")}>
             {amount(market.poolAmount + market.bonusAmount)}
             <span className="text-[12px] font-normal text-content-muted"> tUSDC</span>
           </Stat>
-          <Stat label="Volume 24h">{amount(market.info?.volume24h ?? 0n)}</Stat>
-          <Stat label="Traders">
+          <Stat label={t("market.volume")}>{amount(market.info?.volume24h ?? 0n)}</Stat>
+          <Stat label={t("market.traders")}>
             {market.info?.traders ?? 0}
             {viewers >= 2 && (
               <span className="text-[12px] font-normal text-content-muted">
                 {" "}
-                · {viewers} watching
+                · {t("market.watching", { n: viewers })}
               </span>
             )}
           </Stat>
-          <Stat label="Closes in">
+          <Stat label={t("market.closesIn")}>
             <span
               className={
                 market.status === MARKET_STATUS.OPEN && market.tradingClosesAt - now < 3_600
@@ -268,15 +284,15 @@ export function MarketModal({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
           <div className="hud-scroll flex min-w-0 flex-1 flex-col gap-3.5 p-4 md:overflow-y-auto md:py-4 md:pl-6 md:pr-3">
             <section
-              aria-label="Chance chart"
+              aria-label={t("market.chart")}
               className="flex flex-col gap-2 rounded-panel border border-hairline bg-ground px-3.5 py-3"
             >
               <div className="flex items-center gap-3">
                 <span className="font-data text-[11px] uppercase tracking-[0.08em] text-content-muted">
-                  Chance
+                  {t("market.chance")}
                 </span>
                 <span className="flex-1" />
-                <div role="group" aria-label="Chart range" className="flex gap-0.5">
+                <div role="group" aria-label={t("market.range")} className="flex gap-0.5">
                   {RANGES.map((r) => (
                     <button
                       key={r.id}
@@ -300,6 +316,7 @@ export function MarketModal({
               ) : (
                 <PriceChart ticks={ticks} outcomeLabels={labels} marks={marks} />
               )}
+              <MovedBefore marketId={market.marketId} />
             </section>
 
             <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
@@ -317,7 +334,7 @@ export function MarketModal({
 
           <aside className="flex w-full shrink-0 flex-col gap-3.5 p-4 md:w-[392px] md:overflow-y-auto md:py-4 md:pl-1 md:pr-6">
             <section
-              aria-label="Trade"
+              aria-label={t("market.trade")}
               className="rounded-panel border border-hairline bg-surface-raised p-3.5"
             >
               <TradeTicket
@@ -328,6 +345,7 @@ export function MarketModal({
                 onTrade={onTrade}
                 onClaim={onClaim}
                 session={session}
+                exit={exit}
               />
             </section>
             <MarketChat marketId={market.marketId} connected={connected} onConnect={onConnect} />

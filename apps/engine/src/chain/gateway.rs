@@ -381,6 +381,37 @@ impl RpcGateway {
         Ok(out)
     }
 
+    /// The raw data of each key's account (None for a missing account).
+    pub async fn accounts_of(&self, keys: &[Pubkey]) -> Result<Vec<Option<Vec<u8>>>, GatewayError> {
+        let mut out = Vec::with_capacity(keys.len());
+        for chunk in keys.chunks(100) {
+            let ids: Vec<String> = chunk.iter().map(|k| k.to_string()).collect();
+            let res = self
+                .rpc(
+                    &self.read_url,
+                    "getMultipleAccounts",
+                    serde_json::json!([ids, { "encoding": "base64", "commitment": "confirmed" }]),
+                )
+                .await?;
+            for v in res
+                .get("value")
+                .and_then(|v| v.as_array())
+                .cloned()
+                .unwrap_or_default()
+            {
+                match v
+                    .get("data")
+                    .and_then(|d| d.get(0))
+                    .and_then(|s| s.as_str())
+                {
+                    Some(b64) if !v.is_null() => out.push(Some(b64_decode(b64)?)),
+                    _ => out.push(None),
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// Lamport balances for up to 100 keys (None for a missing account).
     pub async fn lamports_of(&self, keys: &[Pubkey]) -> Result<Vec<Option<u64>>, GatewayError> {
         let mut out = Vec::with_capacity(keys.len());

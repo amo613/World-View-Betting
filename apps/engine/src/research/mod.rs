@@ -10,4 +10,6 @@ pub struct Research {
     pub captions: crate::sources::youtube::Captions,
     /// AGENT_MODEL: free form rules, approvals and free form judgments.
     pub model: crate::agent::model::Model,
+    /// AGENT_JUDGE_MODELS: the two more judges of a free form result (spec 0019 AC-29).
+    pub judges: Vec<crate::agent::model::Model>,
 }

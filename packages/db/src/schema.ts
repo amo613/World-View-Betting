@@ -1098,6 +1098,7 @@ export const topicSeedSource = pgEnum("topic_seed_source", [
   "polymarket",
   "kalshi",
   "calendar",
+  "breaking", // spec 0019 AC-26
 ]);
 
 /** Events that drive trading close and cancellation (AC-3). */
@@ -1343,3 +1344,33 @@ export const alertCursors = pgTable("alert_cursors", {
   name: text("name").primaryKey(),
   value: bigint("value", { mode: "bigint" }).notNull(),
 });
+
+/** The analysis snapshots of spec 0019 AC-28, one row per kind, every 30 minutes. */
+export const analysisSnapshots = pgTable("analysis_snapshots", {
+  kind: text("kind").primaryKey(), // keyword_spikes | anomalies | convergence
+  body: jsonb("body").notNull(),
+  computedAt: timestamp("computed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The mirror of the program's exit orders (spec 0019 AC-32), one per wallet,
+ * market, outcome and direction; written from the ExitOrder events. */
+export const exitOrders = pgTable(
+  "exit_orders",
+  {
+    marketId: bigint("market_id", { mode: "bigint" })
+      .notNull()
+      .references(() => markets.id),
+    walletPubkey: text("wallet_pubkey").notNull(),
+    outcomeIndex: smallint("outcome_index").notNull(),
+    direction: smallint("direction").notNull(), // 0 at or above, 1 at or below
+    triggerBps: integer("trigger_bps").notNull(),
+    shares: amount("shares").notNull(),
+    minPayout: amount("min_payout").notNull(),
+    status: text("status").notNull().default("open"), // open | executed | cancelled
+    payout: amount("payout"),
+    txSig: text("tx_sig"),
+    slot: bigint("slot", { mode: "bigint" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.marketId, t.walletPubkey, t.outcomeIndex, t.direction] })],
+);

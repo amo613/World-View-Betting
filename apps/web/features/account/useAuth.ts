@@ -14,7 +14,15 @@ import { signLocally, type LocalSession } from "./session-key";
 import { QuoteChangedError, TxError, explainTxError } from "./tx-errors";
 
 export interface TxBody {
-  kind: "buy" | "sell" | "claim" | "create_session" | "revoke_session" | "dispute";
+  kind:
+    | "buy"
+    | "sell"
+    | "claim"
+    | "create_session"
+    | "revoke_session"
+    | "dispute"
+    | "place_exit"
+    | "cancel_exit";
   marketId?: string;
   outcome?: number;
   amountE6?: string;
@@ -26,6 +34,9 @@ export interface TxBody {
   hasLocalKey?: boolean;
   /** dispute: the reason text; its sha256 is signed on chain (spec 0017 AC-14). */
   reason?: string;
+  /** place_exit: the trigger chance; cancel_exit: the order's direction (spec 0019 AC-32). */
+  triggerBps?: number;
+  direction?: number;
 }
 
 export interface RunTxOptions {
@@ -138,7 +149,8 @@ export function useAuth(server: ServerViewer) {
     async (body: TxBody, opts: RunTxOptions = {}): Promise<string> => {
       if (!address) throw new Error("Sign in and connect a wallet first.");
       try {
-        const useSession = opts.session && (body.kind === "buy" || body.kind === "sell");
+        const useSession =
+          opts.session && ["buy", "sell", "place_exit", "cancel_exit"].includes(body.kind);
         const request = useSession ? { ...body, sessionPubkey: opts.session!.sessionPubkey } : body;
         const built = await readJson<Built>(
           await authedFetch("/api/tx/build", { ...request, address }),

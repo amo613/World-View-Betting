@@ -6,8 +6,8 @@ use anchor_lang::prelude::Pubkey;
 use anchor_lang::{AccountDeserialize, Discriminator};
 
 pub use market::state::{
-    Config as ConfigState, Market as MarketState, Position as PositionState,
-    Proposal as ProposalState, Session as SessionState,
+    Config as ConfigState, ExitOrder as ExitOrderState, Market as MarketState,
+    Position as PositionState, Proposal as ProposalState, Session as SessionState,
 };
 
 /// Anchor account discriminator of one of the program's account types.
@@ -49,6 +49,9 @@ pub fn decode_session(data: &[u8]) -> Result<SessionState, DecodeError> {
     decode(data)
 }
 pub fn decode_proposal(data: &[u8]) -> Result<ProposalState, DecodeError> {
+    decode(data)
+}
+pub fn decode_exit_order(data: &[u8]) -> Result<ExitOrderState, DecodeError> {
     decode(data)
 }
 

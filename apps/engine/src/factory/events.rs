@@ -190,6 +190,8 @@ fn hex8(s: &str) -> String {
 /// The source weights of the ranking: calendar events decide soonest.
 fn weight(source: &str) -> f64 {
     match source {
+        // Breaking events (spec 0019 AC-26) come first.
+        "breaking" => 10.0,
         "calendar" => 1.0,
         "polymarket" | "kalshi" => 0.9,
         _ => 0.8,
@@ -502,8 +504,16 @@ pub async fn run_once(
     research: &Research,
     per_day: i64,
     now: i64,
+    breaking_only: bool,
 ) -> anyhow::Result<usize> {
-    let cap = super::allowance(&db.ai_pace().await?, per_day, false);
+    // A breaking pass (spec 0019 AC-26) skips the spacing, never the daily quota,
+    // and drafts only from breaking seeds.
+    let pace = db.ai_pace().await?;
+    let cap = if breaking_only {
+        super::breaking::breaking_cap(&pace, per_day)
+    } else {
+        super::allowance(&pace, per_day, false)
+    };
     if cap == 0 {
         return Ok(0);
     }
@@ -521,12 +531,15 @@ pub async fn run_once(
     let mut seeds = Vec::new();
     for r in &rows {
         let source: String = r.get(1);
-        let Some(src) = ["news", "polymarket", "kalshi", "calendar"]
+        let Some(src) = ["news", "polymarket", "kalshi", "calendar", "breaking"]
             .into_iter()
             .find(|s| *s == source)
         else {
             continue;
         };
+        if breaking_only && src != "breaking" {
+            continue;
+        }
         let seed = Seed {
             source: src,
             title: r.get(2),
@@ -828,7 +841,7 @@ pub async fn run(db: Arc<Db>, research: Arc<Research>, per_day: i64) {
             Ok(n) => tracing::info!(seeds = n, "factory events: seeds collected"),
             Err(e) => tracing::warn!(error = %e, "factory events: collection failed"),
         }
-        match run_once(&db, &research, per_day, now).await {
+        match run_once(&db, &research, per_day, now, false).await {
             Ok(n) => tracing::info!(drafts = n, "factory events: pass done"),
             Err(e) => tracing::warn!(error = %e, "factory events: pass failed"),
         }

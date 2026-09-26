@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import type { MapLayerResponse } from "./aggregation";
 import type { BBox } from "./query";
 import { LAYERS, type LayerId } from "./registry";
+import { EVENT_LAYERS } from "./timeline";
 
 const DEBOUNCE_MS = 400;
 
@@ -27,6 +28,8 @@ export function useLiveLayerData(
   activeIds: ReadonlySet<LayerId>,
   bbox: BBox | null,
   zoom: number,
+  /** Event layers' history in seconds (spec 0019 AC-27, AC-31), null for live. */
+  sinceSecs: number | null = null,
 ): Partial<Record<LayerId, MapLayerResponse>> {
   const [data, setData] = useState<Partial<Record<LayerId, MapLayerResponse>>>({});
   const layerIds = fetchableDynamicLayers(activeIds);
@@ -39,7 +42,10 @@ export function useLiveLayerData(
     const timer = setTimeout(() => {
       const bboxParam = `${bbox.minLon},${bbox.minLat},${bbox.maxLon},${bbox.maxLat}`;
       for (const id of layerIds) {
-        fetch(`/api/map/${id}?bbox=${bboxParam}&zoom=${zoom}`, { signal: controller.signal })
+        const since = sinceSecs !== null && EVENT_LAYERS.has(id) ? `&since=${sinceSecs}` : "";
+        fetch(`/api/map/${id}?bbox=${bboxParam}&zoom=${zoom}${since}`, {
+          signal: controller.signal,
+        })
           .then((res) => (res.ok ? (res.json() as Promise<MapLayerResponse>) : null))
           .then((json) => {
             if (controller.signal.aborted || !json) return;
@@ -55,7 +61,7 @@ export function useLiveLayerData(
       controller.abort();
     };
     // layerKey/bboxToken are the stable primitives layerIds/bbox reduce to.
-  }, [layerKey, bboxToken, zoom]);
+  }, [layerKey, bboxToken, zoom, sinceSecs]);
 
   return data;
 }

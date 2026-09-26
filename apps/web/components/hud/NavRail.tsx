@@ -12,10 +12,13 @@ import {
   Shield,
   Stack,
   TrendUp,
+  Pulse,
   Trophy,
   User,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import type { Key } from "@/features/i18n/dict";
+import { useT } from "@/features/i18n/useT";
 import { cn } from "@/lib/cn";
 
 /** A left column view (markets, layers) or a right panel section. */
@@ -25,20 +28,25 @@ export type Nav =
   | "prices"
   | "portfolio"
   | "leaderboard"
+  | "analysis"
   | "inbox"
   | "chat"
   | "account"
   | "admin";
 
-const ITEMS: { id: Nav; label: string; icon: ReactNode }[] = [
-  { id: "markets", label: "Markets", icon: <ChartLineUp size={20} /> },
-  { id: "layers", label: "Layers", icon: <Stack size={20} /> },
-  { id: "prices", label: "Prices", icon: <TrendUp size={20} /> },
-  { id: "portfolio", label: "Portfolio", icon: <ListBullets size={20} /> },
-  { id: "leaderboard", label: "Leaderboard", icon: <Trophy size={20} /> },
-  { id: "chat", label: "Chat", icon: <ChatCircle size={20} /> },
-  { id: "account", label: "Account", icon: <User size={20} /> },
+const ITEMS: { id: Nav; icon: ReactNode }[] = [
+  { id: "markets", icon: <ChartLineUp size={20} /> },
+  { id: "layers", icon: <Stack size={20} /> },
+  { id: "prices", icon: <TrendUp size={20} /> },
+  { id: "portfolio", icon: <ListBullets size={20} /> },
+  { id: "leaderboard", icon: <Trophy size={20} /> },
+  { id: "analysis", icon: <Pulse size={20} /> },
+  { id: "chat", icon: <ChatCircle size={20} /> },
+  { id: "account", icon: <User size={20} /> },
 ];
+
+/** A section's name in the chosen language. */
+export const navKey = (nav: Nav): Key => `nav.${nav}`;
 
 export function NavRail({
   active,
@@ -54,24 +62,24 @@ export function NavRail({
   mode: "2d" | "3d";
   onModeToggle: () => void;
 }) {
-  const items = isAdmin
-    ? [...ITEMS, { id: "admin" as Nav, label: "Admin", icon: <Shield size={20} /> }]
-    : ITEMS;
+  const { t } = useT();
+  const items = isAdmin ? [...ITEMS, { id: "admin" as Nav, icon: <Shield size={20} /> }] : ITEMS;
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("nav.main")}
       className="pointer-events-auto flex h-full w-14 flex-col items-center gap-1 border-r border-hairline bg-surface py-3"
     >
-      {items.map((t) => {
-        const on = active.has(t.id);
+      {items.map((item) => {
+        const on = active.has(item.id);
+        const label = t(navKey(item.id));
         return (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            onClick={() => onNav(t.id)}
-            aria-label={t.label}
+            onClick={() => onNav(item.id)}
+            aria-label={label}
             aria-pressed={on}
-            title={t.label}
+            title={label}
             className={cn(
               "flex h-11 w-11 items-center justify-center rounded-control border transition-colors ease-station",
               on
@@ -79,7 +87,7 @@ export function NavRail({
                 : "border-transparent text-content-muted hover:bg-surface-raised hover:text-content",
             )}
           >
-            {t.icon}
+            {item.icon}
           </button>
         );
       })}
@@ -87,8 +95,8 @@ export function NavRail({
       <button
         type="button"
         onClick={onModeToggle}
-        aria-label={mode === "3d" ? "Switch to the flat map" : "Switch to the globe"}
-        title={mode === "3d" ? "Globe (3D)" : "Flat map (2D)"}
+        aria-label={mode === "3d" ? t("nav.toFlat") : t("nav.toGlobe")}
+        title={mode === "3d" ? t("nav.globe") : t("nav.flat")}
         className="flex h-11 w-11 items-center justify-center rounded-control text-content-muted hover:bg-surface-raised hover:text-content"
       >
         {mode === "3d" ? <Globe size={20} /> : <MapTrifold size={20} />}

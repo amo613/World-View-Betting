@@ -20,7 +20,7 @@ export interface UrlState {
   view?: MapView;
 }
 
-const NAVS = new Set(["portfolio", "chat", "account", "prices", "leaderboard"]);
+const NAVS = new Set(["portfolio", "chat", "account", "prices", "leaderboard", "analysis"]);
 const LEFTS = new Set(["markets", "layers"]);
 const LAYER_IDS = new Set<string>(LAYERS.filter((l) => !l.hidden).map((l) => l.id));
 

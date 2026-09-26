@@ -141,6 +141,48 @@
       ]
     },
     {
+      "name": "cancel_exit_order",
+      "discriminator": [30, 67, 137, 238, 159, 49, 251, 70],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [115, 101, 115, 115, 105, 111, 110]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "exit_order",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "claim",
       "discriminator": [62, 198, 214, 193, 213, 159, 108, 210],
       "accounts": [
@@ -566,6 +608,101 @@
           }
         }
       ]
+    },
+    {
+      "name": "execute_exit_order",
+      "docs": ["Permissionless: sells a due order, paid to its owner."],
+      "discriminator": [179, 42, 39, 46, 103, 75, 229, 219],
+      "accounts": [
+        {
+          "name": "cranker",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [99, 111, 110, 102, 105, 103]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [109, 97, 114, 107, 101, 116]
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [112, 111, 115, 105, 116, 105, 111, 110]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "exit_order",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_vault",
+          "writable": true
+        },
+        {
+          "name": "seed_reserve",
+          "writable": true
+        },
+        {
+          "name": "treasury_usdc",
+          "writable": true
+        },
+        {
+          "name": "creator_usdc",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
     },
     {
       "name": "expire_dispute",
@@ -995,6 +1132,122 @@
               "name": "OpenMarketParams"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "place_exit_order",
+      "docs": [
+        "Sell up to `shares` of `outcome` once its chance is at or above (direction 0)",
+        "or at or below (1) `trigger_bps`, for at least `min_payout`; replaces the",
+        "owner's order of the same outcome and direction."
+      ],
+      "discriminator": [199, 143, 205, 91, 174, 135, 76, 176],
+      "accounts": [
+        {
+          "name": "authority",
+          "docs": ["The owner directly, or the session key; pays the order's rent."],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "session",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [115, 101, 115, 115, 105, 111, 110]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [99, 111, 110, 102, 105, 103]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [109, 97, 114, 107, 101, 116]
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [112, 111, 115, 105, 116, 105, 111, 110]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "exit_order",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": "u8"
+        },
+        {
+          "name": "direction",
+          "type": "u8"
+        },
+        {
+          "name": "trigger_bps",
+          "type": "u16"
+        },
+        {
+          "name": "shares",
+          "type": "u64"
+        },
+        {
+          "name": "min_payout",
+          "type": "u64"
         }
       ]
     },
@@ -1529,6 +1782,10 @@
       "discriminator": [155, 12, 170, 224, 30, 250, 204, 130]
     },
     {
+      "name": "ExitOrder",
+      "discriminator": [193, 69, 133, 134, 58, 17, 166, 50]
+    },
+    {
       "name": "Market",
       "discriminator": [219, 190, 213, 55, 0, 227, 198, 154]
     },
@@ -1557,6 +1814,18 @@
     {
       "name": "DisputeExpired",
       "discriminator": [28, 47, 191, 124, 204, 113, 101, 116]
+    },
+    {
+      "name": "ExitOrderCancelled",
+      "discriminator": [212, 82, 232, 143, 229, 48, 61, 76]
+    },
+    {
+      "name": "ExitOrderExecuted",
+      "discriminator": [171, 37, 160, 152, 146, 33, 8, 116]
+    },
+    {
+      "name": "ExitOrderPlaced",
+      "discriminator": [178, 237, 119, 186, 58, 106, 224, 126]
     },
     {
       "name": "MarketClosed",
@@ -1772,6 +2041,11 @@
       "code": 6032,
       "name": "InvalidDecision",
       "msg": "Invalid decision"
+    },
+    {
+      "code": 6033,
+      "name": "ExitNotDue",
+      "msg": "Exit order trigger not reached"
     }
   ],
   "types": [
@@ -2066,6 +2340,180 @@
           },
           {
             "name": "to_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitOrder",
+      "docs": [
+        "PDA [b\"exit_order\", market, owner, [outcome, direction]] (spec 0019 AC-32): sell",
+        "up to `shares` of `outcome` once the pool's chance of it reaches `trigger_bps`",
+        "(at or above for direction 0, at or below for 1), for at least `min_payout`.",
+        "Anyone may execute it when due; it closes to the owner when executed or cancelled."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "trigger_bps",
+            "type": "u16"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "min_payout",
+            "type": "u64"
+          },
+          {
+            "name": "created_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": ["u8", 32]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitOrderCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitOrderExecuted",
+      "docs": ["An exit order sold; the sale itself is the `Traded` (kind 1) before it."],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "trigger_bps",
+            "type": "u16"
+          },
+          {
+            "name": "chance_bps",
+            "type": "u16"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "cranker",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitOrderPlaced",
+      "docs": ["An exit order placed or replaced (spec 0019 AC-32)."],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "trigger_bps",
+            "type": "u16"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "min_payout",
             "type": "u64"
           },
           {

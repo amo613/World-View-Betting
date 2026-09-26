@@ -62,6 +62,14 @@ import { LAYERS, layerById, type LayerId } from "./registry";
 import { TRAIL_MINUTES } from "./track";
 import type { LayerFreshness } from "./aggregation";
 import { ommFromMeta, propagateOmm } from "./satellites-client";
+import {
+  EVENT_LAYERS,
+  PLAYBACK_SECS,
+  WINDOW_SECS,
+  historySecs,
+  timeFilter,
+  type TimeWindow,
+} from "./timeline";
 import { useLiveLayerData } from "./useLiveLayerData";
 import {
   flyToDurationMs,
@@ -121,6 +129,10 @@ interface MapShellProps {
   onView?: (view: MapView) => void;
   /** Shade the night side (spec 0019 AC-7). */
   dayNight?: boolean;
+  /** Event layers' time window (spec 0019 AC-31). */
+  timeWindow?: TimeWindow;
+  /** Playback (spec 0019 AC-27): the moment shown, unix seconds; null when live. */
+  playhead?: number | null;
 }
 
 /** What the pointer is over: a layer feature or a market pin, at screen x, y. */
@@ -294,6 +306,8 @@ export function MapShell({
   initialView = null,
   onView,
   dayNight = true,
+  timeWindow = "live",
+  playhead = null,
 }: MapShellProps) {
   const viewRef = useRef(onView);
   viewRef.current = onView;
@@ -360,7 +374,23 @@ export function MapShell({
     popupRef.current = null;
   }, [card]);
 
-  const liveData = useLiveLayerData(active, bbox, zoom);
+  const liveData = useLiveLayerData(active, bbox, zoom, historySecs(timeWindow, playhead !== null));
+  // Event layers show the chosen time range, or the day up to the playhead.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) return;
+    const now = Math.floor(Date.now() / 1000);
+    const from =
+      playhead !== null
+        ? now - PLAYBACK_SECS
+        : timeWindow === "live"
+          ? null
+          : now - WINDOW_SECS[timeWindow];
+    const filter = timeFilter(from, playhead);
+    for (const id of EVENT_LAYERS) {
+      if (map.getLayer(layerIdFor(id))) map.setFilter(layerIdFor(id), filter);
+    }
+  }, [loaded, timeWindow, playhead]);
 
   // Lift each layer's freshness (from its feed_jobs row) and its row count to the rail.
   useEffect(() => {

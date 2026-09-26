@@ -144,6 +144,8 @@ export default defineRailway(() => {
       // Web push (spec 0019 AC-23).
       VAPID_PUBLIC_KEY: preserve(),
       VAPID_PRIVATE_KEY: preserve(),
+      // The two more judges of a free form result (spec 0019 AC-29).
+      AGENT_JUDGE_MODELS: "openai/gpt-5-mini,google/gemini-2.5-flash",
     },
   });
 

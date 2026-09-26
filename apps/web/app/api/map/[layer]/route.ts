@@ -18,6 +18,7 @@ import {
   type LayerFreshness,
 } from "@/features/map/aggregation";
 import { inBbox, type BBox } from "@/features/map/query";
+import { EVENT_LAYERS } from "@/features/map/timeline";
 import { layerById, type LayerId } from "@/features/map/registry";
 import { getDb } from "@/lib/db";
 import { promisify } from "node:util";
@@ -146,6 +147,9 @@ async function rowsFor(
   layer: LayerId,
   bbox: BBox,
   wholeWorld: boolean,
+  /** An event layer's history (spec 0019 AC-27, AC-31): every row observed in the
+   * last `since` seconds, whether or not its live window has passed. */
+  since: number | null = null,
 ): Promise<{ points: MapLayerPoint[]; freshness?: LayerFreshness }> {
   const wraps = bbox.minLon > bbox.maxLon; // antimeridian crossing
   const row = (
@@ -155,7 +159,9 @@ async function rowsFor(
                                                             'observedAt', extract(epoch from e.observed_at)::bigint, 'key', e.event_key,
                                                             'country', e.country, 'props', e.props) order by e.observed_at desc), '[]'::json)
                   from (select * from map_events_latest
-                        where layer = ${layer} and (expires_at is null or expires_at > now())
+                        where layer = ${layer}
+                          and (case when ${since}::int is null then (expires_at is null or expires_at > now())
+                                    else observed_at > now() - make_interval(secs => ${since}::int) end)
                           and (${wholeWorld}::boolean or (latitude between ${bbox.minLat} and ${bbox.maxLat}
                                and (case when ${wraps} then (longitude >= ${bbox.minLon} or longitude <= ${bbox.maxLon})
                                          else longitude between ${bbox.minLon} and ${bbox.maxLon} end)))
@@ -224,6 +230,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ laye
       { status: 400 },
     );
   const zoom = Number(sp.get("zoom") ?? "1");
+  const sinceRaw = Number(sp.get("since"));
+  const since =
+    EVENT_LAYERS.has(config.id) && Number.isInteger(sinceRaw) && sinceRaw >= 60
+      ? Math.min(sinceRaw, 7 * 86_400)
+      : null;
   const base = {
     layer: config.id,
     archetype: config.archetype,
@@ -242,7 +253,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ laye
     ({ points: visible, freshness } =
       config.id === "quotes"
         ? await quotePoints()
-        : ((await snapshotFor(config.id, bbox, whole)) ?? (await rowsFor(config.id, bbox, whole))));
+        : since !== null
+          ? await rowsFor(config.id, bbox, whole, since)
+          : ((await snapshotFor(config.id, bbox, whole)) ??
+            (await rowsFor(config.id, bbox, whole))));
   } catch {
     return NextResponse.json(
       { ...base, aggregated: false, points: [], error: "database unavailable" },
@@ -250,7 +264,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ laye
     );
   }
 
-  if (shouldAggregate(config, zoom, visible.length)) {
+  // History is shown point by point: a bin has no time to filter by.
+  if (since === null && shouldAggregate(config, zoom, visible.length)) {
     const bins = hexbinAggregate(visible, bbox, cellSizeDegForZoom(zoom)).slice(0, config.pointCap);
     return jsonResponse(req, { ...base, freshness, aggregated: true, bins });
   }

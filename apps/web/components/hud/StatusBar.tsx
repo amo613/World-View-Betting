@@ -4,8 +4,11 @@
 // trading session (remaining time and spend from the sessions row, AC-13) and the
 // RPC budget, which reads "rpc n/a" until the engine metrics land (never a fake
 // number). All values are mono; nothing here is decorative.
-import { Bell } from "@phosphor-icons/react";
+import { Bell, MagnifyingGlass } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { LANGS } from "@/features/i18n/dict";
+import { useT, type T } from "@/features/i18n/useT";
+import { cn } from "@/lib/cn";
 import { LiveDot } from "./states";
 
 export interface StatusSession {
@@ -21,9 +24,9 @@ export interface FreshnessSummary {
 }
 
 /** "23h 12m" style countdown; "expired" once past. */
-export function remaining(expiresTs: number, nowMs: number): string {
+export function remaining(expiresTs: number, nowMs: number, expired = "expired"): string {
   const s = Math.floor(expiresTs - nowMs / 1000);
-  if (s <= 0) return "expired";
+  if (s <= 0) return expired;
   const d = Math.floor(s / 86_400);
   const h = Math.floor((s % 86_400) / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -33,9 +36,9 @@ export function remaining(expiresTs: number, nowMs: number): string {
 }
 
 /** The feed line: "12 feeds live" or "11 feeds live · 1 stale". */
-export function feedsLabel(f: FreshnessSummary | null): string {
-  if (!f || f.live + f.stale === 0) return "feeds warming up";
-  return f.stale > 0 ? `${f.live} feeds live · ${f.stale} stale` : `${f.live} feeds live`;
+export function feedsLabel(f: FreshnessSummary | null, t: T): string {
+  if (!f || f.live + f.stale === 0) return t("status.feedsWarming");
+  return f.stale > 0 ? t("status.feedsStale", { ...f }) : t("status.feedsLive", { ...f });
 }
 
 export function StatusBar({
@@ -44,6 +47,7 @@ export function StatusBar({
   freshness = null,
   rank = null,
   inbox = null,
+  onPalette,
   right,
 }: {
   connected?: boolean;
@@ -53,9 +57,12 @@ export function StatusBar({
   rank?: { rank: number; realizedE6: string } | null;
   /** The inbox bell (spec 0019 AC-23): unread count and what opening it does. */
   inbox?: { unread: number; onOpen: () => void } | null;
+  /** Opens the command palette (spec 0019 AC-31). */
+  onPalette?: () => void;
   /** The wallet chip (the only control at the top right). */
   right?: React.ReactNode;
 }) {
+  const { lang, t, setLang } = useT();
   const [utc, setUtc] = useState<string>("");
   const [nowMs, setNowMs] = useState(0);
 
@@ -73,20 +80,32 @@ export function StatusBar({
     <header className="pointer-events-auto flex h-10 items-center justify-between border-b border-hairline bg-surface px-4 font-data text-[12px] text-content-muted">
       <div className="flex items-center gap-4">
         <span className="font-semibold uppercase tracking-[0.2em] text-content">GEV</span>
-        <span aria-label="UTC clock" className="tabular-nums">
+        <span aria-label={t("status.clock")} className="tabular-nums">
           {utc || "--:--:--"} UTC
         </span>
         <span className="hidden items-center gap-1.5 sm:flex">
           <LiveDot live={connected} />
-          {connected ? "live" : "reconnecting"}
+          {connected ? t("status.live") : t("status.reconnecting")}
         </span>
-        <span className="hidden md:inline" title="ingest freshness from feed_jobs">
-          {feedsLabel(freshness)}
+        <span className="hidden md:inline" title={t("status.freshness")}>
+          {feedsLabel(freshness, t)}
         </span>
+        {onPalette && (
+          <button
+            type="button"
+            onClick={onPalette}
+            title={t("status.palette")}
+            aria-label={t("status.palette")}
+            className="flex items-center gap-1.5 rounded-control border border-hairline px-2 py-0.5 text-content-muted hover:text-content"
+          >
+            <MagnifyingGlass size={13} aria-hidden />
+            <kbd className="hidden text-[10px] sm:inline">⌘K</kbd>
+          </button>
+        )}
       </div>
       <div className="flex items-center gap-4">
         {rank && (
-          <span className="hidden tabular-nums sm:inline" title="your leaderboard rank, all time">
+          <span className="hidden tabular-nums sm:inline" title={t("status.rank")}>
             #{rank.rank} ·{" "}
             <span className={BigInt(rank.realizedE6) >= 0n ? "text-yes" : "text-no"}>
               {BigInt(rank.realizedE6) >= 0n ? "+" : ""}
@@ -98,7 +117,7 @@ export function StatusBar({
           <button
             type="button"
             onClick={inbox.onOpen}
-            aria-label={`Alerts, ${inbox.unread} unread`}
+            aria-label={t("status.alerts", { n: inbox.unread })}
             className="relative flex items-center text-content-muted hover:text-content"
           >
             <Bell size={16} weight={inbox.unread > 0 ? "fill" : "regular"} />
@@ -109,18 +128,35 @@ export function StatusBar({
             )}
           </button>
         )}
-        <span className="hidden lg:inline" title="RPC lane budget (engine metrics, slice 12)">
+        <span className="hidden lg:inline" title={t("status.rpc")}>
           rpc n/a
         </span>
-        <span title="trading session" aria-live="polite" className="tabular-nums">
+        <span title={t("status.sessionTitle")} aria-live="polite" className="tabular-nums">
           {session && nowMs > 0 ? (
             <>
-              <span className="text-signal">session</span> {remaining(session.expiresTs, nowMs)} ·
-              spent {(Number(session.spentE6) / 1e6).toFixed(2)}
+              <span className="text-signal">{t("status.session")}</span>{" "}
+              {remaining(session.expiresTs, nowMs, t("status.expired"))} · {t("status.spent")}{" "}
+              {(Number(session.spentE6) / 1e6).toFixed(2)}
             </>
           ) : (
-            "no session"
+            t("status.noSession")
           )}
+        </span>
+        <span role="group" aria-label={t("status.language")} className="flex">
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={lang === l}
+              onClick={() => setLang(l)}
+              className={cn(
+                "px-1 uppercase",
+                lang === l ? "text-content" : "text-content-faint hover:text-content",
+              )}
+            >
+              {l}
+            </button>
+          ))}
         </span>
         {right}
       </div>

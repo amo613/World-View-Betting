@@ -15,7 +15,7 @@ const PRIVY_FRAME =
 const PRIVY_CONNECT =
   "https://auth.privy.io https://api.privy.io https://*.rpc.privy.systems wss://relay.walletconnect.com wss://relay.walletconnect.org wss://www.walletlink.org https://explorer-api.walletconnect.com https://pulse.walletconnect.org";
 
-function policy(nonce: string, dev: boolean): string {
+function policy(nonce: string, dev: boolean, embed: boolean): string {
   const realtime = process.env.NEXT_PUBLIC_REALTIME_WS_URL ?? "";
   const rpc = process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL ?? "";
   const rpcWs = rpc.replace(/^http/, "ws");
@@ -38,7 +38,8 @@ function policy(nonce: string, dev: boolean): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // Only the embed widget (spec 0019 AC-30) may be framed by other sites.
+    embed ? "frame-ancestors *" : "frame-ancestors 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
 }
@@ -48,7 +49,8 @@ export function middleware(request: NextRequest) {
     crypto.getRandomValues(new Uint8Array(16)).reduce((s, b) => s + String.fromCharCode(b), ""),
   );
   const dev = process.env.NODE_ENV !== "production";
-  const csp = policy(nonce, dev);
+  const embed = request.nextUrl.pathname.startsWith("/embed/");
+  const csp = policy(nonce, dev, embed);
 
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
@@ -57,7 +59,7 @@ export function middleware(request: NextRequest) {
   res.headers.set(dev ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy", csp);
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.headers.set("X-Frame-Options", "DENY");
+  if (!embed) res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), payment=()");
   return res;
 }

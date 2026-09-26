@@ -4,15 +4,21 @@ import { fromE6 } from "@gev/domain/program";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusBar, type FreshnessSummary } from "@/components/hud/StatusBar";
 import { NewsTicker } from "@/components/hud/NewsTicker";
-import { NavRail, type Nav } from "@/components/hud/NavRail";
+import { NavRail, navKey, type Nav } from "@/components/hud/NavRail";
+import { CommandPalette, type PaletteAction } from "@/features/palette/CommandPalette";
+import { useT } from "@/features/i18n/useT";
 import { LayerRail } from "@/components/hud/LayerRail";
 import { Legend } from "@/components/hud/Legend";
 import { readUrlState, writeUrlState, type MapView } from "@/features/map/url-state";
 import { PanelHost } from "@/components/hud/PanelHost";
 import { MarketModal } from "@/features/trade/MarketModal";
+import type { ExitControls } from "@/features/trade/ExitOrders";
 import { MarketsColumn } from "@/features/markets/MarketsColumn";
 import { pricesOf } from "@/features/markets/list";
 import type { EventPreset } from "@/features/market-create/presets";
+import { AnalysisPanel } from "@/features/analysis/AnalysisPanel";
+import { Timebar } from "@/features/map/Timebar";
+import { PLAYBACK_SECS, type TimeWindow } from "@/features/map/timeline";
 import { InboxPanel } from "@/features/alerts/InboxPanel";
 import { WatchAreaDialog } from "@/features/alerts/WatchAreaDialog";
 import { useInbox } from "@/features/alerts/useInbox";
@@ -103,11 +109,16 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [tradeNonce, setTradeNonce] = useState(0);
   const [eventOpen, setEventOpen] = useState(false);
   const [eventPreset, setEventPreset] = useState<EventPreset | null>(null);
+  // Event layers' time window and the playback moment (spec 0019 AC-27, AC-31).
+  const [timeWindow, setTimeWindow] = useState<TimeWindow>("live");
+  const [playhead, setPlayhead] = useState<number | null>(null);
   // A watch area being named (spec 0019 AC-25).
   const [areaShape, setAreaShape] = useState<Shape | null>(null);
   const [freshness, setFreshness] = useState<Partial<Record<LayerId, LayerFreshness>>>({});
   const [counts, setCounts] = useState<Partial<Record<LayerId, number>>>({});
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const { lang, t, setLang } = useT();
   const [initialView] = useState<MapView | null>(() =>
     typeof window === "undefined" ? null : (readUrlState(window.location.search).view ?? null),
   );
@@ -164,7 +175,8 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         u.nav === "chat" ||
         u.nav === "account" ||
         u.nav === "prices" ||
-        u.nav === "leaderboard"
+        u.nav === "leaderboard" ||
+        u.nav === "analysis"
       )
         setSection(u.nav);
       if (u.left === "layers" || u.nav === "layers") setLeft("layers");
@@ -402,6 +414,32 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       void session.refresh();
     }
   };
+  // Exit orders (spec 0019 AC-32): signed like a trade, by the session key when there is one.
+  const sessionOpts = session.usable && session.local ? { session: session.local } : {};
+  const exitControls: ExitControls | null =
+    authenticated && address
+      ? {
+          wallet: address,
+          nonce: tradeNonce,
+          place: (marketId, outcome, triggerBps, shares) =>
+            withNotice("Exit order", () =>
+              runTx(
+                {
+                  kind: "place_exit",
+                  marketId,
+                  outcome,
+                  triggerBps,
+                  sharesE6: shares.toString(),
+                },
+                sessionOpts,
+              ),
+            ),
+          cancel: (marketId, outcome, direction) =>
+            withNotice("Cancel exit order", () =>
+              runTx({ kind: "cancel_exit", marketId, outcome, direction }, sessionOpts),
+            ),
+        }
+      : null;
   const onStartSession = (ttlS: number) =>
     withNotice("Start trading session", () => session.start(ttlS));
   const onEndSession = () => withNotice("End trading session", () => session.end());
@@ -535,7 +573,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           ? "border-hairline bg-surface-raised text-content hover:text-no"
           : "border-primary bg-primary text-primary-fg hover:brightness-110"
       }`}
-      title={authenticated ? "Sign out" : "Sign in with Privy"}
+      title={authenticated ? t("status.signOut") : t("status.signInTitle")}
     >
       {authenticated ? (
         <>
@@ -543,9 +581,9 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           {address ? `${address.slice(0, 4)}…${address.slice(-4)}` : "wallet…"}
         </>
       ) : ready ? (
-        "Sign in"
+        t("status.signIn")
       ) : (
-        "Opening…"
+        t("status.opening")
       )}
     </button>
   );
@@ -597,7 +635,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     const close = () => setSection(null);
     if (section === "portfolio")
       return {
-        title: "Portfolio",
+        title: t("nav.portfolio"),
         body: (
           <PortfolioPanel portfolio={portfolio} fees={fees} onClaim={onClaim} wallet={address} />
         ),
@@ -605,7 +643,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       };
     if (section === "inbox")
       return {
-        title: "Alerts",
+        title: t("nav.inbox"),
         body: (
           <InboxPanel
             items={inbox.items}
@@ -621,23 +659,34 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         ),
         close,
       };
+    if (section === "analysis")
+      return {
+        title: t("nav.analysis"),
+        body: (
+          <AnalysisPanel
+            onFly={(lat, lon) => setFocus({ lat, lon, key: Date.now() })}
+            onCountry={(iso) => setCountry({ iso, name: iso })}
+          />
+        ),
+        close,
+      };
     if (section === "leaderboard")
-      return { title: "Leaderboard", body: <LeaderboardPanel wallet={address} />, close };
+      return { title: t("nav.leaderboard"), body: <LeaderboardPanel wallet={address} />, close };
     if (section === "prices")
       return {
-        title: "Stocks and crypto",
+        title: t("panel.prices"),
         body: <PricesPanel onOpenMarket={openMarket} onCreateMarket={onCreateMarket} />,
         close,
       };
     if (section === "chat")
       return {
-        title: "Chat",
+        title: t("nav.chat"),
         body: <ChatPanel connected={authenticated} onConnect={login} onSelectMarket={openMarket} />,
         close,
       };
     if (section === "account")
       return {
-        title: "Account",
+        title: t("nav.account"),
         body: (
           <AccountPanel
             address={address}
@@ -654,16 +703,16 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         close,
       };
     if (section === "admin" && isAdmin)
-      return { title: "Admin console", body: <AdminConsole />, close };
+      return { title: t("panel.admin"), body: <AdminConsole />, close };
     if (radioAt)
       return {
-        title: `Radio near ${radioAt.label}`,
+        title: t("panel.radio", { place: radioAt.label }),
         body: <RadioPanel lat={radioAt.lat} lon={radioAt.lon} />,
         close: () => setRadioAt(null),
       };
     if (country)
       return {
-        title: "Country brief",
+        title: t("panel.country"),
         wide: briefWide,
         body: (
           <CountryPanel
@@ -678,6 +727,56 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       };
     return null;
   })();
+
+  // The palette's actions (spec 0019 AC-31): every section, creating a market, the
+  // map toggles, playback, watching the view and the language.
+  const paletteActions: PaletteAction[] = [
+    {
+      id: "create",
+      label: t("markets.create"),
+      run: () => (authenticated ? setEventOpen(true) : void login()),
+    },
+    ...(
+      [
+        "markets",
+        "layers",
+        "prices",
+        "portfolio",
+        "leaderboard",
+        "analysis",
+        ...(authenticated ? (["inbox"] as const) : []),
+        "chat",
+        "account",
+        ...(isAdmin ? (["admin"] as const) : []),
+      ] as Nav[]
+    ).map((nav) => ({
+      id: `nav:${nav}`,
+      label: t("action.open", { section: t(navKey(nav)) }),
+      run: () => (nav === "markets" || nav === "layers" ? setLeft(nav) : setSection(nav)),
+    })),
+    {
+      id: "mode",
+      label: mode === "3d" ? t("nav.toFlat") : t("nav.toGlobe"),
+      run: () => setMode((m) => (m === "3d" ? "2d" : "3d")),
+    },
+    { id: "daynight", label: t("action.dayNight"), run: () => toggleDayNight(!dayNight) },
+    {
+      id: "replay",
+      label: t("legend.replay"),
+      run: () => setPlayhead(Math.floor(Date.now() / 1000) - PLAYBACK_SECS),
+    },
+    {
+      id: "watch",
+      label: t("action.watchView"),
+      run: () => {
+        const b = view.current?.bounds;
+        if (!authenticated) return void login();
+        if (b) setAreaShape({ kind: "rect", bbox: [b[0], b[1], b[2], b[3]] });
+      },
+    },
+    { id: "faucet", label: t("markets.faucetTitle"), run: onFaucet },
+    { id: "lang", label: t("action.language"), run: () => setLang(lang === "de" ? "en" : "de") },
+  ];
 
   const activeNav = useMemo(() => {
     const on = new Set<Nav>();
@@ -725,6 +824,8 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           initialView={initialView}
           onView={onView}
           dayNight={dayNight}
+          timeWindow={timeWindow}
+          playhead={playhead}
         />
       </div>
 
@@ -735,6 +836,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           freshness={feedSummary}
           rank={myRank}
           inbox={authenticated ? { unread: inbox.unread, onOpen: () => setSection("inbox") } : null}
+          onPalette={() => setPaletteOpen(true)}
           session={
             session.usable && session.expiresTs
               ? { expiresTs: session.expiresTs, spentE6: session.spentE6 }
@@ -747,7 +849,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
                 className="rounded-control border border-hairline px-2 py-1 text-[11px] text-content-muted md:hidden"
                 aria-expanded={menuOpen}
               >
-                Menu
+                {t("status.menu")}
               </button>
               {authButton}
             </span>
@@ -831,6 +933,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
               outcome: t.outcome,
               label: `You ${t.kind === "buy" ? "bought" : "sold"} ${t.outcomeLabel}`,
             }))}
+          exit={exitControls}
           onShowOnMap={(lat, lon) => {
             setSelected(null);
             setFocus({ lat, lon, key: Date.now() });
@@ -839,6 +942,19 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       )}
 
       <WatchAreaDialog shape={areaShape} onClose={() => setAreaShape(null)} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        actions={paletteActions}
+        markets={markets}
+        active={active}
+        onMarket={openMarket}
+        onCountry={(iso, name) => onCountry({ iso, name })}
+        onLayer={(id) => {
+          toggle(id);
+          setLeft("layers");
+        }}
+      />
       <EventMarketFlow
         open={eventOpen}
         preset={eventPreset}
@@ -870,9 +986,28 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       )}
 
       <div className="pointer-events-none absolute bottom-[4.5rem] right-2 z-10 hidden md:block">
-        <Legend active={active} counts={counts} dayNight={dayNight} onDayNight={toggleDayNight} />
+        <Legend
+          active={active}
+          counts={counts}
+          dayNight={dayNight}
+          onDayNight={toggleDayNight}
+          timeWindow={timeWindow}
+          onTimeWindow={setTimeWindow}
+          onPlayback={() => setPlayhead(Math.floor(Date.now() / 1000) - PLAYBACK_SECS)}
+        />
       </div>
 
+      {playhead !== null && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-9 z-30 flex justify-center">
+          <Timebar
+            playhead={playhead}
+            onPlayhead={setPlayhead}
+            onClose={() => setPlayhead(null)}
+            marketId={selected}
+            marketTitle={market?.title ?? null}
+          />
+        </div>
+      )}
       <div className="absolute inset-x-0 bottom-0 z-20">
         <NewsTicker />
       </div>

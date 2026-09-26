@@ -19,6 +19,8 @@ import {
 import {
   big,
   buyIx,
+  cancelExitOrderIx,
+  placeExitOrderIx,
   sellIx,
   claimIx,
   configPda,
@@ -36,6 +38,8 @@ import {
   SESSION_MAX_TTL_S,
 } from "@/features/account/session-key";
 import { DISPUTE_MIN_STAKE, PROPOSAL_STATUS, fromE6 } from "@gev/domain/program";
+import { chanceBps } from "@gev/domain/pool";
+import { exitDirection, minPayoutOf, payoutAtChance, validTrigger } from "@/features/trade/exit";
 import {
   quoteBuy,
   quoteSell,
@@ -263,6 +267,76 @@ export async function buildSell(
     sessionKey ? "session" : "owner",
   );
   return { ...built, quote: { outE6: q.payout.toString(), feeE6: q.fee.toString() } };
+}
+
+/** An exit order (spec 0019 AC-32): sell up to `shares` of `outcome` once its
+ * chance reaches `triggerBps`; the direction follows from today's chance and the
+ * minimum payout from the pool at the trigger. Signed like a sell (a session key
+ * when there is one). */
+export async function buildPlaceExit(
+  owner: PublicKey,
+  marketId: bigint,
+  outcome: number,
+  triggerBps: number,
+  shares: bigint,
+  sessionKey: PublicKey | null = null,
+): Promise<BuiltTx> {
+  assertCanTrade(owner);
+  if (!validTrigger(triggerBps))
+    throw new TradeRefused("Pick a trigger chance between 1 % and 99 %.");
+  const chain = await readTradeChain(marketId, owner);
+  assertTradable(chain);
+  const held = chain.position?.shares[outcome] ?? 0n;
+  if (shares <= 0n || shares > held)
+    throw new TradeRefused("You hold fewer shares of this outcome than the order sells.");
+  const now = chanceBps(chain.market.q)[outcome] ?? 0;
+  if (Math.abs(now - triggerBps) < 50)
+    throw new TradeRefused("The chance is already there; sell now instead.");
+  const estimate = payoutAtChance(
+    chain.market.q,
+    outcome,
+    triggerBps,
+    shares,
+    chain.fees.tradingFeeBps,
+  );
+  const ix = await placeExitOrderIx(
+    getProgram(),
+    marketId,
+    {
+      authority: sessionKey ?? owner,
+      owner,
+      session: sessionKey ? sessionPda(owner, sessionKey) : null,
+    },
+    {
+      outcome,
+      direction: exitDirection(now, triggerBps),
+      triggerBps,
+      shares,
+      minPayout: minPayoutOf(estimate),
+    },
+  );
+  return finalize(ix, sessionKey ?? owner, sessionKey ? "session" : "owner");
+}
+
+export async function buildCancelExit(
+  owner: PublicKey,
+  marketId: bigint,
+  outcome: number,
+  direction: number,
+  sessionKey: PublicKey | null = null,
+): Promise<BuiltTx> {
+  const ix = await cancelExitOrderIx(
+    getProgram(),
+    marketId,
+    {
+      authority: sessionKey ?? owner,
+      owner,
+      session: sessionKey ? sessionPda(owner, sessionKey) : null,
+    },
+    outcome,
+    direction,
+  );
+  return finalize(ix, sessionKey ?? owner, sessionKey ? "session" : "owner");
 }
 
 export async function buildClaim(owner: PublicKey, marketId: bigint): Promise<BuiltTx> {

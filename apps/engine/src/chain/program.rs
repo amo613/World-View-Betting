@@ -59,6 +59,14 @@ pub fn proposal_pda(market: &Pubkey, round: u32) -> Pubkey {
 pub fn bond_escrow_pda(market: &Pubkey) -> Pubkey {
     pda(&[b"bond_escrow", market.as_ref()])
 }
+pub fn exit_order_pda(market: &Pubkey, owner: &Pubkey, outcome: u8, direction: u8) -> Pubkey {
+    pda(&[
+        b"exit_order",
+        market.as_ref(),
+        owner.as_ref(),
+        &[outcome, direction],
+    ])
+}
 
 fn ix(accounts: impl ToAccountMetas, data: impl InstructionData) -> Instruction {
     Instruction {
@@ -384,5 +392,77 @@ mod tests {
         let p = propose_outcome_ix(&payer, &keeper, 9, 2, 1, 42, [5u8; 32], true);
         assert_eq!(p.data[..8], discriminator("propose_outcome"));
         assert_eq!(&p.data[8..12], &2u32.to_le_bytes());
+    }
+}
+
+// --- Conditional exits (spec 0019 AC-32) ----------------------------------------
+
+/// Sell a due exit order for its owner; `creator_usdc` when the creator earns a fee part.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_exit_order_ix(
+    cranker: &Pubkey,
+    market: &Pubkey,
+    owner: &Pubkey,
+    outcome: u8,
+    direction: u8,
+    owner_usdc: &Pubkey,
+    treasury_usdc: &Pubkey,
+    creator_usdc: Option<Pubkey>,
+) -> Instruction {
+    ix(
+        market::accounts::ExecuteExitOrder {
+            cranker: *cranker,
+            owner: *owner,
+            config: config_pda(),
+            market: *market,
+            position: position_pda(market, owner),
+            exit_order: exit_order_pda(market, owner, outcome, direction),
+            owner_usdc: *owner_usdc,
+            collateral_vault: collateral_vault_pda(),
+            seed_reserve: seed_reserve_pda(),
+            treasury_usdc: *treasury_usdc,
+            creator_usdc,
+            token_program: token_program_id(),
+        },
+        market::instruction::ExecuteExitOrder {},
+    )
+}
+
+/// Clear an exit order whose market is final or closed (anyone may); rent to the owner.
+pub fn clear_exit_order_ix(
+    cranker: &Pubkey,
+    market: &Pubkey,
+    owner: &Pubkey,
+    outcome: u8,
+    direction: u8,
+) -> Instruction {
+    ix(
+        market::accounts::CancelExitOrder {
+            authority: *cranker,
+            owner: *owner,
+            session: None,
+            market: *market,
+            exit_order: exit_order_pda(market, owner, outcome, direction),
+        },
+        market::instruction::CancelExitOrder {},
+    )
+}
+
+/// The associated token program's idempotent create: `owner`'s account for `mint`,
+/// paid by `payer` (a no-op when it exists).
+pub fn create_ata_idempotent_ix(payer: &Pubkey, owner: &Pubkey, mint: &Pubkey) -> Instruction {
+    use anchor_lang::solana_program::instruction::AccountMeta;
+    let ata_program = Pubkey::from_str_const("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+    Instruction {
+        program_id: ata_program,
+        accounts: vec![
+            AccountMeta::new(*payer, true),
+            AccountMeta::new(crate::agent::associated_token(owner, mint), false),
+            AccountMeta::new_readonly(*owner, false),
+            AccountMeta::new_readonly(*mint, false),
+            AccountMeta::new_readonly(system_program::ID, false),
+            AccountMeta::new_readonly(token_program_id(), false),
+        ],
+        data: vec![1],
     }
 }

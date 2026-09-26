@@ -5,6 +5,7 @@ import { fromE6, MARKET_STATUS } from "@gev/domain/program";
 import { OddsBar, Sparkline } from "@/components/ui/Card";
 import { isYesNo, toneBg, toneText } from "@/components/trade/palette";
 import { cn } from "@/lib/cn";
+import { useT, type T } from "@/features/i18n/useT";
 import type { MarketView } from "@/features/trade/types";
 import { ModeBadge, ProposalChip } from "./ModeBadge";
 import { change24h, isTradable, pricesOf, timeLeft } from "./list";
@@ -14,11 +15,11 @@ const amount = (e6: bigint) =>
   fromE6(e6).toLocaleString(undefined, { maximumFractionDigits: fromE6(e6) >= 1000 ? 0 : 2 });
 const pct = (bps: number) => `${Math.round(bps / 100)}%`;
 
-function stateLine(m: MarketView, now: number): string {
+function stateLine(m: MarketView, now: number, t: T): string {
   if (m.status === MARKET_STATUS.RESOLVED)
-    return `resolved · ${m.outcomeLabels[m.winningOutcome ?? 0] ?? ""}`;
-  if (m.status === MARKET_STATUS.VOID) return "voided · refund";
-  return timeLeft(m.tradingClosesAt, now) ?? "resolving";
+    return t("card.resolved", { winner: m.outcomeLabels[m.winningOutcome ?? 0] ?? "" });
+  if (m.status === MARKET_STATUS.VOID) return t("card.voided");
+  return timeLeft(m.tradingClosesAt, now) ?? t("card.resolving");
 }
 
 export function MarketCard({
@@ -35,6 +36,7 @@ export function MarketCard({
   /** Live viewers (spec 0019 AC-1); shown from 2. */
   viewers?: number;
 }) {
+  const { t } = useT();
   const prices = pricesOf(m);
   const labels = m.outcomeLabels;
   const leader = prices.reduce((best, p, i) => (p > (prices[best] ?? 0) ? i : best), 0);
@@ -69,7 +71,7 @@ export function MarketCard({
             tradable ? urgencyClass(m.tradingClosesAt, now) : "text-content-muted",
           )}
         >
-          {stateLine(m, now)}
+          {stateLine(m, now, t)}
         </span>
       </span>
       <span className="line-clamp-2 text-[14px] font-medium leading-[19px] text-content">
@@ -106,14 +108,16 @@ export function MarketCard({
         )}
       </span>
       <span className="flex gap-3 font-data text-[11px] tabular-nums text-content-muted">
-        <span>pool {amount(m.poolAmount + m.bonusAmount)}</span>
+        <span>{t("card.pool", { amount: amount(m.poolAmount + m.bonusAmount) })}</span>
         {m.info && m.info.volume24h > 0n && <span>24h {amount(m.info.volume24h)}</span>}
         {m.info && m.info.traders > 0 && (
           <span>
-            {m.info.traders} trader{m.info.traders === 1 ? "" : "s"}
+            {t(m.info.traders === 1 ? "card.trader" : "card.traders", { n: m.info.traders })}
           </span>
         )}
-        {viewers >= 2 && <span className="text-content">{viewers} watching</span>}
+        {viewers >= 2 && (
+          <span className="text-content">{t("market.watching", { n: viewers })}</span>
+        )}
       </span>
     </button>
   );

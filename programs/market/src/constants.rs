@@ -9,6 +9,7 @@ pub const POSITION_SEED: &[u8] = b"position";
 pub const SESSION_SEED: &[u8] = b"session";
 pub const PROPOSAL_SEED: &[u8] = b"proposal";
 pub const BOND_ESCROW_SEED: &[u8] = b"bond_escrow";
+pub const EXIT_ORDER_SEED: &[u8] = b"exit_order";
 
 pub const BPS: u128 = 10_000;
 pub const MAX_SESSION_SECONDS: i64 = 7 * 24 * 3_600;
@@ -30,6 +31,11 @@ pub const MARKET_RESOLVED: u8 = 3;
 pub const MARKET_VOID: u8 = 4;
 
 pub const WINNER_NONE: u8 = 255;
+
+/// When an exit order sells (spec 0019 AC-32): once the chance is at or above its
+/// trigger (take profit), or at or below it (stop loss).
+pub const EXIT_AT_OR_ABOVE: u8 = 0;
+pub const EXIT_AT_OR_BELOW: u8 = 1;
 
 /// Why trading is halted (spec 0018 AC-6): an early halt still resolves at
 /// `resolve_at`; only an admin hold pauses the resolution ladder.

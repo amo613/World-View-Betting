@@ -36,6 +36,9 @@ export const VOID_REASON = {
 export const PROPOSAL_STATUS = { inChallenge: 1, disputed: 2 } as const;
 /** decide_dispute decisions (spec 0017 AC-17). */
 export const DECISION = { upheld: 1, overturned: 2, rejected: 3, void: 4 } as const;
+/** When an exit order sells (spec 0019 AC-32): at or above its trigger (take
+ * profit), or at or below it (stop loss). */
+export const EXIT_DIRECTION = { atOrAbove: 0, atOrBelow: 1 } as const;
 /** Least remaining cost basis a position needs to dispute: 1 tUSDC (spec 0017 AC-14). */
 export const DISPUTE_MIN_STAKE = 1_000_000n;
 

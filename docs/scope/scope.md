@@ -332,8 +332,8 @@ Makes the map to market loop visible and richer: the resolution readout before t
 - [ ] Build it
    - [x] Phase A: quick wins (AC-1 to AC-8)
    - [x] Phase B: market information (AC-9 to AC-17)
-   - [ ] Phase C: data (AC-18 to AC-22)
-   - [ ] Phase D: return loop (AC-23 to AC-25)
+   - [x] Phase C: data (AC-18 to AC-22)
+   - [x] Phase D: return loop (AC-23 to AC-25)
    - [ ] Phase E: larger pieces (AC-26 to AC-32)
 Spec [0019](../specs/0019-information-and-engagement-wave/index.md)
 

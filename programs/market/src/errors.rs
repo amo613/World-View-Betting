@@ -68,4 +68,6 @@ pub enum MarketError {
     DisputeNotExpired,
     #[msg("Invalid decision")]
     InvalidDecision,
+    #[msg("Exit order trigger not reached")]
+    ExitNotDue,
 }

@@ -1,6 +1,7 @@
 "use client";
 import { X } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { useT } from "@/features/i18n/useT";
 
 // The right context panel over the globe (spec 0003 AC-4, spec 0016 UI direction):
 // 420 px on wide screens (560 px expanded for the brief), a drawer on medium, a
@@ -17,6 +18,7 @@ export function PanelHost({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const { t } = useT();
   return (
     <aside
       aria-label={title}
@@ -28,7 +30,7 @@ export function PanelHost({
         </h2>
         <button
           onClick={onClose}
-          aria-label="Close panel"
+          aria-label={t("panel.close")}
           className="rounded-control p-1 text-content-muted hover:bg-surface-raised hover:text-content"
         >
           <X size={14} />

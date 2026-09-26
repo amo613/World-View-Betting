@@ -19,6 +19,7 @@ import {
   type SellQuote,
 } from "./quote";
 import { positionFor, type MarketView, type TradeIntent } from "./types";
+import { ExitOrders, type ExitControls } from "./ExitOrders";
 
 const NO_HOLDING: Holding = { shares: 0n, costBasis: 0n };
 
@@ -71,6 +72,7 @@ export function TradeTicket({
   onTrade,
   onClaim,
   session = null,
+  exit = null,
 }: {
   market: MarketView;
   /** Config.trading_fee_bps and fee_pool_bps (app/page.tsx reads them from the chain). */
@@ -83,6 +85,8 @@ export function TradeTicket({
   onClaim: (marketId: string) => void;
   /** The trading session (spec 0016 AC-12): popup free until `until`, or the reason the wallet will ask. */
   session?: { until: number | null; fallbackReason: string | null } | null;
+  /** Exit orders (spec 0019 AC-32), when signed in. */
+  exit?: ExitControls | null;
 }) {
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [outcome, setOutcome] = useState(0);
@@ -311,6 +315,16 @@ export function TradeTicket({
                     ? `Buy ${labels[safeOutcome]}${amount > 0n ? ` for ${fromE6(amount)} tUSDC` : ""}`
                     : `Sell ${labels[safeOutcome]}`}
             </Button>
+          )}
+          {side === "sell" && exit && heldShares > 0n && (
+            <ExitOrders
+              market={market}
+              outcome={safeOutcome}
+              held={heldShares}
+              chanceNow={prices[safeOutcome] ?? 0}
+              fees={fees}
+              exit={exit}
+            />
           )}
           {connected && session?.until && (
             <p className="text-[12px] text-content-faint">

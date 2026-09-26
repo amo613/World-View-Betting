@@ -6,13 +6,33 @@ import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
 import { z } from "zod";
 import { getViewer, ownsAddress } from "@/lib/auth";
-import { TradeRefused, buildBuy, buildClaim, buildCreateSession, buildDispute, buildRevokeSession, buildSell, type BuiltTx } from "@/lib/tx";
+import {
+  TradeRefused,
+  buildBuy,
+  buildCancelExit,
+  buildClaim,
+  buildCreateSession,
+  buildDispute,
+  buildPlaceExit,
+  buildRevokeSession,
+  buildSell,
+  type BuiltTx,
+} from "@/lib/tx";
 
 export const dynamic = "force-dynamic";
 
 const e6 = z.string().regex(/^\d+$/);
 const schema = z.object({
-  kind: z.enum(["buy", "sell", "claim", "create_session", "revoke_session", "dispute"]),
+  kind: z.enum([
+    "buy",
+    "sell",
+    "claim",
+    "create_session",
+    "revoke_session",
+    "dispute",
+    "place_exit",
+    "cancel_exit",
+  ]),
   address: z.string().min(32),
   marketId: z.string().regex(/^\d+$/).optional(),
   outcome: z.number().int().min(0).max(7).optional(),
@@ -28,6 +48,9 @@ const schema = z.object({
   hasLocalKey: z.boolean().optional(),
   /** dispute: the reason, stored off chain; its sha256 goes on chain (spec 0017 AC-14). */
   reason: z.string().max(2_000).optional(),
+  /** place_exit: the trigger chance (spec 0019 AC-32); cancel_exit: the order's direction. */
+  triggerBps: z.number().int().min(1).max(9_999).optional(),
+  direction: z.number().int().min(0).max(1).optional(),
 });
 
 const need = <T>(v: T | undefined, what: string): T => {
@@ -45,7 +68,10 @@ export async function POST(request: Request) {
   // With only an access token (no linked_accounts), the client-side Privy
   // signature is the real gate — a wrong address just yields an unsignable tx.
   if (viewer.wallets.length > 0 && !ownsAddress(viewer, b.address)) {
-    return NextResponse.json({ error: "Address does not belong to the signed-in user" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Address does not belong to the signed-in user" },
+      { status: 403 },
+    );
   }
 
   const owner = new PublicKey(b.address);
@@ -53,10 +79,24 @@ export async function POST(request: Request) {
     let built: BuiltTx;
     switch (b.kind) {
       case "buy":
-        built = await buildBuy(owner, BigInt(need(b.marketId, "marketId")), b.outcome ?? 0, BigInt(need(b.amountE6, "amountE6")), BigInt(b.minOutE6 ?? "0"), b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null);
+        built = await buildBuy(
+          owner,
+          BigInt(need(b.marketId, "marketId")),
+          b.outcome ?? 0,
+          BigInt(need(b.amountE6, "amountE6")),
+          BigInt(b.minOutE6 ?? "0"),
+          b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null,
+        );
         break;
       case "sell":
-        built = await buildSell(owner, BigInt(need(b.marketId, "marketId")), b.outcome ?? 0, BigInt(need(b.sharesE6, "sharesE6")), BigInt(b.minOutE6 ?? "0"), b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null);
+        built = await buildSell(
+          owner,
+          BigInt(need(b.marketId, "marketId")),
+          b.outcome ?? 0,
+          BigInt(need(b.sharesE6, "sharesE6")),
+          BigInt(b.minOutE6 ?? "0"),
+          b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null,
+        );
         break;
       case "claim":
         built = await buildClaim(owner, BigInt(need(b.marketId, "marketId")));
@@ -71,16 +111,46 @@ export async function POST(request: Request) {
         );
         break;
       case "revoke_session":
-        built = await buildRevokeSession(owner, new PublicKey(need(b.sessionPubkey, "sessionPubkey")), b.hasLocalKey ?? false);
+        built = await buildRevokeSession(
+          owner,
+          new PublicKey(need(b.sessionPubkey, "sessionPubkey")),
+          b.hasLocalKey ?? false,
+        );
+        break;
+      case "place_exit":
+        built = await buildPlaceExit(
+          owner,
+          BigInt(need(b.marketId, "marketId")),
+          b.outcome ?? 0,
+          need(b.triggerBps, "triggerBps"),
+          BigInt(need(b.sharesE6, "sharesE6")),
+          b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null,
+        );
+        break;
+      case "cancel_exit":
+        built = await buildCancelExit(
+          owner,
+          BigInt(need(b.marketId, "marketId")),
+          b.outcome ?? 0,
+          need(b.direction, "direction"),
+          b.sessionPubkey ? new PublicKey(b.sessionPubkey) : null,
+        );
         break;
       case "dispute":
-        built = await buildDispute(owner, BigInt(need(b.marketId, "marketId")), need(b.reason, "reason"));
+        built = await buildDispute(
+          owner,
+          BigInt(need(b.marketId, "marketId")),
+          need(b.reason, "reason"),
+        );
         break;
     }
     return NextResponse.json(built);
   } catch (err) {
     // A refused trade (halted, closed, too small) answers 409 with its sentence.
     const status = err instanceof TradeRefused ? 409 : 400;
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Invalid request" }, { status });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Invalid request" },
+      { status },
+    );
   }
 }

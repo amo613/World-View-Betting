@@ -8,14 +8,16 @@ import { cn } from "@/lib/cn";
 import type { LayerFreshness } from "@/features/map/aggregation";
 import { LAYER_ICONS as ICONS, PRESETS, layerRgb } from "@/features/map/layer-icons";
 import { railLayers, type LayerId } from "@/features/map/registry";
+import { layerName, type Key } from "@/features/i18n/dict";
+import { useT, type T } from "@/features/i18n/useT";
 
 /** "3 min ago" style age of a unix second timestamp. */
-function ageLabel(secs: number | null, nowSecs: number): string {
-  if (secs === null) return "no data yet";
+function ageLabel(secs: number | null, nowSecs: number, t: T): string {
+  if (secs === null) return t("age.none");
   const age = Math.max(0, nowSecs - secs);
-  if (age < 90) return "just now";
-  if (age < 5_400) return `${Math.round(age / 60)} min ago`;
-  return `${Math.round(age / 3_600)} h ago`;
+  if (age < 90) return t("age.now");
+  if (age < 5_400) return t("age.min", { n: Math.round(age / 60) });
+  return t("age.h", { n: Math.round(age / 3_600) });
 }
 
 const compact = (n: number) =>
@@ -36,14 +38,17 @@ export function LayerRail({
   /** Rows in view per layer (the layer response length). */
   counts?: Partial<Record<LayerId, number>>;
 }) {
+  const { lang, t } = useT();
   const nowSecs = Math.floor(Date.now() / 1_000);
   return (
-    <section aria-label="Layers" className="flex h-full min-h-0 flex-col gap-2 p-3.5">
+    <section aria-label={t("nav.layers")} className="flex h-full min-h-0 flex-col gap-2 p-3.5">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-[16px] font-semibold text-content">Layers</h1>
-        <span className="font-data text-[12px] text-content-muted">{active.size} on</span>
+        <h1 className="text-[16px] font-semibold text-content">{t("nav.layers")}</h1>
+        <span className="font-data text-[12px] text-content-muted">
+          {t("layers.on", { n: active.size })}
+        </span>
       </div>
-      <div role="group" aria-label="Layer presets" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t("layers.presets")} className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button
             key={p.label}
@@ -51,7 +56,7 @@ export function LayerRail({
             onClick={() => onPreset(p.layers)}
             className="h-7 rounded-control border border-hairline px-2.5 text-[12px] text-content-muted transition-colors ease-station hover:bg-surface-raised hover:text-content"
           >
-            {p.label}
+            {t(`preset.${p.label}` as Key)}
           </button>
         ))}
       </div>
@@ -63,8 +68,11 @@ export function LayerRail({
           const n = counts[layer.id];
           const title = f
             ? f.lastError
-              ? `Feed failed: ${f.lastError} (last data ${ageLabel(f.lastSuccessAt, nowSecs)})`
-              : `Updated ${ageLabel(f.lastSuccessAt, nowSecs)}`
+              ? t("layers.failed", {
+                  error: f.lastError,
+                  age: ageLabel(f.lastSuccessAt, nowSecs, t),
+                })
+              : t("layers.updated", { age: ageLabel(f.lastSuccessAt, nowSecs, t) })
             : layer.source.attribution;
           return (
             <button
@@ -84,13 +92,13 @@ export function LayerRail({
                 icon={ICONS[layer.id]}
                 color={stale ? "var(--color-no)" : on ? layerRgb(layer.color) : undefined}
               />
-              <span className="flex-1 truncate">{layer.label}</span>
+              <span className="flex-1 truncate">{layerName(layer, lang)}</span>
               {stale ? (
                 <span
                   className="rounded-control border border-no/50 px-1 font-data text-[9px] uppercase tracking-wider text-no"
-                  aria-label="stale data"
+                  aria-label={t("layers.staleLabel")}
                 >
-                  stale
+                  {t("layers.stale")}
                 </span>
               ) : (
                 on &&

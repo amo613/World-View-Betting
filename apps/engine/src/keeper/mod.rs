@@ -3,6 +3,7 @@
 //! in `rules`; the chain IO is a SolanaGateway. The live loop is wired in main.rs
 //! once a gateway is configured.
 pub mod early;
+pub mod exits;
 pub mod ladder;
 pub mod rules;
 

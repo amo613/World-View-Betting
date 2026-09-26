@@ -200,3 +200,43 @@ pub struct DisputeExpired {
     pub to_reserve: u64,
     pub timestamp: i64,
 }
+
+/// An exit order placed or replaced (spec 0019 AC-32).
+#[event]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExitOrderPlaced {
+    pub market: Pubkey,
+    pub owner: Pubkey,
+    pub outcome: u8,
+    pub direction: u8,
+    pub trigger_bps: u16,
+    pub shares: u64,
+    pub min_payout: u64,
+    pub timestamp: i64,
+}
+
+#[event]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExitOrderCancelled {
+    pub market: Pubkey,
+    pub owner: Pubkey,
+    pub outcome: u8,
+    pub direction: u8,
+    pub timestamp: i64,
+}
+
+/// An exit order sold; the sale itself is the `Traded` (kind 1) before it.
+#[event]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExitOrderExecuted {
+    pub market: Pubkey,
+    pub owner: Pubkey,
+    pub outcome: u8,
+    pub direction: u8,
+    pub trigger_bps: u16,
+    pub chance_bps: u16,
+    pub shares: u64,
+    pub payout: u64,
+    pub cranker: Pubkey,
+    pub timestamp: i64,
+}

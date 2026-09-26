@@ -639,6 +639,31 @@ async fn publish_lifecycle(
     }
 }
 
+/// An exit order ended: executed (with its payout) or cancelled.
+#[allow(clippy::too_many_arguments)]
+async fn close_exit_order(
+    db: &Db,
+    market_id: i64,
+    wallet: &str,
+    outcome: u8,
+    direction: u8,
+    status: &str,
+    payout: Option<u64>,
+    sig: &str,
+    slot: u64,
+) -> Result<(), IndexError> {
+    db.client()
+        .execute(
+            "UPDATE exit_orders SET status = $5, payout = $6::text::numeric, tx_sig = $7, slot = $8, updated_at = now() \
+             WHERE market_id = $1 AND wallet_pubkey = $2 AND outcome_index = $3 AND direction = $4 \
+               AND COALESCE(slot, 0) <= $8",
+            &[&market_id, &wallet, &(outcome as i16), &(direction as i16), &status,
+              &payout.map(|p| p.to_string()), &sig, &(slot as i64)],
+        )
+        .await?;
+    Ok(())
+}
+
 /// Write every row a transaction's events produce (idempotent on tx_sig); with a
 /// bus, publish the deltas the web's realtime channels carry.
 pub async fn apply_events(
@@ -855,6 +880,52 @@ pub async fn apply_events(
                 .await?;
                 publish_lifecycle(bus, db, id, slot, serde_json::json!({ "event": "decided", "decision": decision_label(d.decision), "outcome": d.outcome }))
                     .await;
+            }
+            // Exit orders (spec 0019 AC-32): the sale itself is the Traded before it.
+            ProgramEvent::ExitOrderPlaced(o) => {
+                let id = market_id_for(db, gw, &o.market, &mut ids).await?;
+                db.client()
+                    .execute(
+                        "INSERT INTO exit_orders (market_id, wallet_pubkey, outcome_index, direction, trigger_bps, shares, min_payout, status, payout, tx_sig, slot, updated_at) \
+                         VALUES ($1, $2, $3, $4, $5, $6::text::numeric, $7::text::numeric, 'open', NULL, $8, $9, now()) \
+                         ON CONFLICT (market_id, wallet_pubkey, outcome_index, direction) DO UPDATE SET \
+                           trigger_bps = EXCLUDED.trigger_bps, shares = EXCLUDED.shares, min_payout = EXCLUDED.min_payout, status = 'open', \
+                           payout = NULL, tx_sig = EXCLUDED.tx_sig, slot = EXCLUDED.slot, updated_at = now() \
+                         WHERE COALESCE(exit_orders.slot, 0) <= EXCLUDED.slot",
+                        &[&id, &o.owner.to_string(), &(o.outcome as i16), &(o.direction as i16), &(o.trigger_bps as i32),
+                          &o.shares.to_string(), &o.min_payout.to_string(), &sig, &(slot as i64)],
+                    )
+                    .await?;
+            }
+            ProgramEvent::ExitOrderCancelled(o) => {
+                let id = market_id_for(db, gw, &o.market, &mut ids).await?;
+                close_exit_order(
+                    db,
+                    id,
+                    &o.owner.to_string(),
+                    o.outcome,
+                    o.direction,
+                    "cancelled",
+                    None,
+                    sig,
+                    slot,
+                )
+                .await?;
+            }
+            ProgramEvent::ExitOrderExecuted(o) => {
+                let id = market_id_for(db, gw, &o.market, &mut ids).await?;
+                close_exit_order(
+                    db,
+                    id,
+                    &o.owner.to_string(),
+                    o.outcome,
+                    o.direction,
+                    "executed",
+                    Some(o.payout),
+                    sig,
+                    slot,
+                )
+                .await?;
             }
             ProgramEvent::DisputeExpired(x) => {
                 let id = market_id_for(db, gw, &x.market, &mut ids).await?;

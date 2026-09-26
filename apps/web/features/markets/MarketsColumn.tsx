@@ -5,6 +5,7 @@
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useT } from "@/features/i18n/useT";
 import type { MarketView } from "@/features/trade/types";
 import { MarketCard } from "./MarketCard";
 import {
@@ -39,6 +40,7 @@ export function MarketsColumn({
   /** The visible map, for "closing within 1 h in view" (spec 0019 AC-10). */
   bounds?: Bounds | null;
 }) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
   const [sort, setSort] = useState<ListSort>("busy");
@@ -48,13 +50,13 @@ export function MarketsColumn({
   const [nearNote, setNearNote] = useState<string | null>(null);
   const toggleNear = () => {
     if (near) return setNear(null);
-    if (!("geolocation" in navigator)) return setNearNote("This browser has no location.");
+    if (!("geolocation" in navigator)) return setNearNote(t("markets.noLocation"));
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setNear({ latitude: p.coords.latitude, longitude: p.coords.longitude });
         setNearNote(null);
       },
-      () => setNearNote("Location was not shared."),
+      () => setNearNote(t("markets.locationDenied")),
       { maximumAge: 600_000, timeout: 10_000 },
     );
   };
@@ -84,27 +86,29 @@ export function MarketsColumn({
   const open = useMemo(() => markets.filter((m) => isTradable(m, now)).length, [markets, now]);
 
   return (
-    <section aria-label="Markets" className="flex h-full min-h-0 flex-col gap-2.5 p-3.5">
+    <section aria-label={t("nav.markets")} className="flex h-full min-h-0 flex-col gap-2.5 p-3.5">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-[16px] font-semibold text-content">Markets</h1>
-        <span className="font-data text-[12px] tabular-nums text-content-muted">{open} open</span>
+        <h1 className="text-[16px] font-semibold text-content">{t("nav.markets")}</h1>
+        <span className="font-data text-[12px] tabular-nums text-content-muted">
+          {t("markets.open", { n: open })}
+        </span>
       </div>
       <label className="flex h-9 items-center gap-2 rounded-control border border-hairline bg-ground px-2.5 focus-within:border-primary">
         <MagnifyingGlass size={16} className="shrink-0 text-content-muted" aria-hidden />
-        <span className="sr-only">Search markets</span>
+        <span className="sr-only">{t("markets.search")}</span>
         <input
           ref={inputRef}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search markets, countries, topics"
+          placeholder={t("markets.placeholder")}
           className="min-w-0 flex-1 bg-transparent text-[13px] text-content outline-none placeholder:text-content-faint"
         />
         <kbd className="rounded-[2px] border border-hairline px-1.5 font-data text-[11px] text-content-faint">
           /
         </kbd>
       </label>
-      <div role="group" aria-label="Filter markets" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t("markets.filter")} className="flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -122,14 +126,14 @@ export function MarketsColumn({
             {f.id === "optimistic" && (
               <span className="h-2 w-2 rounded-[1px] bg-viz-3" aria-hidden />
             )}
-            {f.label}
+            {t(`filter.${f.id}`)}
           </button>
         ))}
         <button
           type="button"
           aria-pressed={near !== null}
           onClick={toggleNear}
-          title="Markets within 500 km of you; your location stays in this browser"
+          title={t("markets.nearTitle")}
           className={cn(
             "flex h-7 items-center rounded-control border px-2.5 text-[12px] transition-colors ease-station",
             near
@@ -137,7 +141,7 @@ export function MarketsColumn({
               : "border-hairline text-content-muted hover:text-content",
           )}
         >
-          Near me
+          {t("markets.nearMe")}
         </button>
         {filter === "map" && bounds && (
           <button
@@ -151,15 +155,15 @@ export function MarketsColumn({
                 : "border-dashed border-hairline text-content-muted hover:text-content",
             )}
           >
-            Closing within 1 h in view
+            {t("markets.closingInView")}
           </button>
         )}
       </div>
 
       {nearNote && <p className="font-data text-[11px] text-content-faint">{nearNote}</p>}
-      <div role="group" aria-label="Sort markets" className="flex items-center gap-1">
+      <div role="group" aria-label={t("markets.sortGroup")} className="flex items-center gap-1">
         <span className="mr-1 font-data text-[10px] uppercase tracking-[0.08em] text-content-faint">
-          Sort
+          {t("markets.sort")}
         </span>
         {SORTS.map((o) => (
           <button
@@ -174,7 +178,7 @@ export function MarketsColumn({
                 : "text-content-muted hover:text-content",
             )}
           >
-            {o.label}
+            {t(`sort.${o.id}`)}
           </button>
         ))}
       </div>
@@ -183,10 +187,10 @@ export function MarketsColumn({
         {shown.length === 0 ? (
           <p className="py-6 text-center font-data text-[12px] text-content-faint">
             {markets.length === 0
-              ? "No markets yet. Create one, or start from a quake or fire card on the map."
+              ? t("markets.none")
               : sort === "busy"
-                ? "No market fits this search."
-                : "Nothing has moved enough yet. Try Busy."}
+                ? t("markets.noMatch")
+                : t("markets.noMovers")}
           </p>
         ) : (
           shown.map((m) => (
@@ -208,15 +212,15 @@ export function MarketsColumn({
           onClick={onCreate}
           className="h-10 flex-1 rounded-control bg-primary text-[14px] font-semibold text-primary-fg transition ease-station hover:brightness-110"
         >
-          Create a market
+          {t("markets.create")}
         </button>
         <button
           type="button"
           onClick={onFaucet}
-          title="Get 1,000 test USDC on devnet"
+          title={t("markets.faucetTitle")}
           className="h-10 rounded-control border border-hairline px-3 font-data text-[12px] text-content-muted hover:bg-surface-raised hover:text-content"
         >
-          Faucet
+          {t("markets.faucet")}
         </button>
       </div>
     </section>
