@@ -1,11 +1,12 @@
 //! Analysis (spec 0019 AC-28), every 30 minutes into `analysis_snapshots`:
-//! - keyword spikes: headline words of the last 24 hours against their own week;
+//! - keyword spikes: headline words of the last 24 hours against their own week,
+//!   counted by distinct publishers so one source repeating itself is no spike;
 //! - anomalies: a country's count of a layer today against its own week (z score);
 //! - convergence: 2 degree cells where several different signals meet in a day.
 //!
 //! The market pages' "moved before the news" is computed on the web from the
 //! market's trades and related headlines. The math here is pure and tested.
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -21,9 +22,38 @@ const STOP: [&str; 40] = [
     "been", "were", "some", "most", "while", "also", "just", "report",
 ];
 
+/// Fullwidth Latin letters and digits (U+FF01 to U+FF5E) folded to ASCII.
+fn fold_fullwidth(s: &str) -> String {
+    s.chars()
+        .map(|c| match c as u32 {
+            0xFF01..=0xFF5E => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+            _ => c,
+        })
+        .collect()
+}
+
+/// A headline's title and publisher: aggregators end it with " - Publisher", else
+/// the link's host stands for the publisher.
+pub fn publisher(headline: &str, url: &str) -> (String, String) {
+    let headline = fold_fullwidth(headline);
+    if let Some((title, publ)) = headline.rsplit_once(" - ") {
+        if !publ.trim().is_empty() && publ.len() <= 60 {
+            return (title.to_string(), publ.trim().to_lowercase());
+        }
+    }
+    let host = url
+        .split("://")
+        .nth(1)
+        .and_then(|r| r.split('/').next())
+        .unwrap_or(url)
+        .trim_start_matches("www.")
+        .to_lowercase();
+    (headline, host)
+}
+
 /// The significant words of a headline (lower case, 4 letters or more, no stop word).
 pub fn words(headline: &str) -> BTreeSet<String> {
-    headline
+    fold_fullwidth(headline)
         .to_lowercase()
         .split(|c: char| !c.is_alphanumeric())
         .filter(|w| w.chars().count() >= 4 && !w.chars().all(|c| c.is_ascii_digit()))
@@ -132,26 +162,48 @@ pub fn convergence(rows: &[(i32, i32, String, i64)], min: usize) -> Vec<Value> {
     out.into_iter().take(30).map(|(_, _, v)| v).collect()
 }
 
+/// Per word: the distinct publishers using it today, and the distinct publisher
+/// days of the week before. Rows are (headline, url, is today, day).
+pub fn publisher_counts(
+    rows: &[(String, String, bool, String)],
+) -> (HashMap<String, i64>, HashMap<String, i64>) {
+    let mut today: HashMap<String, HashSet<String>> = HashMap::new();
+    let mut week: HashMap<String, HashSet<(String, String)>> = HashMap::new();
+    for (headline, url, is_today, day) in rows {
+        let (title, publ) = publisher(headline, url);
+        for w in words(&title) {
+            if *is_today {
+                today.entry(w).or_default().insert(publ.clone());
+            } else {
+                week.entry(w)
+                    .or_default()
+                    .insert((publ.clone(), day.clone()));
+            }
+        }
+    }
+    (
+        today
+            .into_iter()
+            .map(|(k, v)| (k, v.len() as i64))
+            .collect(),
+        week.into_iter().map(|(k, v)| (k, v.len() as i64)).collect(),
+    )
+}
+
 async fn keyword_spikes(db: &Db) -> anyhow::Result<Value> {
-    let rows = db
+    let rows: Vec<(String, String, bool, String)> = db
         .client()
         .query(
-            "SELECT headline, published_at > now() - interval '24 hours' FROM news_items \
+            "SELECT headline, url, published_at > now() - interval '24 hours', \
+                    ((published_at AT TIME ZONE 'UTC')::date)::text FROM news_items \
              WHERE published_at > now() - interval '8 days' LIMIT 60000",
             &[],
         )
-        .await?;
-    let (mut today, mut week) = (HashMap::new(), HashMap::new());
-    for r in rows {
-        let bucket = if r.get::<_, bool>(1) {
-            &mut today
-        } else {
-            &mut week
-        };
-        for w in words(&r.get::<_, String>(0)) {
-            *bucket.entry(w).or_insert(0i64) += 1;
-        }
-    }
+        .await?
+        .into_iter()
+        .map(|r| (r.get(0), r.get(1), r.get(2), r.get(3)))
+        .collect();
+    let (today, week) = publisher_counts(&rows);
     Ok(json!(spikes(&today, &week, 8, 15)
         .into_iter()
         .map(|s| json!({ "word": s.word, "today": s.today, "usual": (s.usual * 10.0).round() / 10.0, "ratio": (s.ratio * 10.0).round() / 10.0 }))
@@ -275,6 +327,63 @@ mod tests {
         assert!(words("The 2026 ceasefire talks, says Reuters").contains("ceasefire"));
         assert!(!words("The 2026 ceasefire talks, says Reuters").contains("2026"));
         assert!(!words("says with").contains("says"));
+    }
+
+    #[test]
+    fn counts_publishers_not_repeats() {
+        let row = |h: &str, url: &str, today: bool, day: &str| {
+            (h.to_string(), url.to_string(), today, day.to_string())
+        };
+        let rows = vec![
+            row(
+                "Iran has suggested a deal - Newsday",
+                "https://news.google.com/a",
+                true,
+                "d0",
+            ),
+            row(
+                "Iran has suggested a deal - thestar.com",
+                "https://news.google.com/b",
+                true,
+                "d0",
+            ),
+            row(
+                "Big ｍａｔｃｈ ｃｏｖｅｒａｇｅ",
+                "https://spam.example/1",
+                true,
+                "d0",
+            ),
+            row(
+                "Big ｍａｔｃｈ ｃｏｖｅｒａｇｅ again",
+                "https://www.spam.example/2",
+                true,
+                "d0",
+            ),
+            row(
+                "Iran talks - Newsday",
+                "https://news.google.com/c",
+                false,
+                "d3",
+            ),
+            row(
+                "Iran talks - Newsday",
+                "https://news.google.com/d",
+                false,
+                "d3",
+            ),
+        ];
+        let (today, week) = publisher_counts(&rows);
+        assert_eq!(today["suggested"], 2);
+        assert_eq!(today["match"], 1, "one site repeating itself counts once");
+        assert!(
+            !today.contains_key("newsday"),
+            "the publisher is not a word"
+        );
+        assert_eq!(week["iran"], 1, "one publisher on one day");
+        assert_eq!(
+            publisher("Headline", "https://www.dw.com/en/x").1,
+            "dw.com".to_string()
+        );
     }
 
     #[test]

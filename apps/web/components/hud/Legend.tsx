@@ -97,7 +97,7 @@ export function Legend({
             {t("legend.optimistic")}
           </span>
           {onTimeWindow && (
-            <span className="mt-1 flex items-center gap-1">
+            <span className="mt-1 flex flex-wrap items-center gap-1">
               <span className="mr-1">{t("legend.events")}</span>
               {WINDOWS.map((w) => (
                 <button

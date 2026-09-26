@@ -1,5 +1,5 @@
 "use client";
-// Analysis (spec 0019 AC-28): headline words spiking against their own week,
+// Analysis (spec 0019 AC-28): headline words spiking against their own week (by distinct publishers),
 // countries whose count of a layer is far above their week (z score), and cells where
 // several signals meet; a cell or a country opens on the map.
 import { useEffect, useState } from "react";
@@ -61,7 +61,7 @@ export function AnalysisPanel({
             <div key={s.word} className="flex justify-between font-data text-[12px]">
               <span className="text-content">{s.word}</span>
               <span className="text-content-muted">
-                {s.today} today · usual {s.usual}/day · ×{s.ratio}
+                {s.today} sources today · usual {s.usual}/day · ×{s.ratio}
               </span>
             </div>
           ))

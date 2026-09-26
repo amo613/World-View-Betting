@@ -150,6 +150,31 @@ const DICT = {
   "legend.replay": { en: "Replay the last 24 hours", de: "Die letzten 24 Stunden abspielen" },
   "legend.dayNight": { en: "Day and night", de: "Tag und Nacht" },
 
+  // The map controls.
+  "map.searchPlace": { en: "Search a place…", de: "Ort suchen…" },
+  "map.searchLabel": { en: "Search a place", de: "Ort suchen" },
+  "map.watchView": { en: "Watch this view", de: "Diesen Ausschnitt beobachten" },
+  "map.resetView": { en: "Reset view", de: "Ansicht zurücksetzen" },
+
+  // How a market resolves.
+  "mode.optimistic": { en: "OPTIMISTIC", de: "OPTIMISTISCH" },
+  "mode.optimisticLong": {
+    en: "OPTIMISTIC · ANYONE CAN DISPUTE",
+    de: "OPTIMISTISCH · JEDER KANN ANFECHTEN",
+  },
+  "mode.optimisticTitle": {
+    en: "Optimistic: an outcome is proposed with evidence, then anyone holding a stake may dispute it",
+    de: "Optimistisch: ein Ergebnis wird mit Belegen vorgeschlagen, dann kann jeder mit Einsatz es anfechten",
+  },
+  "mode.data": { en: "DATA", de: "DATEN" },
+  "mode.dataLong": { en: "DATA · RESOLVES AUTOMATICALLY", de: "DATEN · ENTSCHEIDET AUTOMATISCH" },
+  "mode.dataTitle": {
+    en: "Data: resolved automatically by code from public data",
+    de: "Daten: automatisch per Code aus öffentlichen Daten entschieden",
+  },
+  "proposal.disputed": { en: "DISPUTED", de: "ANGEFOCHTEN" },
+  "proposal.proposed": { en: "PROPOSED", de: "VORGESCHLAGEN" },
+
   // The right panel.
   "panel.prices": { en: "Stocks and crypto", de: "Aktien und Krypto" },
   "panel.admin": { en: "Admin console", de: "Admin-Konsole" },

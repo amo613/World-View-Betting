@@ -6,6 +6,7 @@
 // a country choropleth, and aggregated bins for dense layers. Planes and ships are
 // dead-reckoned between refreshes so they visibly move. Mirrors osiris (our
 // same-stack reference): no deck.gl GlobeView (it threw), no key-gated CARTO tiles.
+import { useT } from "@/features/i18n/useT";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as maplibregl from "maplibre-gl";
@@ -309,6 +310,7 @@ export function MapShell({
   timeWindow = "live",
   playhead = null,
 }: MapShellProps) {
+  const { t } = useT();
   const viewRef = useRef(onView);
   viewRef.current = onView;
   const [hover, setHover] = useState<Hover | null>(null);
@@ -1004,7 +1006,7 @@ export function MapShell({
             }}
             className="hud-surface pointer-events-auto rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
           >
-            Watch this view
+            {t("map.watchView")}
           </button>
         )}
         <button
@@ -1019,7 +1021,7 @@ export function MapShell({
           }
           className="hud-surface pointer-events-auto rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
         >
-          Reset view
+          {t("map.resetView")}
         </button>
       </div>
     </div>

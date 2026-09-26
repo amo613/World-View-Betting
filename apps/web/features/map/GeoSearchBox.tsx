@@ -5,6 +5,7 @@
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/hud/states";
+import { useT } from "@/features/i18n/useT";
 import { isQueryTooShort, type GeocodeResult } from "./geocode";
 
 const DEBOUNCE_MS = 450;
@@ -14,6 +15,7 @@ interface GeocodeApiResponse {
 }
 
 export function GeoSearchBox({ onSelect }: { onSelect: (result: GeocodeResult) => void }) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodeResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -60,8 +62,8 @@ export function GeoSearchBox({ onSelect }: { onSelect: (result: GeocodeResult) =
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
-          placeholder="Search a place…"
-          aria-label="Search a place"
+          placeholder={t("map.searchPlace")}
+          aria-label={t("map.searchLabel")}
           className="w-full min-w-0 bg-transparent font-data text-[13px] text-content outline-none placeholder:text-content-faint"
         />
         {loading && <Spinner className="shrink-0" />}
