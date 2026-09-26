@@ -141,6 +141,9 @@ export default defineRailway(() => {
       FINNHUB_API_KEY: preserve(),
       EIA_API_KEY: preserve(),
       ENTSOE_API_KEY: preserve(),
+      // Web push (spec 0019 AC-23).
+      VAPID_PUBLIC_KEY: preserve(),
+      VAPID_PRIVATE_KEY: preserve(),
     },
   });
 
@@ -180,6 +183,8 @@ export default defineRailway(() => {
       SOLANA_RPC_URL: preserve(),
       SOLANA_ADMIN_SECRET_KEY: preserve(),
       ADMIN_ENGINE_SECRET: preserve(),
+      // Web push (spec 0019 AC-23): the browser subscribes with this key.
+      VAPID_PUBLIC_KEY: preserve(),
     },
   });
 

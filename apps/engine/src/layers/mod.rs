@@ -366,6 +366,12 @@ pub fn backoff_secs(interval_secs: u64, throttled_runs: u32) -> u64 {
     interval_secs.saturating_mul(1u64 << throttled_runs.min(2))
 }
 
+/// Layers where an empty answer is the normal state, not a broken source: no ground
+/// stop, no interference, no active storm (spec 0019 AC-18, AC-21).
+pub fn empty_is_normal(job: &str) -> bool {
+    matches!(job, "ground_stops" | "gps_jam" | "cyclones")
+}
+
 /// The empty result rule (AC-7): `last_error` after a run that wrote `count` rows,
 /// given how many empty runs came right before it.
 pub fn empty_result_error(count: usize, previous_empty_runs: u32) -> Option<&'static str> {
@@ -422,7 +428,11 @@ where
                                 }
                             }
                         }
-                        let error = empty_result_error(count, empty_runs);
+                        let error = if empty_is_normal(spec.job) {
+                            None
+                        } else {
+                            empty_result_error(count, empty_runs)
+                        };
                         empty_runs = if count == 0 { empty_runs + 1 } else { 0 };
                         throttled_runs = 0;
                         if let Err(e) =

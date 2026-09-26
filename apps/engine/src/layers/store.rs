@@ -86,7 +86,9 @@ pub async fn job_result(
     count: Option<i32>,
     error: Option<&str>,
 ) -> Result<(), LayerError> {
-    let success = count.map(|n| n > 0).unwrap_or(false);
+    let success = count
+        .map(|n| n > 0 || super::empty_is_normal(spec.job))
+        .unwrap_or(false);
     // The error reaches every map viewer through the layer snapshot.
     let error = error.map(crate::redact::redact);
     db.client()

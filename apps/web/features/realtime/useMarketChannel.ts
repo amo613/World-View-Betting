@@ -28,13 +28,13 @@ function getSharedClient(): RealtimeClient | null {
  * per that channel's kind (a state channel keeps the latest, an event channel
  * keeps every message — AC-3). Read `.latest` for a state channel, `.events`
  * for an event channel's full log, and `.gap` to know a resync is in flight. */
-export function useRealtimeChannel<T>(key: ChannelKey): ChannelState<T> {
-  const keyStr = channelKey(key);
+export function useRealtimeChannel<T>(key: ChannelKey | null): ChannelState<T> {
+  const keyStr = key ? channelKey(key) : null;
   const [state, setState] = useState<ChannelState<T>>(() => initialChannelState<T>());
 
   useEffect(() => {
     const client = getSharedClient();
-    if (!client) return;
+    if (!client || !key) return;
     setState(initialChannelState<T>());
     return client.subscribe<T>(key, setState);
     // `keyStr` is `key`'s full content, stable across renders; `key` itself is

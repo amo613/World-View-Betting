@@ -49,6 +49,12 @@ pub struct EngineConfig {
     pub parallel_api_key: Option<String>,
     pub bundestag_dip_api_key: Option<String>,
     pub ucdp_api_key: Option<String>,
+    /// Web push (spec 0019 AC-23): both keys or neither; the subject is a mailto.
+    pub vapid_public_key: Option<String>,
+    pub vapid_private_key: Option<String>,
+    pub vapid_subject: String,
+    /// Telegram alerts (spec 0019 AC-23), off without a token.
+    pub telegram_bot_token: Option<String>,
     /// AGENT_COST_BUDGET_DAILY in USD (AC-20): used up, free form markets escalate.
     pub agent_budget_daily_usd: f64,
     /// FACTORY_AI_MAX_PER_DAY: the event and price factories' drafts per day together.
@@ -171,6 +177,11 @@ impl EngineConfig {
             parallel_api_key: val("PARALLEL_API_KEY"),
             bundestag_dip_api_key: val("BUNDESTAG_DIP_API_KEY"),
             ucdp_api_key: val("UCDP_API_KEY"),
+            vapid_public_key: val("VAPID_PUBLIC_KEY"),
+            vapid_private_key: val("VAPID_PRIVATE_KEY"),
+            vapid_subject: val("VAPID_SUBJECT")
+                .unwrap_or_else(|| "mailto:ops@godseyeview.app".into()),
+            telegram_bot_token: val("TELEGRAM_BOT_TOKEN"),
             agent_budget_daily_usd: val("AGENT_COST_BUDGET_DAILY")
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(5.0),

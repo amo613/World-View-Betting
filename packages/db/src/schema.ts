@@ -1234,3 +1234,112 @@ export const gpsJamLog = pgTable(
   },
   (t) => [primaryKey({ columns: [t.cellLat, t.cellLon, t.hour] })],
 );
+
+// --- Alerts (spec 0019 AC-23 to AC-25) ---
+/** A starred market with the user's alert lines and what was already sent. */
+export const watchlist = pgTable(
+  "watchlist",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    marketId: bigint("market_id", { mode: "bigint" })
+      .notNull()
+      .references(() => markets.id),
+    chanceAboveBps: integer("chance_above_bps"),
+    chanceBelowBps: integer("chance_below_bps"),
+    notifyClose: boolean("notify_close").notNull().default(true),
+    notifyResolved: boolean("notify_resolved").notNull().default(true),
+    lastChanceBps: integer("last_chance_bps"),
+    closeNotified: boolean("close_notified").notNull().default(false),
+    resolvedNotified: boolean("resolved_notified").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.marketId] })],
+);
+
+/** A user follows a trader's wallet (alerts on their trades while their profile is public). */
+export const follows = pgTable(
+  "follows",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    wallet: text("wallet").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.wallet] }), index("follows_wallet_idx").on(t.wallet)],
+);
+
+/** A rectangle or circle on the map whose new events and markets alert the user. */
+export const watchAreas = pgTable(
+  "watch_areas",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    name: text("name").notNull(),
+    shape: jsonb("shape").notNull(), // {kind:"rect",bbox} | {kind:"circle",center,radius_km}
+    layers: text("layers")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    markets: boolean("markets").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("watch_areas_user_idx").on(t.userId)],
+);
+
+/** The in app inbox; `dedup` makes every alert land once. */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    url: text("url"),
+    marketId: text("market_id"),
+    dedup: text("dedup"),
+    createdAt: createdAt(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("notifications_dedup_uk")
+      .on(t.userId, t.dedup)
+      .where(sql`${t.dedup} IS NOT NULL`),
+    index("notifications_user_idx").on(t.userId, t.createdAt.desc()),
+  ],
+);
+
+/** A browser's web push subscription. */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: createdAt(),
+});
+
+/** A user's Telegram chat, linked with a one time code sent to the bot. */
+export const telegramLinks = pgTable("telegram_links", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id),
+  chatId: bigint("chat_id", { mode: "bigint" }),
+  code: text("code").unique(),
+  codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+  linkedAt: timestamp("linked_at", { withTimezone: true }),
+});
+
+/** Each alert stream's place (the last id or time it handled). */
+export const alertCursors = pgTable("alert_cursors", {
+  name: text("name").primaryKey(),
+  value: bigint("value", { mode: "bigint" }).notNull(),
+});

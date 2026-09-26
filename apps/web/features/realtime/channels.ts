@@ -15,7 +15,9 @@ export type ChannelKey =
   | { kind: "roomChat"; room: string }
   | { kind: "roomPresence"; room: string }
   | { kind: "mapTile"; layer: string; tile: string }
-  | { kind: "global" };
+  | { kind: "global" }
+  /** A user's new notifications (spec 0019 AC-23), by the token only their session knows. */
+  | { kind: "inbox"; token: string };
 
 export function channelKey(k: ChannelKey): string {
   switch (k.kind) {
@@ -39,6 +41,8 @@ export function channelKey(k: ChannelKey): string {
       return `map:${k.layer}:${k.tile}`;
     case "global":
       return "global";
+    case "inbox":
+      return `inbox:${k.token}`;
   }
 }
 
@@ -47,6 +51,8 @@ export function channelKey(k: ChannelKey): string {
  * spec 0012's `subscribe` error table: "404 unknown channel"). */
 export function parseChannelKey(s: string): ChannelKey | null {
   if (s === "global") return { kind: "global" };
+  const inbox = /^inbox:([0-9a-f]{32})$/.exec(s);
+  if (inbox) return { kind: "inbox", token: inbox[1]! };
   const parts = s.split(":");
   if (parts.length !== 3) return null;
   const [a, b, c] = parts as [string, string, string];
@@ -80,7 +86,8 @@ export function isStateChannel(k: ChannelKey): boolean {
     k.kind !== "marketTrades" &&
     k.kind !== "marketLifecycle" &&
     k.kind !== "roomChat" &&
-    k.kind !== "global"
+    k.kind !== "global" &&
+    k.kind !== "inbox"
   );
 }
 

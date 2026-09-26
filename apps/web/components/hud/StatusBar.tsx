@@ -4,6 +4,7 @@
 // trading session (remaining time and spend from the sessions row, AC-13) and the
 // RPC budget, which reads "rpc n/a" until the engine metrics land (never a fake
 // number). All values are mono; nothing here is decorative.
+import { Bell } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { LiveDot } from "./states";
 
@@ -42,6 +43,7 @@ export function StatusBar({
   session = null,
   freshness = null,
   rank = null,
+  inbox = null,
   right,
 }: {
   connected?: boolean;
@@ -49,6 +51,8 @@ export function StatusBar({
   freshness?: FreshnessSummary | null;
   /** The viewer's all time leaderboard rank and realized P&L (spec 0019 AC-16). */
   rank?: { rank: number; realizedE6: string } | null;
+  /** The inbox bell (spec 0019 AC-23): unread count and what opening it does. */
+  inbox?: { unread: number; onOpen: () => void } | null;
   /** The wallet chip (the only control at the top right). */
   right?: React.ReactNode;
 }) {
@@ -89,6 +93,21 @@ export function StatusBar({
               {(Number(rank.realizedE6) / 1e6).toFixed(2)}
             </span>
           </span>
+        )}
+        {inbox && (
+          <button
+            type="button"
+            onClick={inbox.onOpen}
+            aria-label={`Alerts, ${inbox.unread} unread`}
+            className="relative flex items-center text-content-muted hover:text-content"
+          >
+            <Bell size={16} weight={inbox.unread > 0 ? "fill" : "regular"} />
+            {inbox.unread > 0 && (
+              <span className="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] font-semibold leading-4 text-primary-fg">
+                {inbox.unread > 99 ? "99+" : inbox.unread}
+              </span>
+            )}
+          </button>
         )}
         <span className="hidden lg:inline" title="RPC lane budget (engine metrics, slice 12)">
           rpc n/a

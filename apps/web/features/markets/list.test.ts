@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MARKET_STATUS, RESOLUTION_MODE } from "@gev/domain/program";
 import type { MarketView } from "@/features/trade/types";
-import { chanceMove, inBounds, listMarkets, matchesQuery, timeLeft } from "./list";
+import { chanceMove, inBounds, listMarkets, matchesQuery, nearMe, timeLeft } from "./list";
 
 const NOW = 1_790_000_000;
 
@@ -93,6 +93,18 @@ describe("market list", () => {
     // A view across the antimeridian keeps Sydney.
     expect(inBounds(away, [150, -40, -170, -20])).toBe(true);
     expect(inBounds(soon, [150, -40, -170, -20])).toBe(false);
+  });
+
+  it("lists the markets near the viewer, nearest first", () => {
+    const berlin = market("1", { latitude: 52.52, longitude: 13.4 });
+    const hamburg = market("2", { latitude: 53.55, longitude: 9.99 });
+    const tokyo = market("3", { latitude: 35.68, longitude: 139.69 });
+    const nowhere = market("4");
+    expect(
+      nearMe([tokyo, hamburg, nowhere, berlin], { latitude: 52.4, longitude: 13.0 }).map(
+        (m) => m.marketId,
+      ),
+    ).toEqual(["1", "2"]);
   });
 
   it("writes the time left compactly", () => {

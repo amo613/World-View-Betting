@@ -34,6 +34,8 @@ export interface MapCardProps {
   onRadio: (lat: number, lon: number, label: string) => void;
   /** Opens the event template of a resolvable feed (spec 0019 AC-18). */
   onCreateEvent?: (preset: EventPreset) => void;
+  /** Watch a 300 km circle around this point (spec 0019 AC-25). */
+  onWatchPoint?: (lat: number, lon: number) => void;
 }
 
 interface NewsDetail {
@@ -63,6 +65,7 @@ export function MapCard({
   onCreateMarket,
   onRadio,
   onCreateEvent,
+  onWatchPoint,
 }: MapCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -326,6 +329,15 @@ export function MapCard({
           >
             <Plus size={12} weight="bold" /> Create a market on this
           </Button>
+        )}
+        {onWatchPoint && (
+          <button
+            onClick={() => onWatchPoint(feature.latitude, feature.longitude)}
+            className="rounded-control border border-hairline px-2 py-1 font-data text-[11px] text-content-muted hover:bg-surface-raised hover:text-content"
+            title="Alert me about new events within 300 km"
+          >
+            Watch around here
+          </button>
         )}
         <button
           onClick={() => onRadio(feature.latitude, feature.longitude, feature.name)}

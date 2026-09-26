@@ -13,6 +13,10 @@ import { MarketModal } from "@/features/trade/MarketModal";
 import { MarketsColumn } from "@/features/markets/MarketsColumn";
 import { pricesOf } from "@/features/markets/list";
 import type { EventPreset } from "@/features/market-create/presets";
+import { InboxPanel } from "@/features/alerts/InboxPanel";
+import { WatchAreaDialog } from "@/features/alerts/WatchAreaDialog";
+import { useInbox } from "@/features/alerts/useInbox";
+import type { Shape } from "@/features/alerts/validate";
 import { EventMarketFlow, type EventCreateBody } from "@/features/market-create/EventMarketFlow";
 import { fromDto, type MarketViewDto } from "@/features/trade/dto";
 import { isOddsState, mergeLiveOdds } from "@/features/trade/live";
@@ -60,6 +64,7 @@ const MapShell = dynamic(() => import("@/features/map/MapShell").then((m) => m.M
 
 export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates }) {
   const { ready, authenticated, address, login, logout, runTx, faucet } = useAuth(server);
+  const inbox = useInbox(authenticated);
   useEffect(() => {
     if (!address) {
       setMyRank(null);
@@ -98,6 +103,8 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [tradeNonce, setTradeNonce] = useState(0);
   const [eventOpen, setEventOpen] = useState(false);
   const [eventPreset, setEventPreset] = useState<EventPreset | null>(null);
+  // A watch area being named (spec 0019 AC-25).
+  const [areaShape, setAreaShape] = useState<Shape | null>(null);
   const [freshness, setFreshness] = useState<Partial<Record<LayerId, LayerFreshness>>>({});
   const [counts, setCounts] = useState<Partial<Record<LayerId, number>>>({});
   const [menuOpen, setMenuOpen] = useState(false);
@@ -596,6 +603,24 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         ),
         close,
       };
+    if (section === "inbox")
+      return {
+        title: "Alerts",
+        body: (
+          <InboxPanel
+            items={inbox.items}
+            unread={inbox.unread}
+            onMarkAllRead={() => void inbox.markAllRead()}
+            onOpen={(url) => {
+              const u = readUrlState(url.startsWith("/") ? url.slice(1) : url);
+              if (u.market) openMarket(u.market);
+              else if (u.country) setCountry({ iso: u.country, name: u.country });
+              else close();
+            }}
+          />
+        ),
+        close,
+      };
     if (section === "leaderboard")
       return { title: "Leaderboard", body: <LeaderboardPanel wallet={address} />, close };
     if (section === "prices")
@@ -689,6 +714,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           onOpenMarket={openMarket}
           onCreateMarket={onCreateMarket}
           onRadio={onRadio}
+          onWatchArea={(shape) => (authenticated ? setAreaShape(shape) : void login())}
           onCreateEvent={(p) => {
             if (!authenticated) return void login();
             setEventPreset(p);
@@ -708,6 +734,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           connected={realtimeOpen ?? true}
           freshness={feedSummary}
           rank={myRank}
+          inbox={authenticated ? { unread: inbox.unread, onOpen: () => setSection("inbox") } : null}
           session={
             session.usable && session.expiresTs
               ? { expiresTs: session.expiresTs, spentE6: session.spentE6 }
@@ -811,6 +838,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         />
       )}
 
+      <WatchAreaDialog shape={areaShape} onClose={() => setAreaShape(null)} />
       <EventMarketFlow
         open={eventOpen}
         preset={eventPreset}

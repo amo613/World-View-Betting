@@ -3,6 +3,7 @@
 // signed-in wallet, its live SOL + TestUSDC balances, the faucet, the trading
 // session, and a quick link to the Portfolio. No separate route: it lives as a HUD
 // panel like the others.
+import { NotificationSettings } from "@/features/alerts/NotificationSettings";
 import { ProfileSetting } from "./ProfileSetting";
 import { fromE6 } from "@gev/domain/program";
 import { useCallback, useEffect, useState } from "react";
@@ -142,6 +143,7 @@ export function AccountPanel({
       </Button>
 
       <ProfileSetting address={address} />
+      <NotificationSettings />
 
       {/* Trading session (spec 0016 AC-11 to AC-13): one approval, then popup free trades. */}
       <Section

@@ -20,6 +20,7 @@ import type { FeeRates } from "./quote";
 import { RelatedNews } from "./RelatedNews";
 import { TradeTicket } from "./TradeTicket";
 import type { MarketView, TradeIntent } from "./types";
+import { WatchButton } from "@/features/alerts/WatchButton";
 import { useChartEvents } from "./useChartEvents";
 import { useMarketTicks, type TickRange } from "./useMarketTicks";
 
@@ -167,6 +168,11 @@ export function MarketModal({
                 <MapPin size={14} /> <span className="hidden sm:inline">On the map</span>
               </button>
             )}
+            <WatchButton
+              marketId={market.marketId}
+              authenticated={connected}
+              onSignIn={onConnect}
+            />
             <button
               type="button"
               onClick={copyLink}

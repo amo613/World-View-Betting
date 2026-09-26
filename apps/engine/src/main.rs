@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 
 mod adsb_gate;
 mod agent;
+mod alerts;
 mod briefs;
 mod chain;
 mod cii;
@@ -95,6 +96,39 @@ fn build_registry() -> FeedRegistry {
     // The deterministic local source for the end-to-end loop with no network.
     registry.register(Arc::new(MockAdapter::new("mock")));
     registry
+}
+
+/// The alert delivery channels this configuration has (spec 0019 AC-23). Mismatched
+/// VAPID keys fail the startup: a half configured push is a mistake, not an option.
+fn alert_delivery(cfg: &EngineConfig, bus: Bus) -> alerts::deliver::Delivery {
+    let vapid = match (&cfg.vapid_public_key, &cfg.vapid_private_key) {
+        (Some(public), Some(private)) => {
+            match alerts::push::Vapid::new(private, public, &cfg.vapid_subject) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    eprintln!("engine startup: VAPID keys: {e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        (None, None) => None,
+        _ => {
+            eprintln!(
+                "engine startup: set both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY, or neither"
+            );
+            std::process::exit(1);
+        }
+    };
+    alerts::deliver::Delivery {
+        bus,
+        inbox_secret: cfg.admin_engine_secret.clone(),
+        vapid,
+        telegram: cfg
+            .telegram_bot_token
+            .clone()
+            .map(alerts::telegram::Telegram::new),
+        http: layers::http(),
+    }
 }
 
 /// The oracle's signing key (ORACLE_SIGNING_KEY), a key of its own: a resolution or
@@ -565,6 +599,11 @@ async fn run(cfg: EngineConfig) {
             // (AISStream now feeds the ships layer job below; one connection per key.)
             tokio::spawn(ingest::ws::binance(db.clone()));
             tokio::spawn(ingest::run(db.clone(), registry.clone(), 8));
+            // Alerts (spec 0019 AC-23 to AC-25): the inbox always, push and Telegram when set.
+            tokio::spawn(alerts::run(db.clone(), alert_delivery(&cfg, bus.clone())));
+            if let Some(token) = cfg.telegram_bot_token.clone() {
+                tokio::spawn(alerts::telegram::Telegram::new(token).run_links(db.clone()));
+            }
             // Map layer ingest (spec 0016 slice 5): quakes, conflict, news into the
             // layer tables with per job freshness, the per country instability index
             // from those rows (spec 0006 AC-10, display only), and history retention.

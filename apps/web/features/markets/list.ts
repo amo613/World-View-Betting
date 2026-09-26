@@ -155,6 +155,31 @@ export function listMarkets(
   });
 }
 
+/** "Near me" (spec 0019 AC-25): markets with a place within `km` of the viewer's
+ * location, nearest first. The location stays in the browser and is never stored. */
+export const NEAR_KM = 500;
+
+export function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const r = Math.PI / 180;
+  const h =
+    Math.sin(((bLat - aLat) * r) / 2) ** 2 +
+    Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(((bLon - aLon) * r) / 2) ** 2;
+  return 12_742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function nearMe(
+  markets: MarketView[],
+  at: { latitude: number; longitude: number },
+  km = NEAR_KM,
+): MarketView[] {
+  return markets
+    .filter((m) => typeof m.latitude === "number" && typeof m.longitude === "number")
+    .map((m) => ({ m, d: distanceKm(at.latitude, at.longitude, m.latitude!, m.longitude!) }))
+    .filter((x) => x.d <= km)
+    .sort((a, b) => a.d - b.d)
+    .map((x) => x.m);
+}
+
 /** "14h 22m", "1d 13h", "45m", or null once past. */
 export function timeLeft(until: number, now: number): string | null {
   const s = until - now;

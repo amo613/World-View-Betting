@@ -20,7 +20,15 @@ import { cn } from "@/lib/cn";
 
 /** A left column view (markets, layers) or a right panel section. */
 export type Nav =
-  "markets" | "layers" | "prices" | "portfolio" | "leaderboard" | "chat" | "account" | "admin";
+  | "markets"
+  | "layers"
+  | "prices"
+  | "portfolio"
+  | "leaderboard"
+  | "inbox"
+  | "chat"
+  | "account"
+  | "admin";
 
 const ITEMS: { id: Nav; label: string; icon: ReactNode }[] = [
   { id: "markets", label: "Markets", icon: <ChartLineUp size={20} /> },

@@ -2,6 +2,7 @@
 // server from features/creator/db.ts; a private or unknown wallet shows a notice.
 import type { Metadata } from "next";
 import { fromE6 } from "@gev/domain/program";
+import { FollowButton } from "@/features/alerts/FollowButton";
 import { disputeRate, readCreator } from "@/features/creator/db";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,9 @@ export default async function CreatorPage({ params }: { params: Promise<{ wallet
               </span>
               <h1 className="text-[22px] font-semibold">{p.handle ?? short(p.wallet)}</h1>
               <span className="break-all font-data text-[12px] text-content-muted">{p.wallet}</span>
+              <div className="mt-2">
+                <FollowButton wallet={p.wallet} />
+              </div>
             </header>
             <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {[

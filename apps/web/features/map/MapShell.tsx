@@ -51,6 +51,7 @@ import { nightPolygon } from "./terminator";
 import type { MapView } from "./url-state";
 import { resolveFusion, type ClickedFeature } from "./fusion";
 import { MapCard } from "./MapCard";
+import type { Shape } from "@/features/alerts/validate";
 import type { EventPreset } from "@/features/market-create/presets";
 import type { MarketDraftSubmission } from "@/features/market-create/types";
 import { GeoSearchBox } from "./GeoSearchBox";
@@ -108,6 +109,8 @@ interface MapShellProps {
   onRadio?: (lat: number, lon: number, label: string) => void;
   /** A resolvable feed's point opens its event template (spec 0019 AC-18). */
   onCreateEvent?: (preset: EventPreset) => void;
+  /** Watch an area (spec 0019 AC-25): the view as a rectangle, or a circle at a point. */
+  onWatchArea?: (shape: Shape) => void;
   /** Fly here whenever `key` changes (the market popup's "On the map"). */
   focus?: { lat: number; lon: number; key: number } | null;
   /** Pixels the left HUD covers on wide screens; the readouts sit beside it. */
@@ -285,6 +288,7 @@ export function MapShell({
   onCreateMarket,
   onRadio,
   onCreateEvent,
+  onWatchArea,
   focus = null,
   leftInset = 0,
   initialView = null,
@@ -924,6 +928,11 @@ export function MapShell({
             onCreateMarket={(sub) => onCreateMarket?.(sub)}
             onRadio={(lat, lon, label) => onRadio?.(lat, lon, label)}
             onCreateEvent={onCreateEvent}
+            onWatchPoint={
+              onWatchArea
+                ? (lat, lon) => onWatchArea({ kind: "circle", center: [lon, lat], radius_km: 300 })
+                : undefined
+            }
           />,
           popupNodeRef.current,
         )}
@@ -945,7 +954,29 @@ export function MapShell({
         )}
       </div>
       <GeoSearchBox onSelect={handleSearchSelect} />
-      <div className="pointer-events-none absolute bottom-10 right-2 z-10">
+      <div className="pointer-events-none absolute bottom-10 right-2 z-10 flex gap-1.5">
+        {onWatchArea && (
+          <button
+            type="button"
+            onClick={() => {
+              const b = mapRef.current?.getBounds();
+              if (!b) return;
+              const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+              onWatchArea({
+                kind: "rect",
+                bbox: [
+                  clamp(b.getWest(), -180, 180),
+                  clamp(b.getSouth(), -89, 89),
+                  clamp(b.getEast(), -180, 180),
+                  clamp(b.getNorth(), -89, 89),
+                ],
+              });
+            }}
+            className="hud-surface pointer-events-auto rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
+          >
+            Watch this view
+          </button>
+        )}
         <button
           type="button"
           onClick={() =>

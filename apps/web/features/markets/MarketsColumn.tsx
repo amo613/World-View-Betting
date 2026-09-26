@@ -12,6 +12,7 @@ import {
   SORTS,
   isTradable,
   listMarkets,
+  nearMe,
   type Bounds,
   type ListFilter,
   type ListSort,
@@ -42,6 +43,21 @@ export function MarketsColumn({
   const [filter, setFilter] = useState<ListFilter>("all");
   const [sort, setSort] = useState<ListSort>("busy");
   const [soonInView, setSoonInView] = useState(false);
+  // "Near me": the browser's location, asked on the click, kept only in memory.
+  const [near, setNear] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [nearNote, setNearNote] = useState<string | null>(null);
+  const toggleNear = () => {
+    if (near) return setNear(null);
+    if (!("geolocation" in navigator)) return setNearNote("This browser has no location.");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setNear({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+        setNearNote(null);
+      },
+      () => setNearNote("Location was not shared."),
+      { maximumAge: 600_000, timeout: 10_000 },
+    );
+  };
   const [now, setNow] = useState(nowSecs);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -61,10 +77,10 @@ export function MarketsColumn({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const shown = useMemo(
-    () => listMarkets(markets, query, filter, now, sort, soonInView ? bounds : null),
-    [markets, query, filter, now, sort, soonInView, bounds],
-  );
+  const shown = useMemo(() => {
+    const list = listMarkets(markets, query, filter, now, sort, soonInView ? bounds : null);
+    return near ? nearMe(list, near) : list;
+  }, [markets, query, filter, now, sort, soonInView, bounds, near]);
   const open = useMemo(() => markets.filter((m) => isTradable(m, now)).length, [markets, now]);
 
   return (
@@ -109,6 +125,20 @@ export function MarketsColumn({
             {f.label}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={near !== null}
+          onClick={toggleNear}
+          title="Markets within 500 km of you; your location stays in this browser"
+          className={cn(
+            "flex h-7 items-center rounded-control border px-2.5 text-[12px] transition-colors ease-station",
+            near
+              ? "border-primary text-content"
+              : "border-hairline text-content-muted hover:text-content",
+          )}
+        >
+          Near me
+        </button>
         {filter === "map" && bounds && (
           <button
             type="button"
@@ -126,6 +156,7 @@ export function MarketsColumn({
         )}
       </div>
 
+      {nearNote && <p className="font-data text-[11px] text-content-faint">{nearNote}</p>}
       <div role="group" aria-label="Sort markets" className="flex items-center gap-1">
         <span className="mr-1 font-data text-[10px] uppercase tracking-[0.08em] text-content-faint">
           Sort
