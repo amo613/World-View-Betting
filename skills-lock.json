@@ -73,6 +73,12 @@
       "skillPath": "skills/dry/SKILL.md",
       "computedHash": "149ae7a01fba8121a2031808acaccdd4f0b7a2f62577c8973cfb094427fa4fed"
     },
+    "implementing-web-application-logging-with-modsecurity": {
+      "source": "mukul975/anthropic-cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/implementing-web-application-logging-with-modsecurity/SKILL.md",
+      "computedHash": "a6778fd409038ed8724e47ae9f0627805d82d5b3b84a093cf18968994788e3b6"
+    },
     "karpathy-guidelines": {
       "source": "szkocot/andrej-karpathy-skills",
       "sourceType": "github",
@@ -157,6 +163,12 @@
       "skillPath": "SKILL.md",
       "computedHash": "5564722594e0170a21d38999f628588ccfca445cd89634af4c5a52d0d3e08c37"
     },
+    "redis-patterns": {
+      "source": "affaan-m/ecc",
+      "sourceType": "github",
+      "skillPath": "skills/redis-patterns/SKILL.md",
+      "computedHash": "d1f3d83a812af5cd451ecf57a8609e698ea3c4937b2e44c92af22cb5a0523611"
+    },
     "searxng-search": {
       "source": "ypares/agent-skills",
       "sourceType": "github",
@@ -192,6 +204,12 @@
       "sourceType": "github",
       "skillPath": "skills/turborepo/SKILL.md",
       "computedHash": "fb06bed05c194cc42f7292f996676254e25080aebaaed613ad3cb0591645e1b0"
+    },
+    "use-railway": {
+      "source": "railwayapp/railway-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/railway/skills/use-railway/SKILL.md",
+      "computedHash": "24635b383815572168d5b353e6829e19bf6df839e9db7ea79ecc440bf46d62b4"
     },
     "yagni": {
       "source": "jordancoin/codingskills",

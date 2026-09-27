@@ -31,6 +31,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 18 | DB first platform correction (from spec 0016) | Slice 0 | in-progress |
 | 19 | Parimutuel pool markets (from spec 0018) | Slice 9 | in-progress |
 | 20 | Event markets and optimistic resolution (from spec 0017) | Slice 9 | in-progress |
+| 21 | Information and engagement wave (from spec 0019) | Slice 10 | in-progress |
+| 22 | Platform protection and the NGINX edge (from spec 0020) | Slice 11 | in-progress |
 
 ## Foundations
 
@@ -337,12 +339,27 @@ Makes the map to market loop visible and richer: the resolution readout before t
    - [x] Phase E: larger pieces (AC-26 to AC-32)
 Spec [0019](../specs/0019-information-and-engagement-wave/index.md)
 
+## Slice 11: Protection and the edge (from spec 0020)
+
+### 22. Platform protection and the NGINX edge · in-progress · GA · from spec 0020
+One front door for the whole platform and our own protection instead of Arcjet: an NGINX edge with ModSecurity and the OWASP CRS as the only public entry, a shared Redis rate limiter per route class and per user (the map budget grows with the layer registry), strikes and bans with an admin Protection tab, the WebSocket limits and socket sign in spec 0012 asked for, and a cleaned up Railway setup. Everything starts in observe mode and switches to enforce only after a calibration with real heavy use. (basis: the engineer's request of 2026-09-26; the former Deferred item "Abuse protection (own)".)
+**Done when:** every AC of spec 0020 holds live on Railway, the load profile shows zero would block events for a heavy real session, each layer runs in enforce, and the engineer has clicked through.
+- [x] Design it (spec): spec 0020
+- [ ] Build it: /develop Platform protection and the NGINX edge
+   - [x] The thin thread in observe: protection core, `protect()` on one route, the edge on Railway next to the old domains, header chain proven live, first admin tab (AC-1, AC-2, AC-4, AC-12, AC-13, AC-17, AC-22, AC-23, AC-24, AC-25, AC-26)
+   - [x] Every route limited, shield and bans in observe: all classes and the map budget, Redis fallback, proxies, 429 client, CRS and own rules, forwarder, strikes, gate, full Protection tab (AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-14, AC-15, AC-16, AC-18, AC-19)
+   - [x] Realtime and edge hardening: socket limits, socket tickets and owner channels, edge limits with dry run, micro cache, logs, two instance run (AC-3, AC-5, AC-6, AC-7, AC-20, AC-21, AC-26)
+   - [ ] Verification and calibration: corpora, load profile, calibration session, live acceptance (AC-8, AC-26, AC-27, AC-28)
+   - [ ] Cut over, clean up, enforce: redirect and private engine, Railway file and orphan volumes, layer by layer to enforce (AC-1, AC-2, AC-5, AC-8, AC-9, AC-10, AC-17, AC-20, AC-22, AC-24, AC-28)
+- [ ] Verify it: /check verify Platform protection and the NGINX edge
+- [ ] Test it: /test Platform protection and the NGINX edge
+- [ ] Review it (fresh model): /check review Platform protection and the NGINX edge
+- [ ] Document it: /document Platform protection and the NGINX edge
+Spec [0020](../specs/0020-platform-protection-edge/index.md)
+
 ## Deferred
 Out of scope for this build pass, kept so the plan stays honest.
 - **Analytics and error monitoring**: measure active bettors, volume and markets, and catch errors · needs a decision
-- **Public API and MCP server**: let others read market and event data, with our own rate limiting and shield · needs a decision
-- **Abuse protection (own)**: our own rate limiting, shield, and IP protection from the start, informed by Arcjet's public docs but not using Arcjet itself (its hosted tier is very rate limited); even the faucet uses our own Postgres based limiter · needs a decision
-- **Multi language and RTL**: interface beyond English · needs a decision
 - **Marketing site and SEO**: public landing, metadata and social cards · needs a decision
 - **Mainnet migration**: turn fees on, plus KYC, geoblocking and age gating · needs a decision · GA
 - **Mobile and PWA**: installable app for global reach · needs a decision

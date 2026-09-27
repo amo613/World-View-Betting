@@ -1,0 +1,87 @@
+# docker-compose.yml  —  nginx (as the front door) + a frontend + a backend,
+# with automatic HTTPS via certbot (webroot method). See references/tls-certbot.md
+# and references/docker-dns.md. Replace image/build values and REPLACE_DOMAIN.
+#
+# Key correctness choices baked in:
+#  - backend/admin use `expose`, NOT `ports` — not reachable from the internet.
+#  - nginx image tag is PINNED (elegant syntax + reproducible builds).
+#  - depends_on uses service_healthy to avoid startup 502s.
+#  - certbot renews on a loop (webroot); nginx reloads on a loop to pick up renewals.
+#  - cert files + webroot + cache live on volumes so they survive recreation.
+
+services:
+  nginx:
+    image: nginx:1.29-alpine          # pin a specific recent tag, never `latest`
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro       # your server blocks
+      - ./nginx/snippets:/etc/nginx/snippets:ro   # the include snippets
+      - ./certbot/conf:/etc/letsencrypt:ro        # certs (read-only for nginx)
+      - ./certbot/www:/var/www/certbot:ro         # ACME challenge webroot
+      - nginx_cache:/var/cache/nginx              # proxy cache (if used)
+    depends_on:
+      backend:
+        condition: service_healthy
+      web:
+        condition: service_started
+    networks: [appnet]
+    # Reload every 6h so renewed certs are picked up without a restart:
+    command: >
+      /bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'
+
+  web:
+    build: ./frontend                 # or image: your-frontend:tag
+    restart: unless-stopped
+    expose:
+      - "3000"                        # internal only — nginx reaches it by name
+    networks: [appnet]
+
+  backend:
+    build: ./backend                  # or image: your-backend:tag
+    restart: unless-stopped
+    expose:
+      - "3001"                        # internal only
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    networks: [appnet]
+
+  # Admin UI example — NEVER publish this. Internal + auth only.
+  # admin:
+  #   image: mongo-express
+  #   restart: unless-stopped
+  #   expose: ["8081"]
+  #   environment:
+  #     ME_CONFIG_SITE_BASEURL: /admin/     # so it works under the /admin path
+  #   networks: [appnet]
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    # Attempt renewal every 12h (no-op until a cert is within 30 days of expiry):
+    entrypoint: >
+      /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done'
+
+networks:
+  appnet:
+
+volumes:
+  nginx_cache:
+
+# ---- First-time cert issuance (before this compose can serve HTTPS) ----
+# nginx won't start with a config that references a cert that doesn't exist yet.
+# Use scripts/cert-bootstrap.sh, OR issue once manually with an HTTP-only nginx up:
+#   docker compose run --rm --entrypoint "\
+#     certbot certonly --webroot -w /var/www/certbot \
+#     -d REPLACE_DOMAIN -d www.REPLACE_DOMAIN \
+#     --email you@example.com --agree-tos --no-eff-email" certbot
+# then bring in the HTTPS server block and `docker compose up -d`.

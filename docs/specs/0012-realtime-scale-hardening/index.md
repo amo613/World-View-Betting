@@ -194,6 +194,7 @@ Ordered as a Tracer Bullet: a thin thread through every layer first (one market,
 - [ ] Tune the RPC lane budget, the conflation window, the connection limits, and the per lane caps against real devnet load.
 - [ ] Pick the map tile zoom (or an H3 resolution) per layer for the `map:{layer}:{tile}` channels, and the reconciliation sweep cadence, against real map and trade load.
 - [ ] Self hosted nginx or a cloud load balancer is deferred; the app is proxy ready so it is config, not a rewrite. A local `nginx-setup.skill` (in the engineer's Downloads) documents the nginx config for that step.
+- [ ] Decided in [spec 0020](../0020-platform-protection-edge/index.md) (2026-09-26): the NGINX edge, and the AC-8 socket limits and AC-9 socket sign in (through a socket ticket) are built there.
 - [ ] `AGENTS.md` does not exist yet (created by /audit for feature 2); record the `axum-web-framework` and `solana-dev` skills that shape this feature there when it lands.
 
 ## Rationale
