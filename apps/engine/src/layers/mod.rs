@@ -267,15 +267,16 @@ pub const GPS_JAM: LayerSpec = LayerSpec {
     retention_secs: D,
     replace_set: false,
 };
-// OSINT channels (spec 0019 AC-22): a day of posts, kept a week for the judge.
+// OSINT events (spec 0021): the osint module's publish pass replaces the layer every
+// minute with the events active in the last 7 days (the time filter narrows it).
 pub const OSINT: LayerSpec = LayerSpec {
     job: "osint",
     layer: "osint",
     source: "telegram",
-    interval_secs: 900,
-    window_secs: D,
+    interval_secs: 60,
+    window_secs: 7 * D,
     retention_secs: 7 * D,
-    replace_set: false,
+    replace_set: true,
 };
 pub const AIRQUALITY: LayerSpec = LayerSpec {
     job: "airquality",
@@ -534,7 +535,6 @@ pub fn spawn_all(
     ));
     job!(GROUND_STOPS, crate::sources::ground_stops::fetch_layer);
     job!(GPS_JAM, gps_jam::fetch_layer);
-    job!(OSINT, crate::sources::osint::fetch_layer);
     job!(AIRQUALITY, |c, _db| airquality::fetch(c));
     job!(SATELLITES, |c, _db| satellites::fetch(c));
     job!(CAMERAS, |c, _db| cameras::fetch(c));

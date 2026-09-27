@@ -14,6 +14,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Confirm",
   danger = false,
+  defaultReason = "",
   onConfirm,
 }: {
   trigger: ReactNode;
@@ -21,10 +22,12 @@ export function ConfirmDialog({
   description?: string;
   confirmLabel?: string;
   danger?: boolean;
+  /** A reason already filled in (the admin may change it). */
+  defaultReason?: string;
   onConfirm: (reason: string) => Promise<void> | void;
 }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(defaultReason);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +38,7 @@ export function ConfirmDialog({
     try {
       await onConfirm(reason.trim());
       setOpen(false);
-      setReason("");
+      setReason(defaultReason);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Action failed");
     } finally {

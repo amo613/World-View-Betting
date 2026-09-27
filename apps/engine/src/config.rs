@@ -53,6 +53,11 @@ pub struct EngineConfig {
     pub congress_gov_api_key: String,
     /// Spec 0020 AC-21, required: signs socket tickets (`current,next` in a rotation).
     pub socket_ticket_secret: String,
+    /// Spec 0021, required: the OSINT analyst model (`openai/gpt-6-luna`).
+    pub osint_model: String,
+    /// OSINT_BUDGET_DAILY_USD (spec 0021 AC-18): the OSINT spend cap per UTC day,
+    /// kept apart from the agent's budget.
+    pub osint_budget_daily_usd: f64,
     /// Optional: without them their adapters report `planned` and stay off.
     pub parallel_api_key: Option<String>,
     pub bundestag_dip_api_key: Option<String>,
@@ -120,6 +125,9 @@ impl EngineConfig {
         let openrouter_api_key = required("OPENROUTER_API_KEY");
         let congress_gov_api_key = required("CONGRESS_GOV_API_KEY");
         let socket_ticket_secret = required("SOCKET_TICKET_SECRET");
+        let osint_model = required("OSINT_MODEL");
+        // Spec 0021: the OSINT cursors, queue and locks live in Redis, so it is required.
+        let redis_url = required("REDIS_URL");
         // The database is the Railway Postgres only (spec 0016 AC-6): resolved
         // like packages/db/src/env.ts, a localhost URL is refused.
         let database_url = match resolve_database_url(&val) {
@@ -165,7 +173,7 @@ impl EngineConfig {
             oracle_secret_key,
             program_id,
             database_url,
-            redis_url: val("REDIS_URL"),
+            redis_url: Some(redis_url),
             openrouter_api_key,
             openrouter_model: val("OPENROUTER_MODEL")
                 .unwrap_or_else(|| "openai/gpt-4o-mini".into()),
@@ -190,6 +198,11 @@ impl EngineConfig {
                 .collect(),
             congress_gov_api_key,
             socket_ticket_secret,
+            osint_model,
+            osint_budget_daily_usd: val("OSINT_BUDGET_DAILY_USD")
+                .and_then(|s| s.parse().ok())
+                .filter(|v: &f64| v.is_finite() && *v >= 0.0)
+                .unwrap_or(2.0),
             parallel_api_key: val("PARALLEL_API_KEY"),
             bundestag_dip_api_key: val("BUNDESTAG_DIP_API_KEY"),
             ucdp_api_key: val("UCDP_API_KEY"),
@@ -320,6 +333,8 @@ mod tests {
         m.insert("CONGRESS_GOV_API_KEY".into(), "k".into());
         m.insert("SOCKET_TICKET_SECRET".into(), "t".into());
         m.insert("OPENROUTER_API_KEY".into(), "o".into());
+        m.insert("OSINT_MODEL".into(), "openai/gpt-6-luna".into());
+        m.insert("REDIS_URL".into(), "redis://127.0.0.1:6379".into());
         m.insert(
             "RAILWAY_DATABASE_PUBLIC_URL".into(),
             "postgresql://postgres:p%40ss@altaria.proxy.rlwy.net:21886/railway".into(),
@@ -338,6 +353,8 @@ mod tests {
             "CONGRESS_GOV_API_KEY",
             "OPENROUTER_API_KEY",
             "SOCKET_TICKET_SECRET",
+            "OSINT_MODEL",
+            "REDIS_URL",
         ] {
             let mut m = base(&[]);
             m.remove(var);
@@ -364,6 +381,10 @@ mod tests {
             (5.0, 300, 90)
         );
         assert_eq!(c.factory_ai_max_per_day, 10);
+        assert_eq!(
+            (c.osint_model.as_str(), c.osint_budget_daily_usd),
+            ("openai/gpt-6-luna", 2.0)
+        );
     }
 
     #[test]
@@ -440,7 +461,7 @@ mod tests {
         assert_eq!(c.keeper_secret_key.len(), 64);
         assert_eq!(c.max_attempts, 6); // default
         assert_eq!(c.poll_interval_secs, 15);
-        assert!(c.redis_url.is_none());
+        assert_eq!(c.redis_url.as_deref(), Some("redis://127.0.0.1:6379"));
         assert!(c.admin_engine_secret.is_none()); // default-deny: no secret configured
     }
 

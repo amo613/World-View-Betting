@@ -20,6 +20,7 @@ const LABELS: Record<AreaLayer, string> = {
   gps_jam: "GPS interference",
   launches: "Rocket launches",
   sanctions: "Sanctions",
+  osint: "Confirmed OSINT events",
 };
 
 export function WatchAreaDialog({

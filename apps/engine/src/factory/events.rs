@@ -245,7 +245,8 @@ fn weight(source: &str) -> f64 {
         // Breaking events (spec 0019 AC-26) come first.
         "breaking" => 10.0,
         "calendar" => 1.0,
-        "polymarket" | "kalshi" => 0.9,
+        // Confirmed OSINT events (spec 0021 AC-14) weigh like the market sources.
+        "polymarket" | "kalshi" | "osint" => 0.9,
         _ => 0.8,
     }
 }
@@ -596,10 +597,16 @@ pub async fn run_once(
     let mut seeds = Vec::new();
     for r in &rows {
         let source: String = r.get(1);
-        let Some(src) = ["news", "polymarket", "kalshi", "calendar", "breaking"]
-            .into_iter()
-            .find(|s| *s == source)
-        else {
+        let Some(src) = [
+            "news",
+            "polymarket",
+            "kalshi",
+            "calendar",
+            "breaking",
+            "osint",
+        ]
+        .into_iter()
+        .find(|s| *s == source) else {
             continue;
         };
         if breaking_only && src != "breaking" {
@@ -1131,6 +1138,16 @@ mod tests {
         // Rounds of calendar, kalshi, polymarket, news; equal scores by reference.
         assert_eq!(order, vec!["c1", "k1", "p1", "n1", "c2", "p2", "c3"]);
         assert_eq!(rank(ranked.clone()), ranked);
+    }
+
+    #[test]
+    fn osint_seeds_rank_ahead_of_news_like_the_market_sources() {
+        let ranked = rank(vec![
+            seed("news", "n1", "a", 3.0),
+            seed("osint", "o1", "osint:4", 0.8),
+        ]);
+        let order: Vec<&str> = ranked.iter().map(|s| s.title.as_str()).collect();
+        assert_eq!(order, vec!["o1", "n1"]);
     }
 
     #[test]

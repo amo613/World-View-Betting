@@ -4,6 +4,7 @@
 import { MARKET_STATUS, RESOLUTION_MODE, fromE6 } from "@gev/domain/program";
 import { pricesOf } from "@/features/markets/list";
 import type { MarketView } from "@/features/trade/types";
+import { OSINT_CATEGORIES, OSINT_STATUSES } from "@/features/osint/types";
 
 export interface PublicMarket {
   id: string;
@@ -110,6 +111,20 @@ export const MCP_TOOLS = [
       type: "object",
       properties: { iso: { type: "string", description: "ISO 3166 alpha-2 code" } },
       required: ["iso"],
+    },
+  },
+  {
+    name: "list_osint_events",
+    description:
+      "Events reported by public Telegram channels, newest activity first: English and German title and summary, status (claim, confirmed, contradicted), disputed, score, importance, camps, place and up to 5 source links. Partisan sources; only confirmed events are corroborated.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        category: { type: "string", enum: OSINT_CATEGORIES },
+        status: { type: "string", enum: OSINT_STATUSES },
+        country: { type: "string", description: "ISO 3166 alpha-2 code" },
+        limit: { type: "integer", minimum: 1, maximum: 100 },
+      },
     },
   },
 ] as const;

@@ -24,6 +24,12 @@ describe("url state", () => {
     });
   });
 
+  it("reads the News section and an OSINT event link (spec 0021)", () => {
+    expect(readUrlState("?nav=news&osint=42")).toEqual({ nav: "news", osint: "42" });
+    expect(readUrlState("?osint=4x2")).toEqual({});
+    expect(writeUrlState({ nav: "news" })).toBe("?nav=news");
+  });
+
   it("drops what it does not know and keeps an empty layer list", () => {
     expect(
       readUrlState("?market=abc&country=Germany&nav=admin&layers=conflict,nope,&view=200,0,3"),

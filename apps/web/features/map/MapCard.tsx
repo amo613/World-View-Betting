@@ -23,6 +23,7 @@ import { layerById } from "./registry";
 import { TRAIL_MINUTES } from "./track";
 import { ModeBadge } from "@/features/markets/ModeBadge";
 import { backgroundFetch } from "@/features/protection/backoff";
+import { OsintCard } from "@/features/osint/OsintCard";
 
 export interface MapCardProps {
   feature: ClickedFeature;
@@ -229,6 +230,8 @@ export function MapCard({
           ))}
         </dl>
       )}
+
+      {feature.layerId === "osint" && <OsintCard meta={meta} />}
 
       {feature.layerId === "quotes" && (
         <div className="rounded-panel border border-hairline bg-surface p-2">

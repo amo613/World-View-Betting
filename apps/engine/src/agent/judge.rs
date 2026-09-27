@@ -113,7 +113,7 @@ pub fn accept(
     }
     // An OSINT channel post never decides alone (spec 0019 AC-22): at least one cited
     // item must be something else, and that one must be dated inside the window.
-    let decisive = |i: &Item| i.domain != crate::sources::osint::DOMAIN;
+    let decisive = |i: &Item| i.domain != crate::osint::DOMAIN;
     if !items.iter().any(|i| cited.contains(&i.id) && decisive(i)) {
         return Err((
             "not_yet",
@@ -260,21 +260,23 @@ async fn gather(
 }
 
 /// OSINT posts that match the market's query, stored as evidence the judge may cite
-/// beside other items (spec 0019 AC-22); at most a few per pass.
+/// beside other items (spec 0021 AC-9): posts of confirmed events first, then by the
+/// channel's trust; the original text with its English translation. The event's status
+/// is read live when the items are built, never frozen here. At most a few per pass.
 async fn gather_osint(db: &Db, om: &OptimisticMarket, query: &str) -> anyhow::Result<()> {
-    use crate::sources::osint;
-    let words = osint::words(query);
-    if words.is_empty() {
+    use crate::osint::{words, DOMAIN};
+    let query_words = words::words(query);
+    if query_words.is_empty() {
         return Ok(());
     }
     let (start, end) = om.window().unwrap_or((0, 4_102_444_800));
     let rows = db
         .client()
         .query(
-            "SELECT props->>'text', props->>'url', props->>'channel', props->>'bloc', (observed_at AT TIME ZONE 'UTC')::date \
-             FROM map_events_latest WHERE layer = 'osint' \
-               AND observed_at >= to_timestamp($1::float8) AND observed_at <= to_timestamp($2::float8) \
-             ORDER BY observed_at DESC LIMIT 400",
+            "SELECT p.id, p.text, coalesce(p.text_en, ''), c.handle, c.bloc, c.trust::float8, (p.posted_at AT TIME ZONE 'UTC')::date, p.tg_post_id \
+             FROM osint_posts p JOIN osint_channels c ON c.id = p.channel_id LEFT JOIN osint_events e ON e.id = p.event_id \
+             WHERE p.posted_at >= to_timestamp($1::float8) AND p.posted_at <= to_timestamp($2::float8) \
+             ORDER BY (e.status = 'confirmed') DESC NULLS LAST, c.trust DESC, p.posted_at DESC LIMIT 400",
             &[&(start as f64), &(end as f64)],
         )
         .await?;
@@ -283,31 +285,33 @@ async fn gather_osint(db: &Db, om: &OptimisticMarket, query: &str) -> anyhow::Re
         if taken >= OSINT_PER_PASS {
             break;
         }
-        let (Some(text), Some(url)) =
-            (r.get::<_, Option<String>>(0), r.get::<_, Option<String>>(1))
-        else {
-            continue;
+        let (id, original, english): (i64, String, String) = (r.get(0), r.get(1), r.get(2));
+        let matched = if english.is_empty() {
+            &original
+        } else {
+            &english
         };
-        if !osint::matches(&text, &words) {
+        if !words::matches(matched, &query_words, 2) {
             continue;
         }
-        let channel: Option<String> = r.get(2);
-        let bloc: Option<String> = r.get(3);
-        let day: NaiveDate = r.get(4);
-        let title = format!(
-            "OSINT channel @{} ({}), never decisive alone",
-            channel.unwrap_or_default(),
-            bloc.unwrap_or_default()
-        );
-        let excerpt: String = text.chars().take(280).collect();
+        let (handle, bloc, trust): (String, String, f64) = (r.get(3), r.get(4), r.get(5));
+        let day: NaiveDate = r.get(6);
+        let url = format!("https://t.me/{handle}/{}", r.get::<_, i64>(7));
+        let title = format!("OSINT @{handle} ({bloc}, trust {trust:.2}), never decisive alone");
+        let text = if english.is_empty() {
+            original.clone()
+        } else {
+            format!("{original}\n\nEnglish: {english}")
+        };
+        let excerpt: String = matched.chars().take(280).collect();
         let n = db
             .client()
             .execute(
                 "INSERT INTO evidence (market_id, origin, url, registrable_domain, source_kind, fetched_at, http_status, content_sha256, content_gz, title, \
                                        event_date_detected, excerpt, review_status, external_ref) \
-                 VALUES ($1, 'feed', $2, $3, 'web_page', now(), 200, $4, $5, $6, $7, $8, 'checked', $2) \
+                 VALUES ($1, 'feed', $2, $3, 'web_page', now(), 200, $4, $5, $6, $7, $8, 'checked', $9) \
                  ON CONFLICT (market_id, external_ref) WHERE external_ref IS NOT NULL DO NOTHING",
-                &[&om.db_id, &url, &osint::DOMAIN, &hex(&digest(text.as_bytes())), &gzip_capped(&text), &title, &day, &excerpt],
+                &[&om.db_id, &url, &DOMAIN, &hex(&digest(text.as_bytes())), &gzip_capped(&text), &title, &day, &excerpt, &format!("osint:{id}")],
             )
             .await?;
         taken += n as usize;
@@ -320,11 +324,16 @@ async fn items(db: &Db, market_db_id: i64) -> anyhow::Result<Vec<Item>> {
     let rows = db
         .client()
         .query(
-            "SELECT id, origin::text, coalesce(url, ''), coalesce(registrable_domain, ''), event_date_detected, coalesce(title, ''), content_gz, content_sha256 \
-             FROM evidence WHERE market_id = $1 AND source_kind = 'web_page' AND content_gz IS NOT NULL \
-               AND (origin = 'agent' OR (origin = 'user_hint' AND review_status IN ('checked', 'used')) \
-                    OR (origin = 'feed' AND registrable_domain = 't.me')) \
-             ORDER BY event_date_detected DESC NULLS LAST, id DESC LIMIT $2",
+            "SELECT ev.id, ev.origin::text, coalesce(ev.url, ''), coalesce(ev.registrable_domain, ''), ev.event_date_detected, coalesce(ev.title, ''), \
+                    ev.content_gz, ev.content_sha256, \
+                    CASE WHEN ev.external_ref LIKE 'osint:%' THEN coalesce(oe.status::text, 'expired') END \
+             FROM evidence ev \
+             LEFT JOIN osint_posts op ON ev.external_ref LIKE 'osint:%' AND op.id::text = substring(ev.external_ref from 7) \
+             LEFT JOIN osint_events oe ON oe.id = op.event_id \
+             WHERE ev.market_id = $1 AND ev.source_kind = 'web_page' AND ev.content_gz IS NOT NULL \
+               AND (ev.origin = 'agent' OR (ev.origin = 'user_hint' AND ev.review_status IN ('checked', 'used')) \
+                    OR (ev.origin = 'feed' AND ev.registrable_domain = 't.me')) \
+             ORDER BY ev.event_date_detected DESC NULLS LAST, ev.id DESC LIMIT $2",
             &[&market_db_id, &(MAX_ITEMS as i64)],
         )
         .await?;
@@ -338,13 +347,19 @@ async fn items(db: &Db, market_db_id: i64) -> anyhow::Result<Vec<Item>> {
                 &mut text,
             )
             .ok()?;
+            // An OSINT item shows its event's status as it is now (spec 0021 AC-9).
+            let status: Option<String> = r.get(8);
+            let title: String = r.get(5);
             Some(Item {
                 id: r.get(0),
                 origin: r.get(1),
                 url: r.get(2),
                 domain: r.get(3),
                 date: r.get(4),
-                title: r.get(5),
+                title: match status {
+                    Some(s) => format!("{title}, event {s}"),
+                    None => title,
+                },
                 text: text.chars().take(TEXT_PER_ITEM).collect(),
                 digest: from_hex32(&r.get::<_, Option<String>>(7).unwrap_or_default())?,
             })

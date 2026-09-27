@@ -17,6 +17,8 @@ export const GET = protect("public_api", () => {
       "GET /api/public/v1/markets/{id}": "one market",
       "GET /api/public/v1/layers/{layer}?bbox=w,s,e,n&limit=": "a map layer's current points",
       "GET /api/public/v1/countries/{iso}": "a country's brief",
+      "GET /api/public/v1/osint/events?category=&camp=&status=&minScore=&minImportance=&country=&sinceHours=&limit=&before=":
+        "events from public Telegram channels with their status, score and source links",
       "POST /api/mcp": "the same reads as MCP tools (JSON-RPC 2.0)",
       "GET /embed/market/{id}": "an embeddable market card",
     },

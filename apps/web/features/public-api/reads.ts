@@ -39,13 +39,23 @@ export async function publicLayer(layer: string, bbox: number[] | null, limit = 
       where layer = ${config.id} and (expires_at is null or expires_at > now())
         and latitude between ${s} and ${n} and longitude between ${w} and ${e}
       order by observed_at desc limit ${Math.min(Math.max(limit, 1), 500)}`)
-  ).rows as { observedAt: string | number }[];
+  ).rows as { observedAt: string | number; props: unknown }[];
   return {
     layer: config.id,
     label: config.label,
     attribution: config.source.attribution ?? null,
-    points: rows.map((r) => ({ ...r, observedAt: Number(r.observedAt) })),
+    points: rows.map((r) => ({
+      ...r,
+      observedAt: Number(r.observedAt),
+      // Post text never leaves through the public API (spec 0021 AC-16).
+      ...(config.id === "osint" ? { props: withoutText(r.props) } : {}),
+    })),
   };
+}
+
+function withoutText(props: unknown): unknown {
+  if (!props || typeof props !== "object") return props;
+  return Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text"));
 }
 
 export async function publicCountry(iso: string) {

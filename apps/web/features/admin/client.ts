@@ -6,9 +6,10 @@ export async function postAdminAction(
   path: string,
   reason: string,
   extra?: Record<string, unknown>,
+  method: "POST" | "PATCH" = "POST",
 ): Promise<unknown> {
   const res = await fetch(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ reason, confirm: true, ...extra }),
   });

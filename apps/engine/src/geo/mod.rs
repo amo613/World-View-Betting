@@ -40,6 +40,9 @@ struct Country {
     bbox: [f64; 4],           // min lon, min lat, max lon, max lat
     polygons: Vec<Vec<Ring>>, // polygon = outer ring then holes
     facts: CountryFacts,
+    /// Natural Earth's label point (LABEL_X, LABEL_Y): inside the country's main
+    /// land, unlike the bounding box middle (Russia's lies in the Norwegian Sea).
+    label: Option<(f64, f64)>,
 }
 
 fn str_prop(props: &Value, key: &str) -> Option<String> {
@@ -178,6 +181,13 @@ impl Countries {
                 continue;
             }
             let bbox = bbox_of(&polygons);
+            let label = match (
+                props.get("LABEL_X").and_then(Value::as_f64),
+                props.get("LABEL_Y").and_then(Value::as_f64),
+            ) {
+                (Some(x), Some(y)) => Some((x, y)),
+                _ => None,
+            };
             let facts = CountryFacts {
                 iso: iso.clone(),
                 name: name.clone(),
@@ -211,6 +221,7 @@ impl Countries {
                 bbox,
                 polygons,
                 facts,
+                label,
             });
         }
         Self { list }
@@ -286,6 +297,20 @@ impl Countries {
             .iter()
             .find(|c| c.iso == iso)
             .map(|c| ((c.bbox[0] + c.bbox[2]) / 2.0, (c.bbox[1] + c.bbox[3]) / 2.0))
+    }
+
+    /// Where a map point for "somewhere in this country" goes (spec 0021 AC-5): the
+    /// label point, else the bounding box centre.
+    pub fn label_of(&self, iso: &str) -> Option<(f64, f64)> {
+        let c = self.list.iter().find(|c| c.iso == iso)?;
+        c.label.or_else(|| self.center_of(iso))
+    }
+
+    /// Every lower case name a text may use for a country (the words `iso_named` matches).
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.list
+            .iter()
+            .flat_map(|c| c.names.iter().map(String::as_str))
     }
 
     pub fn isos(&self) -> impl Iterator<Item = &str> {
@@ -421,5 +446,19 @@ mod tests {
         assert_eq!(c.country_of(-30.0, 40.0), None); // mid Atlantic
         assert_eq!(c.name_of("NE"), Some("Niger"));
         assert_eq!(c.name_of("NG"), Some("Nigeria"));
+    }
+
+    #[test]
+    fn a_country_point_is_its_label_point_not_the_bounding_box_middle() {
+        let c = countries();
+        // Russia's box spans the antimeridian: its middle lies in the Norwegian Sea.
+        let (bx, _) = c.center_of("RU").unwrap();
+        assert!(bx.abs() < 5.0);
+        let (lx, ly) = c.label_of("RU").unwrap();
+        assert!(
+            (30.0..60.0).contains(&lx) && (50.0..65.0).contains(&ly),
+            "{lx},{ly}"
+        );
+        assert!(c.names().any(|n| n == "ukraine"));
     }
 }

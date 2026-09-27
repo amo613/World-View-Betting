@@ -2,9 +2,13 @@
 // Bottom news ticker (news is first class, spec 0003 AC-7): a live scrolling strip
 // of real world headlines from the same free RSS sources the map's news layer
 // uses (/api/map/news). Self-fetching so every screen shows news; refreshes on an
-// interval. Falls back to a quiet label if the feed is briefly empty.
+// interval. Falls back to a quiet label if the feed is briefly empty. Confirmed OSINT
+// events join after every 3 headlines, at most 5 a loop (spec 0021 AC-12).
 import { useEffect, useMemo, useState } from "react";
 import { backgroundFetch } from "@/features/protection/backoff";
+import { useT } from "@/features/i18n/useT";
+import { TICKER_QUERY, interleave, osintLine } from "@/features/osint/ticker";
+import type { OsintEvent } from "@/features/osint/types";
 
 interface NewsPoint {
   name: string;
@@ -15,6 +19,8 @@ const REFRESH_MS = 5 * 60_000;
 
 export function NewsTicker({ items }: { items?: string[] }) {
   const [headlines, setHeadlines] = useState<string[]>([]);
+  const [osint, setOsint] = useState<OsintEvent[]>([]);
+  const { lang } = useT();
 
   useEffect(() => {
     if (items && items.length) return; // caller-provided items win
@@ -33,6 +39,10 @@ export function NewsTicker({ items }: { items?: string[] }) {
           setHeadlines(lines);
         })
         .catch(() => {});
+      backgroundFetch(TICKER_QUERY)
+        .then((r) => (r.ok ? (r.json() as Promise<{ events?: OsintEvent[] }>) : null))
+        .then((j) => ok && j?.events && setOsint(j.events))
+        .catch(() => {});
     };
     load();
     const t = setInterval(load, REFRESH_MS);
@@ -42,7 +52,16 @@ export function NewsTicker({ items }: { items?: string[] }) {
     };
   }, [items]);
 
-  const lines = items && items.length ? items : headlines;
+  const lines = useMemo(
+    () =>
+      items && items.length
+        ? items
+        : interleave(
+            headlines,
+            osint.map((e) => osintLine(e, lang)),
+          ),
+    [items, headlines, osint, lang],
+  );
   const track = useMemo(() => (lines.length ? [...lines, ...lines] : []), [lines]);
 
   return (

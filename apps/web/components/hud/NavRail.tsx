@@ -9,6 +9,7 @@ import {
   Globe,
   ListBullets,
   MapTrifold,
+  Newspaper,
   Shield,
   Stack,
   TrendUp,
@@ -29,6 +30,7 @@ export type Nav =
   | "portfolio"
   | "leaderboard"
   | "analysis"
+  | "news"
   | "inbox"
   | "chat"
   | "account"
@@ -41,6 +43,7 @@ const ITEMS: { id: Nav; icon: ReactNode }[] = [
   { id: "portfolio", icon: <ListBullets size={20} /> },
   { id: "leaderboard", icon: <Trophy size={20} /> },
   { id: "analysis", icon: <Pulse size={20} /> },
+  { id: "news", icon: <Newspaper size={20} /> },
   { id: "chat", icon: <ChatCircle size={20} /> },
   { id: "account", icon: <User size={20} /> },
 ];

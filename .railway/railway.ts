@@ -121,6 +121,9 @@ export default defineRailway(() => {
       MARKET_PROGRAM_ID: "2ZEq8L6JRFbgKbiLHM9cBPPjCuBEC5yBbeTt1F4ti8t9",
       AGENT_MODEL: "anthropic/claude-sonnet-5",
       AGENT_COST_BUDGET_DAILY: "5",
+      // Spec 0021: the OSINT analyst and its own daily cap in USD.
+      OSINT_MODEL: "openai/gpt-6-luna",
+      OSINT_BUDGET_DAILY_USD: "2",
       FACTORY_AI_MAX_PER_DAY: "10",
       RUST_LOG: "info",
       HELIUS_KEEPER_WRITE_RPC_URL: preserve(),

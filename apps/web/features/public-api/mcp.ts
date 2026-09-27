@@ -1,5 +1,6 @@
 // The MCP server (spec 0019 AC-30): JSON-RPC 2.0 over one HTTP POST, stateless, the
 // public reads as tools. `handle` is the protocol, pure apart from the injected reads.
+import { parseEventFilter, type EventFilter } from "@/features/osint/filter";
 import { MCP_TOOLS } from "./shape";
 
 export const PROTOCOL_VERSION = "2025-06-18";
@@ -9,6 +10,7 @@ export interface Reads {
   market: (id: string) => Promise<unknown>;
   layer: (layer: string, bbox: number[] | null, limit: number) => Promise<unknown>;
   country: (iso: string) => Promise<unknown>;
+  osintEvents: (filter: EventFilter) => Promise<unknown>;
 }
 
 type Id = string | number | null;
@@ -69,6 +71,17 @@ export async function handle(msg: Request, reads: Reads): Promise<object | null>
         case "get_country_brief":
           data = typeof args.iso === "string" ? await reads.country(args.iso) : null;
           break;
+        case "list_osint_events": {
+          const f = parseEventFilter({
+            category: args.category,
+            status: args.status,
+            country: args.country,
+            limit: args.limit,
+          });
+          if (!f.ok) return failure(id, -32602, f.error);
+          data = await reads.osintEvents(f.value);
+          break;
+        }
         default:
           return failure(id, -32602, `unknown tool ${String(name)}`);
       }

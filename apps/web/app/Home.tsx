@@ -17,6 +17,8 @@ import { MarketsColumn } from "@/features/markets/MarketsColumn";
 import { pricesOf } from "@/features/markets/list";
 import type { EventPreset } from "@/features/market-create/presets";
 import { AnalysisPanel } from "@/features/analysis/AnalysisPanel";
+import { NewsPanel } from "@/features/osint/NewsPanel";
+import type { OsintEvent } from "@/features/osint/types";
 import { Timebar } from "@/features/map/Timebar";
 import { PLAYBACK_SECS, type TimeWindow } from "@/features/map/timeline";
 import { InboxPanel } from "@/features/alerts/InboxPanel";
@@ -106,6 +108,9 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [left, setLeft] = useState<Left>("markets");
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ lat: number; lon: number; key: number } | null>(null);
+  // The News panel's tab and the OSINT event last shown (spec 0021 AC-11).
+  const [newsTab, setNewsTab] = useState<"news" | "osint">("news");
+  const [osintShown, setOsintShown] = useState<string | null>(null);
   // The country brief (spec 0016 AC-14): the only map click that opens the side panel.
   const [country, setCountry] = useState<CountryHit | null>(null);
   const [briefWide, setBriefWide] = useState(false);
@@ -183,9 +188,11 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         u.nav === "account" ||
         u.nav === "prices" ||
         u.nav === "leaderboard" ||
-        u.nav === "analysis"
+        u.nav === "analysis" ||
+        u.nav === "news"
       )
         setSection(u.nav);
+      if (u.osint) openOsint(u.osint);
       if (u.left === "layers" || u.nav === "layers") setLeft("layers");
       // A phone starts on the globe; the menu opens the column.
       if (window.matchMedia("(max-width: 767px)").matches) setLeft(null);
@@ -565,6 +572,21 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     setSection((cur) => (cur === id ? null : id));
     setMenuOpen(false);
   };
+  // An OSINT event: the map flies to it with the OSINT layer on (spec 0021 AC-11).
+  const showOsint = (e: Pick<OsintEvent, "id" | "lat" | "lon">) => {
+    setOsintShown(e.id);
+    setActive((prev) => (prev.has("osint") ? prev : new Set(prev).add("osint")));
+    if (e.lat !== null && e.lon !== null) setFocus({ lat: e.lat, lon: e.lon, key: Date.now() });
+  };
+  // An alert's link (`?osint=<id>`): the OSINT tab with the event shown.
+  function openOsint(id: string) {
+    setSection("news");
+    setNewsTab("osint");
+    backgroundFetch(`/api/osint/events/${id}`, { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<OsintEvent>) : null))
+      .then((e) => e && showOsint(e))
+      .catch(() => {});
+  }
   const toggle = (id: LayerId) =>
     setActive((prev) => {
       const next = new Set(prev);
@@ -662,6 +684,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
             onOpen={(url) => {
               const u = readUrlState(url.startsWith("/") ? url.slice(1) : url);
               if (u.market) openMarket(u.market);
+              else if (u.osint) openOsint(u.osint);
               else if (u.country) setCountry({ iso: u.country, name: u.country });
               else close();
             }}
@@ -676,6 +699,19 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           <AnalysisPanel
             onFly={(lat, lon) => setFocus({ lat, lon, key: Date.now() })}
             onCountry={(iso) => setCountry({ iso, name: iso })}
+          />
+        ),
+        close,
+      };
+    if (section === "news")
+      return {
+        title: t("nav.news"),
+        body: (
+          <NewsPanel
+            tab={newsTab}
+            onTab={setNewsTab}
+            onSelectEvent={showOsint}
+            highlight={osintShown}
           />
         ),
         close,
@@ -754,6 +790,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
         "portfolio",
         "leaderboard",
         "analysis",
+        "news",
         ...(authenticated ? (["inbox"] as const) : []),
         "chat",
         "account",

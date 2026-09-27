@@ -16,6 +16,8 @@ export const AREA_LAYERS = [
   "gps_jam",
   "launches",
   "sanctions",
+  // One alert per confirmed OSINT event (spec 0021 AC-15).
+  "osint",
 ] as const;
 export type AreaLayer = (typeof AREA_LAYERS)[number];
 export const MAX_AREAS = 10;

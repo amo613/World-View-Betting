@@ -9,14 +9,17 @@ import { ReportQueue } from "./ReportQueue";
 import { ResolutionQueue } from "./ResolutionQueue";
 import { TreasuryPanel } from "./TreasuryPanel";
 import { ProtectionPanel } from "./protection/ProtectionPanel";
+import { ChannelsPanel } from "@/features/osint/ChannelsPanel";
 
-type Tab = "markets" | "queues" | "resolution" | "events" | "audit" | "treasury" | "protection";
+type Tab =
+  "markets" | "queues" | "resolution" | "events" | "channels" | "audit" | "treasury" | "protection";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "markets", label: "Markets" },
   { id: "queues", label: "Queues" },
   { id: "resolution", label: "Disputes" },
   { id: "events", label: "Events" },
+  { id: "channels", label: "Channels" },
   { id: "audit", label: "Audit" },
   { id: "treasury", label: "Treasury" },
   { id: "protection", label: "Protection" },
@@ -58,6 +61,7 @@ export function AdminConsole() {
         {tab === "queues" && <ReportQueue />}
         {tab === "resolution" && <ResolutionQueue />}
         {tab === "events" && <EventsPanel />}
+        {tab === "channels" && <ChannelsPanel />}
         {tab === "audit" && <AuditLog />}
         {tab === "treasury" && <TreasuryPanel />}
         {tab === "protection" && <ProtectionPanel />}

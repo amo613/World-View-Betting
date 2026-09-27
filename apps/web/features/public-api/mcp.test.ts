@@ -7,6 +7,7 @@ const reads: Reads = {
   market: async (id) => (id === "7" ? { id: "7" } : null),
   layer: async (layer) => ({ layer, points: [] }),
   country: async (iso) => ({ iso }),
+  osintEvents: async (f) => ({ events: [], filter: f }),
 };
 
 describe("MCP endpoint (spec 0019 AC-30)", () => {
@@ -26,6 +27,7 @@ describe("MCP endpoint (spec 0019 AC-30)", () => {
       "get_market",
       "get_layer",
       "get_country_brief",
+      "list_osint_events",
     ]);
     expect(await handle({ jsonrpc: "2.0", method: "notifications/initialized" }, reads)).toBeNull();
   });
@@ -60,6 +62,28 @@ describe("MCP endpoint (spec 0019 AC-30)", () => {
     expect(
       ((await handle({ id: 6, method: "x" }, reads)) as { error: { code: number } }).error.code,
     ).toBe(-32600);
+  });
+
+  it("lists OSINT events with a checked filter (spec 0021 AC-16)", async () => {
+    const call = (args: Record<string, unknown>) =>
+      handle(
+        {
+          jsonrpc: "2.0",
+          id: 6,
+          method: "tools/call",
+          params: { name: "list_osint_events", arguments: args },
+        },
+        reads,
+      );
+    const ok = (await call({ status: "confirmed", country: "ua", limit: 5 })) as {
+      result: { content: { text: string }[] };
+    };
+    const { filter } = JSON.parse(ok.result.content[0]!.text) as {
+      filter: { status: string; country: string; limit: number; camp: null };
+    };
+    expect(filter).toMatchObject({ status: "confirmed", country: "UA", limit: 5, camp: null });
+    const bad = (await call({ status: "rumour" })) as { error: { code: number } };
+    expect(bad.error.code).toBe(-32602);
   });
 
   it("reads a loose market filter", () => {

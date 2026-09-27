@@ -7,7 +7,6 @@ pub mod energy;
 pub mod factbase;
 pub mod ground_stops;
 pub mod launches;
-pub mod osint;
 pub mod outbreaks;
 pub mod politics;
 pub mod sanctions;

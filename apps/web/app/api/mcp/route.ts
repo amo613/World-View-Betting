@@ -9,6 +9,7 @@ import {
   publicMarket,
   publicMarkets,
 } from "@/features/public-api/reads";
+import { listOsintEvents } from "@/features/osint/reads";
 import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export const POST = protect("public_api", (req: Request) => {
       market: (id) => publicMarket(id, origin),
       layer: (l, b, n) => publicLayer(l, b, n),
       country: (iso) => publicCountry(iso),
+      osintEvents: (f) => listOsintEvents(f),
     };
     const body: unknown = await req.json().catch(() => null);
     if (Array.isArray(body)) {

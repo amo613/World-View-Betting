@@ -154,16 +154,18 @@ export const CARD_FIELDS: Partial<Record<LayerId, FieldSpec[]>> = {
     { key: "degraded", label: "NACp 7 or below", format: num(0) },
     { key: "hour", label: "Hour", format: whenUnix },
   ],
+  // Spec 0021: an event row (score first) or an unanalyzed raw post (channel first).
   osint: [
+    { key: "score", label: "Score", format: num(2) },
+    { key: "importance", label: "Importance", format: num(2) },
+    { key: "channelCount", label: "Channels", format: num(0) },
+    { key: "category", label: "Category" },
+    { key: "eventType", label: "Type" },
+    { key: "place", label: "Place" },
     { key: "channel", label: "Channel", format: (v) => `@${v}` },
     { key: "bloc", label: "Speaks for" },
     { key: "text", label: "Post" },
     { key: "posted", label: "Posted", format: whenUnix },
-    {
-      key: "placed",
-      label: "Placed by",
-      format: (v) => (v === "named" ? "the country it names" : "the channel's home"),
-    },
   ],
   airquality: [
     { key: "city", label: "City" },

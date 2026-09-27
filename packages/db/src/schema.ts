@@ -94,6 +94,8 @@ export const moderationTarget = pgEnum("moderation_target", [
   "config",
   "treasury",
   "event", // spec 0017 AC-3 (drizzle/0010)
+  "osint_channel", // spec 0021 (drizzle/0026)
+  "osint_candidate",
 ]);
 export const moderationAction = pgEnum("moderation_action", [
   "suspend",
@@ -116,6 +118,14 @@ export const moderationAction = pgEnum("moderation_action", [
   "decide_dispute",
   "propose_outcome",
   "event_change", // drizzle/0010
+  // spec 0021: the admin Channels tab (drizzle/0026)
+  "osint_channel_add",
+  "osint_channel_update",
+  "osint_channel_pause",
+  "osint_channel_resume",
+  "osint_channel_remove",
+  "osint_candidate_approve",
+  "osint_candidate_reject",
 ]);
 
 // --- New enums (specs 0007-0015) ---
@@ -215,6 +225,10 @@ export const agentRunKind = pgEnum("agent_run_kind", [
   "recheck",
   "write_rules",
   "approve",
+  // spec 0021: the OSINT analyst, its news check and the channel assessment (drizzle/0026)
+  "osint_analyze",
+  "osint_confirm",
+  "osint_assess",
 ]);
 export const agentVerdict = pgEnum("agent_verdict", [
   "propose",
@@ -225,6 +239,7 @@ export const agentVerdict = pgEnum("agent_verdict", [
   "approved",
   "rejected",
   "error",
+  "ok", // spec 0021: a finished OSINT run
 ]);
 export const resolutionPath = pgEnum("resolution_path", ["direct", "optimistic", "admin"]);
 
@@ -1099,6 +1114,7 @@ export const topicSeedSource = pgEnum("topic_seed_source", [
   "kalshi",
   "calendar",
   "breaking", // spec 0019 AC-26
+  "osint", // spec 0021 AC-14
 ]);
 
 /** Events that drive trading close and cancellation (AC-3). */
@@ -1375,4 +1391,169 @@ export const exitOrders = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.marketId, t.walletPubkey, t.outcomeIndex, t.direction] })],
+);
+
+// --- Spec 0021: OSINT channel intelligence (drizzle/0026) ---------------------------
+
+export const osintCategory = pgEnum("osint_category", [
+  "finance",
+  "crypto",
+  "politics",
+  "disaster",
+  "tech",
+  "news",
+  "conflict",
+]);
+/** The side a channel speaks for; confirmation, refutation and the analysis use only this. */
+export const osintCamp = pgEnum("osint_camp", [
+  "russia",
+  "russia_opposition",
+  "ukraine",
+  "israel",
+  "palestine",
+  "iran_axis",
+  "iran_opposition",
+  "gulf",
+  "turkey",
+  "sudan_rsf",
+  "us_government",
+  "western_media",
+  "neutral",
+  "other",
+]);
+export const osintStance = pgEnum("osint_stance", ["asserts", "attributes", "refutes"]);
+export const osintChannelStatus = pgEnum("osint_channel_status", ["active", "paused", "removed"]);
+export const osintEventStatus = pgEnum("osint_event_status", [
+  "claim",
+  "confirmed",
+  "contradicted",
+]);
+export const osintCandidateStatus = pgEnum("osint_candidate_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+export const osintChannels = pgTable(
+  "osint_channels",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    handle: text("handle").notNull(),
+    title: text("title"),
+    category: osintCategory("category").notNull(),
+    camp: osintCamp("camp").notNull(),
+    bloc: text("bloc").notNull(), // the display label
+    language: text("language").notNull(),
+    homeIso: text("home_iso"),
+    verified: boolean("verified").notNull().default(false),
+    status: osintChannelStatus("status").notNull().default("active"),
+    statusReason: text("status_reason"),
+    trustPrior: real("trust_prior").notNull(),
+    confirmedCount: integer("confirmed_count").notNull().default(0),
+    contradictedCount: integer("contradicted_count").notNull().default(0),
+    trust: real("trust").notNull(), // (prior x 10 + confirmed) / (10 + confirmed + contradicted)
+    filter: jsonb("filter"), // { minMagnitude?, keywordsAny?, keywordsNone? }
+    postsPerDay: real("posts_per_day").notNull().default(0),
+    lastFetchAt: timestamp("last_fetch_at", { withTimezone: true }),
+    consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+    addedBy: text("added_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("osint_channels_handle_uk").on(sql`lower(${t.handle})`),
+    check("osint_channels_prior", sql`${t.trustPrior} >= 0 AND ${t.trustPrior} <= 1`),
+  ],
+);
+
+export const osintEvents = pgTable(
+  "osint_events",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    category: osintCategory("category").notNull(),
+    eventType: text("event_type").notNull(),
+    titleEn: text("title_en").notNull(),
+    titleDe: text("title_de").notNull(),
+    summaryEn: text("summary_en").notNull(),
+    summaryDe: text("summary_de").notNull(),
+    place: text("place"),
+    country: text("country"),
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
+    precision: text("precision").notNull(), // place | country | none
+    status: osintEventStatus("status").notNull().default("claim"),
+    disputed: boolean("disputed").notNull().default(false),
+    score: real("score").notNull().default(0),
+    importance: real("importance").notNull().default(0),
+    camps: osintCamp("camps")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    channelCount: integer("channel_count").notNull().default(0),
+    firstPostAt: timestamp("first_post_at", { withTimezone: true }).notNull(),
+    lastPostAt: timestamp("last_post_at", { withTimezone: true }).notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    confirmedBy: text("confirmed_by"), // camps | news:<id> | layer:<layer>:<key>
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("osint_events_activity").on(t.lastPostAt, t.id),
+    index("osint_events_status").on(t.status, t.importance),
+    index("osint_events_country").on(t.country),
+    index("osint_events_confirmed").on(t.confirmedAt),
+  ],
+);
+
+export const osintPosts = pgTable(
+  "osint_posts",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    channelId: bigint("channel_id", { mode: "bigint" })
+      .notNull()
+      .references(() => osintChannels.id),
+    tgPostId: bigint("tg_post_id", { mode: "bigint" }).notNull(),
+    eventId: bigint("event_id", { mode: "bigint" }).references(() => osintEvents.id),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    text: text("text").notNull(),
+    lang: text("lang"),
+    textEn: text("text_en"),
+    textDe: text("text_de"),
+    views: integer("views"),
+    forwardedFrom: text("forwarded_from"),
+    stance: osintStance("stance").notNull(),
+    relevance: real("relevance").notNull(),
+    importance: real("importance").notNull(),
+    place: text("place"),
+    country: text("country"),
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
+    agentRunId: bigint("agent_run_id", { mode: "bigint" }).references(() => agentRuns.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("osint_posts_channel_post_uk").on(t.channelId, t.tgPostId),
+    index("osint_posts_event").on(t.eventId),
+    index("osint_posts_posted").on(t.postedAt),
+  ],
+);
+
+export const osintCandidates = pgTable(
+  "osint_candidates",
+  {
+    id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
+    handle: text("handle").notNull(),
+    forwardCount: integer("forward_count").notNull().default(0),
+    forwardedBy: jsonb("forwarded_by")
+      .notNull()
+      .default(sql`'{}'`),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    assessment: jsonb("assessment"),
+    assessedAt: timestamp("assessed_at", { withTimezone: true }),
+    status: osintCandidateStatus("status").notNull().default("pending"),
+    decidedBy: text("decided_by"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("osint_candidates_handle_uk").on(sql`lower(${t.handle})`)],
 );

@@ -18,9 +18,11 @@ export interface UrlState {
   left?: string;
   layers?: LayerId[];
   view?: MapView;
+  /** An OSINT event to show (an alert's link, spec 0021 AC-15); read, never written. */
+  osint?: string;
 }
 
-const NAVS = new Set(["portfolio", "chat", "account", "prices", "leaderboard", "analysis"]);
+const NAVS = new Set(["portfolio", "chat", "account", "prices", "leaderboard", "analysis", "news"]);
 const LEFTS = new Set(["markets", "layers"]);
 const LAYER_IDS = new Set<string>(LAYERS.filter((l) => !l.hidden).map((l) => l.id));
 
@@ -33,6 +35,8 @@ export function readUrlState(search: string): UrlState {
   if (country && /^[A-Za-z]{2}$/.test(country)) out.country = country.toUpperCase();
   const nav = p.get("nav");
   if (nav && NAVS.has(nav)) out.nav = nav;
+  const osint = p.get("osint");
+  if (osint && /^\d{1,20}$/.test(osint)) out.osint = osint;
   const left = p.get("left");
   if (left && LEFTS.has(left)) out.left = left;
   const layers = p.get("layers");

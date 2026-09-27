@@ -459,7 +459,8 @@ export const LAYERS: LayerConfig[] = [
     source: {
       kind: "dynamic",
       endpoint: "/api/map/osint",
-      attribution: "Telegram public channel previews (partisan, evidence only)",
+      attribution:
+        "Telegram public channel previews (partisan, evidence only); Places: GeoNames (CC BY 4.0)",
     },
     color: [56, 189, 248, 200],
     zoom: [0, 20],

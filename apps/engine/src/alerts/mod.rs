@@ -18,7 +18,7 @@ use serde_json::Value;
 
 use crate::db::Db;
 use deliver::{Alert, Delivery};
-use rules::{area_summary, crossings, pct, Area, AREA_LAYERS};
+use rules::{area_summary, crossings, osint_market_matches, pct, Area, AREA_LAYERS, OSINT_LAYER};
 
 /// Watch areas are summed over this long, so a busy region sends one alert.
 const AREA_EVERY_SECS: i64 = 900;
@@ -289,7 +289,12 @@ async fn watch_areas(db: &Db, d: &Delivery, now: i64) -> anyhow::Result<usize> {
     let list = areas(db).await?;
     let mut sent = 0;
     if now - from >= AREA_EVERY_SECS {
-        let layers: Vec<String> = AREA_LAYERS.iter().map(|s| s.to_string()).collect();
+        // OSINT alerts per confirmed event instead (osint_events below).
+        let layers: Vec<String> = AREA_LAYERS
+            .iter()
+            .filter(|l| **l != OSINT_LAYER)
+            .map(|s| s.to_string())
+            .collect();
         let events = db
             .client()
             .query(
@@ -361,6 +366,89 @@ async fn watch_areas(db: &Db, d: &Delivery, now: i64) -> anyhow::Result<usize> {
     Ok(sent)
 }
 
+/// A confirmation that commits after a later one is still read within this overlap; the
+/// dedup key keeps a re-read from landing twice.
+const OSINT_OVERLAP_SECS: i64 = 300;
+
+/// A newly confirmed OSINT event (spec 0021 AC-15) alerts the watch areas that follow
+/// the OSINT layer and hold its point (`osint_area`), and the users whose open watched
+/// market is about it (`osint_market`); one alert per user and event.
+async fn osint_events(db: &Db, d: &Delivery, now: i64) -> anyhow::Result<usize> {
+    let from = cursor(db, "osint_confirmed", now).await?;
+    let rows = db
+        .client()
+        .query(
+            "SELECT id, title_en, summary_en, country::text, latitude, longitude, floor(extract(epoch from confirmed_at))::int8 \
+             FROM osint_events WHERE status = 'confirmed' AND confirmed_at > to_timestamp($1::float8) ORDER BY confirmed_at LIMIT 200",
+            &[&((from - OSINT_OVERLAP_SECS) as f64)],
+        )
+        .await?;
+    if rows.is_empty() {
+        return Ok(0);
+    }
+    let list = areas(db).await?;
+    let watched = db
+        .client()
+        .query(
+            "SELECT w.user_id, m.market_id::text, m.question, m.country FROM watchlist w JOIN markets m ON m.id = w.market_id \
+             WHERE m.status = 'open' AND m.market_id IS NOT NULL",
+            &[],
+        )
+        .await?;
+    let mut sent = 0;
+    let mut last = from;
+    for r in rows {
+        let id: i64 = r.get(0);
+        let (title, summary): (String, String) = (r.get(1), r.get(2));
+        let country: Option<String> = r.get(3);
+        let point: Option<(f64, f64)> = r.get::<_, Option<f64>>(4).zip(r.get::<_, Option<f64>>(5));
+        last = last.max(r.get(6));
+        let dedup = format!("osint:{id}");
+        if let Some((lat, lon)) = point {
+            for (_, user, name, area, follow, _) in &list {
+                if !follow.iter().any(|l| l == OSINT_LAYER) || !area.contains(lat, lon) {
+                    continue;
+                }
+                let a = Alert {
+                    user_id: user.clone(),
+                    kind: "osint_area",
+                    title: format!("Confirmed in {name}: {title}"),
+                    body: summary.clone(),
+                    url: format!("/?osint={id}"),
+                    market_id: None,
+                    dedup: dedup.clone(),
+                };
+                sent += d.send(db, &a).await? as usize;
+            }
+        }
+        for w in &watched {
+            let question: String = w.get(2);
+            if !osint_market_matches(
+                &question,
+                w.get::<_, Option<String>>(3).as_deref(),
+                &title,
+                &summary,
+                country.as_deref(),
+            ) {
+                continue;
+            }
+            let mid: String = w.get(1);
+            let a = Alert {
+                user_id: w.get(0),
+                kind: "osint_market",
+                title: format!("Confirmed: {title}"),
+                body: format!("About your watched market: {question}"),
+                url: format!("/?market={mid}"),
+                market_id: Some(mid),
+                dedup: dedup.clone(),
+            };
+            sent += d.send(db, &a).await? as usize;
+        }
+    }
+    set_cursor(db, "osint_confirmed", last).await?;
+    Ok(sent)
+}
+
 /// A large 24 hour index change alerts the areas that hold the country's center.
 async fn instability(db: &Db, d: &Delivery, now: i64) -> anyhow::Result<usize> {
     let from = cursor(db, "instability", now).await?;
@@ -426,6 +514,7 @@ pub async fn run(db: Arc<Db>, d: Delivery) {
             ("follows", follows(&db, &d).await),
             ("areas", watch_areas(&db, &d, now).await),
             ("instability", instability(&db, &d, now).await),
+            ("osint", osint_events(&db, &d, now).await),
         ];
         for (name, r) in results {
             match r {

@@ -33,6 +33,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 20 | Event markets and optimistic resolution (from spec 0017) | Slice 9 | in-progress |
 | 21 | Information and engagement wave (from spec 0019) | Slice 10 | in-progress |
 | 22 | Platform protection and the NGINX edge (from spec 0020) | Slice 11 | in-progress |
+| 23 | OSINT channel intelligence (from spec 0021) | Slice 12 | in-progress |
 
 ## Foundations
 
@@ -357,6 +358,24 @@ One front door for the whole platform and our own protection instead of Arcjet: 
 - [ ] Document it: /document Platform protection and the NGINX edge
 Spec [0020](../specs/0020-platform-protection-edge/index.md)
 
+## Slice 12: OSINT channel intelligence (from spec 0021)
+
+### 23. OSINT channel intelligence · in-progress · GA · from spec 0021
+The OSINT layer grows from 11 hard coded war channels into about 50 managed Telegram channels across finance, crypto, politics, disasters, tech, news and conflict. A cheap model translates, locates and groups posts into events; an event is confirmed only by asserting posts from two camps, a verified independent news item or a matching hazard feed; channels earn trust from their record. Confirmed events flow into the ticker, analysis, market seeds, alerts, the public API and weighted evidence, and a new News panel shows the feed. (basis: the engineer's request of 2026-09-27 after the OSINT audit; amends spec 0019 AC-22.)
+**Done when:** every AC of spec 0021 holds live on Railway, `scripts/e2e-osint.ts` passes, and the engineer has clicked through the News panel, the map and the Channels tab.
+- [x] Design it (spec): spec 0021
+- [ ] Build it: /develop OSINT channel intelligence
+   - [x] The thread: tables and config, incremental fetch, gazetteer, analyst, publish, the News panel on today's 11 channels (AC-1, AC-2, AC-3, AC-4, AC-5, AC-10, AC-11, AC-16, AC-18, AC-22)
+   - [x] Events that tell the truth: grouping, confirmation, refutation and disputed, trust, the outage and budget fallback (AC-6, AC-7, AC-8, AC-18)
+   - [x] Flow on: ticker, analysis spikes, market seeds, judge evidence, alerts, public API and MCP (AC-9, AC-12, AC-13, AC-14, AC-15, AC-16)
+   - [x] Managed list and discovery: Channels tab, activity tiers, filters, the full seed list, candidates (AC-1, AC-2, AC-3, AC-17, AC-20, AC-21)
+   - [ ] Hardening: retention, route classes, tests and the live e2e (AC-19, AC-21, AC-22)
+- [ ] Verify it: /check verify OSINT channel intelligence
+- [ ] Test it: /test OSINT channel intelligence
+- [ ] Review it (fresh model): /check review OSINT channel intelligence
+- [ ] Document it: /document OSINT channel intelligence
+Spec [0021](../specs/0021-osint-channel-intelligence/index.md) · code in apps/engine/src/osint/, apps/web/features/osint/, drizzle/0026_osint.sql, scripts/e2e-osint.ts
+
 ## Deferred
 Out of scope for this build pass, kept so the plan stays honest.
 - **Analytics and error monitoring**: measure active bettors, volume and markets, and catch errors · needs a decision
@@ -369,6 +388,7 @@ Out of scope for this build pass, kept so the plan stays honest.
 - **Key custody before mainnet**: a separate agent key with its own bond account, a multisig admin with time locked actions, and custody of the treasury and the seed reserve funding · needs a decision · GA · from specs 0017 and 0018
 - **Peer to peer order book for pool shares**: let users trade pool shares with each other at their own prices, only if demand shows · needs a decision · from spec 0018
 - **License cleanup of data sources**: adsb.fi, OpenSky, Open-Meteo and MLB are non commercial by their terms; settle before a commercial launch · needs a decision · from spec 0017
+- **Legal review of listed OSINT channels**: channels of sanctioned or terror listed groups (Houthi spokesman, RSF Sudan) are included by the engineer's decision; review before mainnet or a public launch · needs a decision · from spec 0021
 
 ## Legend
 

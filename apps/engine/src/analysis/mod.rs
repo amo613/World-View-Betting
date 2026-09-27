@@ -190,8 +190,14 @@ pub fn publisher_counts(
     )
 }
 
+/// An OSINT event title as a headline whose publisher is its camp (spec 0021 AC-13), so
+/// one camp repeating itself counts once like one site does.
+pub fn osint_headline(title: &str, camp: &str) -> String {
+    format!("{title} - osint:{camp}")
+}
+
 async fn keyword_spikes(db: &Db) -> anyhow::Result<Value> {
-    let rows: Vec<(String, String, bool, String)> = db
+    let mut rows: Vec<(String, String, bool, String)> = db
         .client()
         .query(
             "SELECT headline, url, published_at > now() - interval '24 hours', \
@@ -203,6 +209,27 @@ async fn keyword_spikes(db: &Db) -> anyhow::Result<Value> {
         .into_iter()
         .map(|r| (r.get(0), r.get(1), r.get(2), r.get(3)))
         .collect();
+    rows.extend(
+        db.client()
+            .query(
+                "SELECT e.title_en, c::text, e.first_post_at > now() - interval '24 hours', \
+                        ((e.first_post_at AT TIME ZONE 'UTC')::date)::text \
+                 FROM osint_events e CROSS JOIN LATERAL unnest(e.camps) c \
+                 WHERE e.first_post_at > now() - interval '8 days' LIMIT 60000",
+                &[],
+            )
+            .await?
+            .into_iter()
+            .map(|r| {
+                let (title, camp): (String, String) = (r.get(0), r.get(1));
+                (
+                    osint_headline(&title, &camp),
+                    String::new(),
+                    r.get(2),
+                    r.get(3),
+                )
+            }),
+    );
     let (today, week) = publisher_counts(&rows);
     Ok(json!(spikes(&today, &week, 8, 15)
         .into_iter()
@@ -383,6 +410,37 @@ mod tests {
         assert_eq!(
             publisher("Headline", "https://www.dw.com/en/x").1,
             "dw.com".to_string()
+        );
+    }
+
+    #[test]
+    fn one_osint_camp_repeating_a_word_is_one_publisher() {
+        let row = |title: &str, camp: &str, today: bool, day: &str| {
+            (
+                osint_headline(title, camp),
+                String::new(),
+                today,
+                day.to_string(),
+            )
+        };
+        let mut rows: Vec<_> = (0..20)
+            .map(|_| row("Blackout hits Kharkiv", "russia", true, "d0"))
+            .collect();
+        rows.push(row("Kharkiv blackout - day two", "ukraine", true, "d0"));
+        rows.extend((1..8).map(|d| row("Blackout again", "neutral", false, &format!("d{d}"))));
+        let (today, week) = publisher_counts(&rows);
+        assert_eq!(
+            today["blackout"], 2,
+            "twenty russia posts and one ukraine post"
+        );
+        assert!(
+            !today.contains_key("osint"),
+            "the camp publisher is not a word"
+        );
+        assert_eq!(week["blackout"], 7, "a steady week");
+        assert!(
+            spikes(&today, &week, 8, 15).is_empty(),
+            "no spike from one camp or a steady word"
         );
     }
 

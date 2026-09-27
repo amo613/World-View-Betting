@@ -31,6 +31,7 @@ mod keeper;
 mod layers;
 mod news;
 mod oracle;
+mod osint;
 mod probe;
 mod protection;
 mod publish;
@@ -223,6 +224,10 @@ async fn main() {
         Some("factory-events") => {
             one_shot_factory_events(&cfg).await;
             return;
+        }
+        // A dry run of the OSINT analyst (spec 0021): real channels, the real model, no writes.
+        Some("osint-probe") => {
+            std::process::exit(osint::probe::run(&cfg, &args[2..]).await);
         }
         Some("probe") => {
             let research = research::Research {
@@ -582,6 +587,18 @@ async fn run(cfg: EngineConfig) {
             ));
             // Analysis snapshots (spec 0019 AC-28): keyword spikes, anomalies, convergence.
             tokio::spawn(analysis::run(db.clone()));
+            // OSINT channel intelligence (spec 0021): fetch, analyze, confirm, publish.
+            osint::spawn(
+                db.clone(),
+                cfg.database_url.clone(),
+                bus.redis(),
+                agent::model::Model::new(
+                    cfg.openrouter_api_key.clone(),
+                    cfg.osint_model.clone(),
+                    cfg.osint_budget_daily_usd,
+                ),
+                cfg.osint_budget_daily_usd,
+            );
             // Suggested markets from breaking events (spec 0019 AC-26), in the same quota.
             tokio::spawn(factory::breaking::run(
                 db.clone(),

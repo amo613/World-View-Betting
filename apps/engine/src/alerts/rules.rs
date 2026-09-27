@@ -88,7 +88,8 @@ fn km_between(a_lat: f64, a_lon: f64, b_lat: f64, b_lon: f64) -> f64 {
 }
 
 /// The layers a watch area may follow: events worth an alert (not moving traffic).
-pub const AREA_LAYERS: [&str; 12] = [
+/// `osint` alerts per confirmed event (spec 0021 AC-15), never in the count summary.
+pub const AREA_LAYERS: [&str; 13] = [
     "quakes",
     "conflict",
     "fires",
@@ -101,7 +102,26 @@ pub const AREA_LAYERS: [&str; 12] = [
     "gps_jam",
     "launches",
     "sanctions",
+    OSINT_LAYER,
 ];
+
+pub const OSINT_LAYER: &str = "osint";
+
+/// Whether an open watchlist market is about a confirmed OSINT event (spec 0021 AC-15):
+/// its question shares at least 2 significant words with the event's English title or
+/// summary, and its country is unset or the event's.
+pub fn osint_market_matches(
+    question: &str,
+    market_country: Option<&str>,
+    title: &str,
+    summary: &str,
+    event_country: Option<&str>,
+) -> bool {
+    use crate::osint::words;
+    let q = words::words(question);
+    let country_ok = market_country.is_none_or(|c| Some(c) == event_country);
+    country_ok && q.len() >= 2 && (words::matches(title, &q, 2) || words::matches(summary, &q, 2))
+}
 
 /// "3 quakes and 1 conflict event" from counts per layer.
 pub fn area_summary(counts: &[(String, i64)]) -> String {
@@ -195,5 +215,37 @@ mod tests {
             "2 fires, 1 disaster alert and 1 launch"
         );
         assert_eq!(area_summary(&[c("quakes", 0)]), "");
+    }
+
+    #[test]
+    fn a_watched_market_matches_an_osint_event_by_two_words_and_its_country() {
+        let q = "Will the Zaporizhzhia nuclear plant lose external power before October?";
+        let title = "Zaporizhzhia nuclear plant loses its last power line";
+        assert!(osint_market_matches(q, None, title, "", Some("UA")));
+        assert!(osint_market_matches(q, Some("UA"), title, "", Some("UA")));
+        assert!(
+            !osint_market_matches(q, Some("RU"), title, "", Some("UA")),
+            "another country"
+        );
+        assert!(
+            !osint_market_matches(
+                "Will Ukraine hold Kharkiv?",
+                None,
+                "Strikes on Kharkiv",
+                "",
+                Some("UA")
+            ),
+            "one shared word"
+        );
+        assert!(
+            osint_market_matches(
+                q,
+                None,
+                "Blackout",
+                "The Zaporizhzhia nuclear plant is dark",
+                Some("UA")
+            ),
+            "the summary counts too"
+        );
     }
 }

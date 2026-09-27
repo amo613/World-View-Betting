@@ -190,13 +190,29 @@ impl Model {
     }
 }
 
-/// The model cost of all agent runs since UTC midnight, in USD.
+/// The run kinds of the OSINT analyst (spec 0021): they have their own daily budget and
+/// never count against the agent's.
+pub const OSINT_KINDS: [&str; 3] = ["osint_analyze", "osint_confirm", "osint_assess"];
+
+/// The model cost of the agent's runs since UTC midnight, in USD (OSINT runs excluded).
 pub async fn spent_today(db: &Db) -> Result<f64, tokio_postgres::Error> {
+    spent_since_midnight(db, false).await
+}
+
+/// The model cost of the OSINT runs since UTC midnight, in USD (spec 0021 AC-18).
+pub async fn osint_spent_today(db: &Db) -> Result<f64, tokio_postgres::Error> {
+    spent_since_midnight(db, true).await
+}
+
+async fn spent_since_midnight(db: &Db, osint: bool) -> Result<f64, tokio_postgres::Error> {
+    let kinds: Vec<&str> = OSINT_KINDS.to_vec();
     let row = db
         .client()
         .query_one(
-            "SELECT coalesce(sum(cost_usd), 0)::float8 FROM agent_runs WHERE started_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'",
-            &[],
+            "SELECT coalesce(sum(cost_usd), 0)::float8 FROM agent_runs \
+             WHERE started_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' \
+               AND (kind::text = ANY($1)) = $2",
+            &[&kinds, &osint],
         )
         .await?;
     Ok(row.get(0))
