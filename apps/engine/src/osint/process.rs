@@ -1,7 +1,8 @@
 //! The process loop (spec 0021): every minute, on its own Postgres connection (so its
 //! BEGIN and COMMIT are real transactions), it recovers posts a stopped instance left in
-//! flight, runs the analyst while the OSINT budget lasts, confirms, publishes the map
-//! layer, writes market seeds, and once a week discovers channels and once a day cleans.
+//! flight, runs the analyst while the OSINT budget lasts, confirms, writes market seeds,
+//! and once a week discovers channels and once a day cleans. The map layer is published
+//! by its own loop (publish::run).
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -9,7 +10,7 @@ use redis::aio::ConnectionManager;
 use redis::AsyncCommands;
 
 use super::analyze::{self, ChannelInfo};
-use super::{confirm, discover, publish, queue};
+use super::{confirm, discover, queue};
 use crate::agent::model::{self, Model};
 use crate::db::Db;
 use crate::realtime::healing::Healing;
@@ -161,8 +162,7 @@ async fn tick(
     let (posts, new_events) = analyze_pass(db, model, &mut conn, budget, now).await?;
     let budget_left = model::osint_spent_today(db).await? < budget;
     let changed = confirm::pass(db, model, &mut conn, budget_left).await?;
-    let queued = queue::peek(&mut conn).await?;
-    let rows = publish::pass(db, &queued, now).await?;
+    let (queued, _) = queue::waiting(&mut conn).await?;
     let seeded = seeds(db).await?;
     if posts + new_events + changed.confirmed + changed.contradicted + changed.disputed > 0
         || seeded > 0
@@ -174,10 +174,9 @@ async fn tick(
             confirmed = changed.confirmed,
             contradicted = changed.contradicted,
             disputed = changed.disputed,
-            rows,
             seeded,
             recovered,
-            queued = queued.len(),
+            queued,
             "osint: process pass"
         );
     }

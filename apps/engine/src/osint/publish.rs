@@ -2,13 +2,19 @@
 //! one row per event active in the last 7 days, plus the raw fallback rows of posts that
 //! waited 15 minutes unanalyzed (a spent budget or a model outage). The run is recorded
 //! through `job_result`, which moves the freshness badge and rebuilds the map cache.
+//! Its own loop, so a long analyst pass over a backlog never holds the map back.
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use super::queue::Queued;
+use super::queue::{self, Queued};
 use crate::db::Db;
 use crate::layers::{store, MapEvent, OSINT};
+use crate::realtime::healing::Healing;
+
+const TICK: Duration = Duration::from_secs(60);
 
 /// A post waits this long before it shows as an unanalyzed raw point (AC-18).
 pub const RAW_AFTER_SECS: i64 = 900;
@@ -238,6 +244,33 @@ pub async fn pass(db: &Db, queued: &[Queued], now: i64) -> anyhow::Result<usize>
     store::prune_missing(db, OSINT.layer, &keys).await?;
     store::job_result(db, &OSINT, Some(written as i32), None).await?;
     Ok(written)
+}
+
+/// The publish loop: every minute on the shared connection (single statements only),
+/// one instance at a time. A failed pass lands in the layer's freshness row.
+pub async fn run(db: Arc<Db>, redis: Healing, token: String) {
+    loop {
+        let now = crate::now_ts();
+        let mut conn = redis.conn();
+        match queue::lock(&mut conn, "publish", &token).await {
+            Ok(true) => {
+                let result = match queue::peek(&mut conn).await {
+                    Ok(queued) => pass(&db, &queued, now).await,
+                    Err(e) => Err(e.into()),
+                };
+                if let Err(e) = result {
+                    tracing::warn!(error = %e, "osint: publish failed");
+                    if let Err(e) = store::job_result(&db, &OSINT, None, Some(&e.to_string())).await
+                    {
+                        tracing::warn!(error = %e, "osint: cannot record the publish failure");
+                    }
+                }
+            }
+            Ok(false) => {}
+            Err(e) => tracing::warn!(error = %e, "osint: publish lock unavailable"),
+        }
+        tokio::time::sleep(TICK).await;
+    }
 }
 
 #[cfg(test)]

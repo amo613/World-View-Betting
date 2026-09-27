@@ -104,7 +104,7 @@ async function main(): Promise<void> {
   // AC-18: the OSINT spend stays under its own cap.
   const spend = await one<{ osint: number; runs: number }>(sql`
     select coalesce(sum(cost_usd), 0)::float8 as osint, count(*)::int as runs from agent_runs
-    where kind::text in ('osint_analyze', 'osint_confirm', 'osint_assess') and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'`);
+    where kind::text in ('osint_analyze', 'osint_confirm', 'osint_assess') and started_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'`);
   check(
     spend.runs > 0,
     "the analyst runs are recorded under their own kinds (AC-18)",
