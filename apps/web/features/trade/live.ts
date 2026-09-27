@@ -2,7 +2,8 @@
 // slice 12): the channel's state carries the market's chance per outcome and the
 // pool (q and the pot's two parts, spec 0018); the list keeps its row snapshot for
 // everything else. Pure and unit tested; the page calls it on every channel update.
-import type { MarketView } from "./types";
+import { costBasisRemoved } from "@gev/domain/pool";
+import type { MarketView, PositionView } from "./types";
 
 export interface OddsState {
   market_id: number | string;
@@ -28,6 +29,29 @@ const DIGITS = /^\d+$/;
 const bigOr = (v: string | undefined, fallback: bigint): bigint =>
   v && DIGITS.test(v) ? BigInt(v) : fallback;
 
+/** The positions as the frame's pool can hold them. On chain q_i is the seed's
+ * shares plus every holder's, so one wallet never holds more than q_i minus the
+ * seed. The frame can be newer than the list's position rows (the wallet's own sale
+ * arrives by frame before the list refetch): a larger row was sold meanwhile, so it
+ * is capped and its cost basis reduced pro rata, as the program books a sale, until
+ * the refetch brings the real row. The same array when every row fits. */
+export function capToPool(
+  positions: PositionView[],
+  q: readonly bigint[],
+  seedShares: bigint,
+): PositionView[] {
+  let capped = false;
+  const next = positions.map((p) => {
+    const room = (q[p.outcome] ?? 0n) - seedShares;
+    const cap = room > 0n ? room : 0n;
+    if (p.shares <= cap) return p;
+    capped = true;
+    const removed = costBasisRemoved(p.costBasis, p.shares, p.shares - cap);
+    return { ...p, shares: cap, costBasis: p.costBasis - removed };
+  });
+  return capped ? next : positions;
+}
+
 /** The markets with the frame applied to its market; other markets untouched; the
  * same array when nothing changed (so React skips a render). */
 export function mergeLiveOdds(markets: MarketView[], frame: OddsState | null): MarketView[] {
@@ -45,14 +69,16 @@ export function mergeLiveOdds(markets: MarketView[], frame: OddsState | null): M
         : m.q;
     const poolAmount = bigOr(frame.pool_amount, m.poolAmount);
     const bonusAmount = bigOr(frame.bonus_amount, m.bonusAmount);
+    const positions = capToPool(m.positions, q, m.seedShares);
     const same =
       m.livePricesBps?.every((p, i) => p === prices[i]) === true &&
       q.every((v, i) => v === m.q[i]) &&
       poolAmount === m.poolAmount &&
-      bonusAmount === m.bonusAmount;
+      bonusAmount === m.bonusAmount &&
+      positions === m.positions;
     if (same) return m;
     changed = true;
-    return { ...m, livePricesBps: prices, q, poolAmount, bonusAmount };
+    return { ...m, livePricesBps: prices, q, poolAmount, bonusAmount, positions };
   });
   return changed ? next : markets;
 }

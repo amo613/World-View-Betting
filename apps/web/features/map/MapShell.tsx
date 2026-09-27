@@ -40,6 +40,7 @@ import {
   iconSpecs,
   layerIdFor,
   linePaint,
+  resolveBasemapImage,
   responseToFeatureCollection,
   sourceIdFor,
   symbolLayout,
@@ -61,6 +62,7 @@ import type { LinkableMarket } from "./linking";
 import type { BBox } from "./query";
 import { LAYERS, layerById, type LayerId } from "./registry";
 import { TRAIL_MINUTES } from "./track";
+import { attachTileRetry, tileOf } from "./tile-retry";
 import type { LayerFreshness } from "./aggregation";
 import { ommFromMeta, propagateOmm } from "./satellites-client";
 import {
@@ -326,7 +328,8 @@ export function MapShell({
   const [nearest, setNearest] = useState<string | null>(null);
   const [bbox, setBbox] = useState<BBox | null>(null);
   const [zoom, setZoom] = useState(INITIAL.zoom);
-  const [mapError, setMapError] = useState<string | null>(null);
+  // The map could not load (its style failed); tile failures never set this.
+  const [mapError, setMapError] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -452,10 +455,15 @@ export function MapShell({
       attributionControl: false,
     });
     mapRef.current = map;
+    // A failed tile is retried (tile-retry.ts) and never shown; any other error is
+    // logged, and only a map that has not loaded at all tells the user.
+    const detachTileRetry = attachTileRetry(map);
+    // The dark style's misnamed and absent sprite images (basemap.ts).
+    map.setMissingStyleImageResolver((id) => resolveBasemapImage(map, id));
     map.on("error", (e) => {
-      const msg = e.error?.message ?? "map error";
+      if (tileOf(e)) return;
       console.error("[map] error:", e.error ?? e);
-      setMapError(msg);
+      if (!loadedRef.current) setMapError(true);
     });
 
     // The container often sizes AFTER the map is constructed (flex + dynamic
@@ -477,6 +485,7 @@ export function MapShell({
     map.on("load", () => {
       loadedRef.current = true;
       setLoaded(true);
+      setMapError(false);
       map.resize();
       applyProjection(map, mode);
       applyAtmosphere(map);
@@ -756,6 +765,7 @@ export function MapShell({
 
     return () => {
       ro.disconnect();
+      detachTileRetry();
       map.remove();
       mapRef.current = null;
       loadedRef.current = false;
@@ -977,8 +987,18 @@ export function MapShell({
           popupNodeRef.current,
         )}
       {mapError && (
-        <div className="hud-surface pointer-events-none absolute left-1/2 top-12 z-20 -translate-x-1/2 rounded-control px-3 py-1.5 font-data text-[12px] text-no">
-          Map error: {mapError}
+        <div
+          role="alert"
+          className="hud-surface absolute left-1/2 top-12 z-20 flex -translate-x-1/2 items-center gap-3 rounded-control px-3 py-1.5 font-data text-[12px] text-no"
+        >
+          {t("map.loadFailed")}
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="text-primary hover:underline"
+          >
+            {t("error.reload")}
+          </button>
         </div>
       )}
       {hover && <HoverTip hover={hover} />}

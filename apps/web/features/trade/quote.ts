@@ -6,6 +6,7 @@
 // acceptance script, so the number you see is the number the program checks.
 import {
   MIN_TRADE,
+  PoolError,
   buyShares,
   chanceBps,
   payoutPerShareE6,
@@ -171,7 +172,14 @@ export function quoteSell(
   };
   if (outcome < 0 || outcome >= m.q.length || shares <= 0n) return { ...base, reason: "invalid" };
   if (shares > held.shares) return { ...base, reason: "insufficient_shares" };
-  const gross = sellGross(m.q, outcome, shares);
+  // Like the buy: a pool that holds fewer shares than asked is no quote, never a throw.
+  let gross: bigint;
+  try {
+    gross = sellGross(m.q, outcome, shares);
+  } catch (e) {
+    const short = e instanceof PoolError && e.code === "InsufficientShares";
+    return { ...base, reason: short ? "insufficient_shares" : "invalid" };
+  }
   if (gross < MIN_TRADE) return { ...base, reason: "too_small" };
   const fee = totalFee(gross, fees.tradingFeeBps);
   const payout = gross - fee;

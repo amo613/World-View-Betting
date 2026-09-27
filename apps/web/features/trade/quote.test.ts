@@ -50,6 +50,18 @@ describe("the ticket quote is the program's pool math (spec 0018 AC-1, AC-4, AC-
     expect(sellValue(m, 1, held, FEES)).toBe(quoteSell(m, 1, held.shares, held, FEES).payout);
   });
 
+  it("a sell larger than the pool's shares is no quote, never a throw (a holding older than the pool)", () => {
+    // The pool is back at the seed's 10 shares while the holding still claims 169.4111.
+    const held = { shares: 169_411_100n, costBasis: 120_000_000n };
+    expect(() => sellGross(fresh().q, 1, held.shares)).toThrow("InsufficientShares");
+    expect(quoteSell(fresh(), 1, held.shares, held, FEES)).toMatchObject({
+      ok: false,
+      reason: "insufficient_shares",
+      payout: 0n,
+    });
+    expect(sellValue(fresh(), 1, held, FEES)).toBe(0n);
+  });
+
   it("refuses what the program refuses: too small, more than held, a bad outcome", () => {
     expect(quoteBuy(fresh(), 0, MIN_TRADE - 1n, FEES)).toMatchObject({
       ok: false,

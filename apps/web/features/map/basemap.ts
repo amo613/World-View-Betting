@@ -8,6 +8,8 @@ import type {
   DataDrivenPropertyValueSpecification,
   FillLayerSpecification,
   LineLayerSpecification,
+  Map as MapLibreMap,
+  StyleImage,
   SymbolLayerSpecification,
 } from "maplibre-gl";
 import type { Feature, FeatureCollection, Point } from "geojson";
@@ -19,6 +21,28 @@ import { LAYERS, type LayerConfig, type LayerId } from "./registry";
 // OpenFreeMap dark: free, keyless, no watermark, no token (the engineer's choice
 // over CARTO). Its own tiles/glyphs/sprite are all keyless too.
 export const OPENFREEMAP_DARK = "https://tiles.openfreemap.org/styles/dark";
+
+/** Images the dark style asks for that its sprite names otherwise or lacks (upstream
+ * slips): the town and city dots say "circle-11" where the sprite, like OpenFreeMap's
+ * own liberty style, has "circle_11"; the forest fill from zoom 10 wants a
+ * "wood-pattern" the sprite does not carry. */
+export const BASEMAP_IMAGE_ALIASES: Readonly<Record<string, string>> = { "circle-11": "circle_11" };
+export const BASEMAP_IMAGES_ABSENT: ReadonlySet<string> = new Set(["wood-pattern"]);
+
+/** MapLibre's missing style image resolver (`map.setMissingStyleImageResolver`): an
+ * alias is copied from the sprite, an absent pattern becomes one transparent pixel
+ * (drawn as before, minus the console warning); any other id stays missing, so
+ * MapLibre still warns about it. */
+export function resolveBasemapImage(map: Pick<MapLibreMap, "getImage" | "addImage">, id: string) {
+  const alias = BASEMAP_IMAGE_ALIASES[id];
+  const source: StyleImage | undefined = alias ? map.getImage(alias) : undefined;
+  if (source?.data) {
+    const { width, height, data } = source.data;
+    map.addImage(id, { width, height, data }, { pixelRatio: source.pixelRatio, sdf: source.sdf });
+  } else if (BASEMAP_IMAGES_ABSENT.has(id)) {
+    map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+  }
+}
 
 export const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
 

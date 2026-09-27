@@ -45,13 +45,15 @@ export async function executeSigned(t: SignedTx): Promise<Executed> {
     });
     await confirmByPolling(connection, signature, t.lastValidBlockHeight);
   } catch (err) {
+    // Logged here as well as returned: the trader sees one sentence, the logs keep why.
     const failure = programFailureOf(err);
-    if (failure) return { ok: false, httpStatus: 409, error: failure.message, code: failure.code };
-    return {
-      ok: false,
-      httpStatus: 502,
-      error: err instanceof Error ? err.message : "Transaction failed",
-    };
+    if (failure) {
+      console.warn(`[execute] refused by the program (409): ${failure.code} ${failure.message}`);
+      return { ok: false, httpStatus: 409, error: failure.message, code: failure.code };
+    }
+    const error = err instanceof Error ? err.message : "Transaction failed";
+    console.error(`[execute] send or confirm failed (502): ${error}`);
+    return { ok: false, httpStatus: 502, error };
   }
   const mirror = await recordFromChain(connection, signature, {
     marketId: t.marketId,

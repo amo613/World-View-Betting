@@ -163,6 +163,15 @@ const DICT = {
   },
   "map.watchView": { en: "Watch this view", de: "Diesen Ausschnitt beobachten" },
   "map.resetView": { en: "Reset view", de: "Ansicht zurücksetzen" },
+  "map.loadFailed": {
+    en: "The map could not load.",
+    de: "Die Karte konnte nicht geladen werden.",
+  },
+
+  // A part of the page that failed to render (app/error.tsx) or to load.
+  "error.title": { en: "Something went wrong here.", de: "Hier ist etwas schiefgelaufen." },
+  "error.retry": { en: "Try again", de: "Erneut versuchen" },
+  "error.reload": { en: "Reload", de: "Neu laden" },
 
   // How a market resolves.
   "mode.optimistic": { en: "OPTIMISTIC", de: "OPTIMISTISCH" },
