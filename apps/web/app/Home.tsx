@@ -34,6 +34,7 @@ import {
 import type { FeeRates } from "@/features/trade/quote";
 import type { MarketView, TradeIntent } from "@/features/trade/types";
 import { authedFetch, useAuth, type ServerViewer } from "@/features/account/useAuth";
+import { isOAuthReturn } from "@/features/account/redirect";
 import { QuoteChangedError } from "@/features/account/tx-errors";
 import { PortfolioPanel } from "@/features/portfolio/PortfolioPanel";
 import { portfolioFromDto, type PortfolioDto } from "@/features/portfolio/dto";
@@ -796,6 +797,9 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const leftInset = RAIL_PX + (left ? COLUMN_PX : 0);
 
   useEffect(() => {
+    // An OAuth return stays in the URL until the lazily mounted Privy root has
+    // redeemed the code (useAuth strips it after); rewriting it first loses the login.
+    if (isOAuthReturn(window.location.search)) return;
     const q = writeUrlState({
       market: selected ?? undefined,
       country: country?.iso,

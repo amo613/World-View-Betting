@@ -118,12 +118,15 @@ export function useAuth(server: ServerViewer) {
     )
       .then((u) => {
         if (cancelled) return;
-        if (oauth) stripOAuthParams();
         setAuthenticated(u.authenticated);
         setAddress(u.address);
       })
       .catch((err: unknown) => console.warn("[privy] session refresh failed:", err))
-      .finally(() => !cancelled && setBusy(false));
+      .finally(() => {
+        // A code is single use: strip it on success and failure alike.
+        if (oauth) stripOAuthParams();
+        if (!cancelled) setBusy(false);
+      });
     return () => {
       cancelled = true;
     };
