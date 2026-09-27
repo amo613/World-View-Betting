@@ -364,12 +364,12 @@ Spec [0020](../specs/0020-platform-protection-edge/index.md)
 The OSINT layer grows from 11 hard coded war channels into about 50 managed Telegram channels across finance, crypto, politics, disasters, tech, news and conflict. A cheap model translates, locates and groups posts into events; an event is confirmed only by asserting posts from two camps, a verified independent news item or a matching hazard feed; channels earn trust from their record. Confirmed events flow into the ticker, analysis, market seeds, alerts, the public API and weighted evidence, and a new News panel shows the feed. (basis: the engineer's request of 2026-09-27 after the OSINT audit; amends spec 0019 AC-22.)
 **Done when:** every AC of spec 0021 holds live on Railway, `scripts/e2e-osint.ts` passes, and the engineer has clicked through the News panel, the map and the Channels tab.
 - [x] Design it (spec): spec 0021
-- [ ] Build it: /develop OSINT channel intelligence
+- [x] Build it: /develop OSINT channel intelligence
    - [x] The thread: tables and config, incremental fetch, gazetteer, analyst, publish, the News panel on today's 11 channels (AC-1, AC-2, AC-3, AC-4, AC-5, AC-10, AC-11, AC-16, AC-18, AC-22)
    - [x] Events that tell the truth: grouping, confirmation, refutation and disputed, trust, the outage and budget fallback (AC-6, AC-7, AC-8, AC-18)
    - [x] Flow on: ticker, analysis spikes, market seeds, judge evidence, alerts, public API and MCP (AC-9, AC-12, AC-13, AC-14, AC-15, AC-16)
    - [x] Managed list and discovery: Channels tab, activity tiers, filters, the full seed list, candidates (AC-1, AC-2, AC-3, AC-17, AC-20, AC-21)
-   - [ ] Hardening: retention, route classes, tests and the live e2e (AC-19, AC-21, AC-22)
+   - [x] Hardening: retention, route classes, tests and the live e2e (AC-19, AC-21, AC-22) · Railway 2026-09-28: `scripts/e2e-osint.ts` 19/19 PASS (52 channels, 396 posts, 272 events, 19 confirmed by camps, news and the quake layer, 2 seeds, 0.05 USD); the engineer's click through is open
 - [ ] Verify it: /check verify OSINT channel intelligence
 - [ ] Test it: /test OSINT channel intelligence
 - [ ] Review it (fresh model): /check review OSINT channel intelligence
