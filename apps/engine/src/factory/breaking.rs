@@ -36,6 +36,7 @@ fn seed(title: String, external_ref: String, score: f64) -> Seed {
         url: None,
         external_ref,
         score,
+        starts_at: None,
     }
 }
 

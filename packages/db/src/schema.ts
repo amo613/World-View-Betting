@@ -1162,6 +1162,8 @@ export const topicSeeds = pgTable(
     score: doublePrecision("score").notNull().default(0),
     fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
     draftId: bigint("draft_id", { mode: "bigint" }).references((): AnyPgColumn => marketDrafts.id),
+    // When the seed's event starts per its source; a market is drafted only before it.
+    startsAt: timestamp("starts_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("topic_seeds_source_ref_uk").on(t.source, t.externalRef)],
 );

@@ -480,7 +480,7 @@ pub async fn run(cfg: &EngineConfig, registry: &FeedRegistry, research: &Researc
             .text()
             .await
             .ok()?;
-        Some(crate::factory::events::parse_kalshi(&b).len())
+        Some(crate::factory::events::parse_kalshi(&b, t).len())
     }
     .await;
     rows.push(row(
