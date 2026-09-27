@@ -1,7 +1,6 @@
-// The public API's response helpers (spec 0019 AC-30): open to every origin, rate
-// limited per IP, errors as JSON.
+// The public API's response helpers (spec 0019 AC-30): open to every origin, errors
+// as JSON. The per IP limit is `protect("public_api", ...)` on each route (spec 0020).
 import { NextResponse } from "next/server";
-import { allow, ipOf, RATE_PER_MINUTE } from "./reads";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -15,10 +14,8 @@ export function json(body: unknown, status = 200): NextResponse {
   return NextResponse.json(body, { status, headers: { ...CORS, "Cache-Control": "no-store" } });
 }
 
-/** Run a read under the rate limit; a failed read is a 503, never a crash. */
+/** Run a read; a failed read is a 503, never a crash. */
 export async function limited(req: Request, read: () => Promise<Response>): Promise<Response> {
-  if (!(await allow(ipOf(req))))
-    return json({ error: `rate limit: ${RATE_PER_MINUTE} requests a minute` }, 429);
   try {
     return await read();
   } catch {

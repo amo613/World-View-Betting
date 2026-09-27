@@ -4,6 +4,7 @@
 // areas and the followed traders, each removable.
 import { useCallback, useEffect, useState } from "react";
 import { authedFetch } from "@/features/account/useAuth";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface Area {
   id: string;
@@ -49,7 +50,9 @@ export function NotificationSettings() {
 
   const enablePush = async () => {
     setNote(null);
-    const { publicKey } = (await (await fetch("/api/push")).json()) as { publicKey: string | null };
+    const { publicKey } = (await (await backgroundFetch("/api/push")).json()) as {
+      publicKey: string | null;
+    };
     if (!publicKey) return setNote("Push alerts are not set up on this server.");
     if ((await Notification.requestPermission()) !== "granted") return setPush("blocked");
     const reg = await navigator.serviceWorker.register("/sw.js");

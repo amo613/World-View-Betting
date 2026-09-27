@@ -24,6 +24,8 @@ import {
   type Phase,
   type ResolutionView,
 } from "./types";
+import { limitNotice } from "@/features/protection/notice";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 const usd = (e6: bigint) =>
   `${fromE6(e6).toLocaleString(undefined, { maximumFractionDigits: 2 })} tUSDC`;
@@ -97,7 +99,9 @@ export function ResolutionPanel({
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/markets/${market.marketId}/resolution`, { cache: "no-store" });
+      const res = await backgroundFetch(`/api/markets/${market.marketId}/resolution`, {
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error(`resolution unavailable (${res.status})`);
       setView(fromDto((await res.json()) as ResolutionDto));
       setError(null);
@@ -150,7 +154,7 @@ export function ResolutionPanel({
       setHintOpen(false);
       setHintNote("Thanks: the agent checks your link within a few minutes.");
       await load();
-    } else setHintNote(j.error ?? `The link was not taken (${res.status}).`);
+    } else setHintNote(limitNotice(res) ?? j.error ?? `The link was not taken (${res.status}).`);
   };
 
   return (

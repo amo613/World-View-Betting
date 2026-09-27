@@ -59,7 +59,7 @@ describe("RealtimeClient (spec 0012)", () => {
     expect(sockets).toHaveLength(1);
     expect(sockets[0]?.sent).toHaveLength(0); // would throw on a real WebSocket if sent now
     sockets[0]?.open();
-    expect(lastSent(sockets[0]!)).toEqual([{ type: "subscribe", channel: "market:7:odds" }]);
+    expect(lastSent(sockets[0]!)).toEqual([{ subscribe: ["market:7:odds"] }]);
   });
 
   it("delivers a snapshot then deltas to the listener", () => {
@@ -122,7 +122,7 @@ describe("RealtimeClient (spec 0012)", () => {
     sockets[0]?.receive({ type: "snapshot", channel: "market:7:odds", version: 1, state: 1 });
     unsubscribe();
     expect(lastSent(sockets[0]!)).toEqual([
-      { type: "subscribe", channel: "market:7:odds" },
+      { subscribe: ["market:7:odds"] },
       { type: "unsubscribe", channel: "market:7:odds" },
     ]);
     const before = states.length;
@@ -144,7 +144,7 @@ describe("RealtimeClient (spec 0012)", () => {
 
     sockets[1]?.open();
     expect(states.at(-1)?.gap).toBe(true); // flagged until the next snapshot lands
-    expect(lastSent(sockets[1]!)).toEqual([{ type: "subscribe", channel: "market:7:odds" }]);
+    expect(lastSent(sockets[1]!)).toEqual([{ subscribe: ["market:7:odds"] }]);
 
     sockets[1]?.receive({ type: "snapshot", channel: "market:7:odds", version: 1, state: 222 });
     expect(states.at(-1)?.gap).toBe(false);
@@ -158,5 +158,55 @@ describe("RealtimeClient (spec 0012)", () => {
     client.close();
     vi.runOnlyPendingTimers();
     expect(sockets).toHaveLength(1); // no reconnect socket was created
+  });
+});
+
+describe("RealtimeClient socket sign in (spec 0020 AC-20, AC-21)", () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  it("signs in before it subscribes, all channels in one message", async () => {
+    const { client, sockets } = makeClient();
+    client.setTicketSource(async () => "T1");
+    client.subscribe({ kind: "marketOdds", marketId: "7" }, () => {});
+    client.subscribe({ kind: "userPortfolio", userId: "W1" }, () => {});
+    sockets[0]?.open();
+    await flush();
+    expect(lastSent(sockets[0]!)).toEqual([
+      { type: "auth", ticket: "T1" },
+      { subscribe: ["user:W1:portfolio"] },
+      { subscribe: ["market:7:odds", "user:W1:portfolio"] },
+    ]);
+  });
+
+  it("signs an open socket in and asks again for its owner channels", async () => {
+    const { client, sockets } = makeClient();
+    client.subscribe({ kind: "inbox", userId: "did:privy:abc" }, () => {});
+    client.subscribe({ kind: "marketOdds", marketId: "7" }, () => {});
+    sockets[0]?.open();
+    sockets[0]!.sent = [];
+    client.setTicketSource(async () => "T2");
+    await flush();
+    expect(lastSent(sockets[0]!)).toEqual([
+      { type: "auth", ticket: "T2" },
+      { subscribe: ["inbox:did:privy:abc"] },
+    ]);
+  });
+
+  it("fetches a fresh ticket on auth_expired, and stays anonymous without one", async () => {
+    const { client, sockets } = makeClient();
+    let next: string | null = "T3";
+    client.setTicketSource(async () => next);
+    client.subscribe({ kind: "marketOdds", marketId: "7" }, () => {});
+    sockets[0]?.open();
+    await flush();
+    sockets[0]!.sent = [];
+    sockets[0]?.receive({ type: "auth_expired" });
+    await flush();
+    expect(lastSent(sockets[0]!)).toEqual([{ type: "auth", ticket: "T3" }]);
+    sockets[0]!.sent = [];
+    next = null;
+    sockets[0]?.receive({ type: "auth_expired" });
+    await flush();
+    expect(sockets[0]!.sent).toEqual([]);
   });
 });

@@ -5,7 +5,6 @@
 use serde_json::json;
 
 use super::push::{self, PushError, Vapid};
-use super::rules::inbox_token;
 use super::telegram::Telegram;
 use crate::db::Db;
 use crate::realtime::bus::Bus;
@@ -15,7 +14,6 @@ use crate::realtime::{Channel, Update};
 #[derive(Clone)]
 pub struct Delivery {
     pub bus: Bus,
-    pub inbox_secret: Option<String>,
     pub vapid: Option<Vapid>,
     pub telegram: Option<Telegram>,
     pub http: reqwest::Client,
@@ -49,15 +47,14 @@ impl Delivery {
         let id: i64 = row.get(0);
         let at: i64 = row.get(1);
         let payload = json!({ "id": id.to_string(), "kind": a.kind, "title": a.title, "body": a.body, "url": a.url, "at": at });
-        if let Some(secret) = &self.inbox_secret {
-            self.bus
-                .publish(Update {
-                    channel: Channel::Inbox(inbox_token(secret, &a.user_id)),
-                    seq: id as u64,
-                    payload: payload.to_string(),
-                })
-                .await;
-        }
+        // Served only to a socket signed in as this user (spec 0020 AC-21).
+        self.bus
+            .publish(Update {
+                channel: Channel::Inbox(a.user_id.clone()),
+                seq: id as u64,
+                payload: payload.to_string(),
+            })
+            .await;
         if let Some(vapid) = &self.vapid {
             self.push(db, vapid, a, &payload.to_string()).await?;
         }

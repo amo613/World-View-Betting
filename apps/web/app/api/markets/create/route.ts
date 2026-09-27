@@ -12,6 +12,7 @@ import { getViewer, viewerWallet } from "@/lib/auth";
 import { createDraft } from "@/features/market-create/db";
 import { isOracleTemplate } from "@/features/market-create/oracle";
 import { isEventTemplate } from "@/features/market-create/events";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ const schema = z.object({
   horizonDays: z.number().int().positive().max(90).optional(),
 });
 
-export async function POST(request: Request) {
+export const POST = protect("money", async (request: Request) => {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Sign in to create a market." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -54,4 +55,4 @@ export async function POST(request: Request) {
     question: r.question,
     reused: r.reused,
   });
-}
+});

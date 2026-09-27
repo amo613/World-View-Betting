@@ -1,9 +1,10 @@
 "use client";
 // The signed in user's inbox (spec 0019 AC-23): the latest notifications and the
 // unread count, refetched every minute and at once when the engine publishes a new
-// one on the user's private channel.
+// one on the user's private channel (served only to this user's signed in socket).
 import { useCallback, useEffect, useState } from "react";
 import { authedFetch } from "@/features/account/useAuth";
+import { parseChannelKey } from "@/features/realtime/channels";
 import { useRealtimeChannel } from "@/features/realtime/useMarketChannel";
 
 export interface InboxItem {
@@ -20,9 +21,7 @@ export function useInbox(authenticated: boolean) {
   const [items, setItems] = useState<InboxItem[]>([]);
   const [unread, setUnread] = useState(0);
   const [channel, setChannel] = useState<string | null>(null);
-  const live = useRealtimeChannel<{ id: string }>(
-    channel ? { kind: "inbox", token: channel } : null,
-  );
+  const live = useRealtimeChannel<{ id: string }>(channel ? parseChannelKey(channel) : null);
 
   const load = useCallback(async () => {
     if (!authenticated) return;

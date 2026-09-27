@@ -18,6 +18,7 @@ import { getViewer, ownsAddress, viewerWallet } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getDevnetConnection } from "@/lib/solana";
 import { loadAdminKeypair } from "@/lib/server-keys";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ const SOL_TOPUP = Math.round(0.25 * LAMPORTS_PER_SOL);
 const MIN_SOL = Math.round(0.05 * LAMPORTS_PER_SOL); // only top up a low balance
 const COOLDOWN_SECS = 8 * 3_600;
 
-export async function POST(request: Request) {
+export const POST = protect("money", async (request: Request) => {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
@@ -99,4 +100,4 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
+});

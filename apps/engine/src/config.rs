@@ -51,6 +51,8 @@ pub struct EngineConfig {
     /// The two more judges of a free form result (spec 0019 AC-29), comma separated.
     pub agent_judge_models: Vec<String>,
     pub congress_gov_api_key: String,
+    /// Spec 0020 AC-21, required: signs socket tickets (`current,next` in a rotation).
+    pub socket_ticket_secret: String,
     /// Optional: without them their adapters report `planned` and stay off.
     pub parallel_api_key: Option<String>,
     pub bundestag_dip_api_key: Option<String>,
@@ -117,6 +119,7 @@ impl EngineConfig {
         let agent_model = required("AGENT_MODEL");
         let openrouter_api_key = required("OPENROUTER_API_KEY");
         let congress_gov_api_key = required("CONGRESS_GOV_API_KEY");
+        let socket_ticket_secret = required("SOCKET_TICKET_SECRET");
         // The database is the Railway Postgres only (spec 0016 AC-6): resolved
         // like packages/db/src/env.ts, a localhost URL is refused.
         let database_url = match resolve_database_url(&val) {
@@ -186,6 +189,7 @@ impl EngineConfig {
                 .filter(|m| !m.is_empty())
                 .collect(),
             congress_gov_api_key,
+            socket_ticket_secret,
             parallel_api_key: val("PARALLEL_API_KEY"),
             bundestag_dip_api_key: val("BUNDESTAG_DIP_API_KEY"),
             ucdp_api_key: val("UCDP_API_KEY"),
@@ -314,6 +318,7 @@ mod tests {
         m.insert("SEARXNG_URL".into(), "http://127.0.0.1:8888/".into());
         m.insert("AGENT_MODEL".into(), "anthropic/claude-sonnet-5".into());
         m.insert("CONGRESS_GOV_API_KEY".into(), "k".into());
+        m.insert("SOCKET_TICKET_SECRET".into(), "t".into());
         m.insert("OPENROUTER_API_KEY".into(), "o".into());
         m.insert(
             "RAILWAY_DATABASE_PUBLIC_URL".into(),
@@ -332,6 +337,7 @@ mod tests {
             "AGENT_MODEL",
             "CONGRESS_GOV_API_KEY",
             "OPENROUTER_API_KEY",
+            "SOCKET_TICKET_SECRET",
         ] {
             let mut m = base(&[]);
             m.remove(var);

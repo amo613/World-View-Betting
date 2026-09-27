@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { countriesGeo } from "@/features/map/instability-data";
 import { isoOfName } from "@gev/domain/geo";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ interface Row {
   summary: string | null;
 }
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const countryParam = sp.get("country")?.trim() || null;
   const lat = Number(sp.get("lat"));
@@ -92,4 +93,4 @@ export async function GET(req: NextRequest) {
       summary: r.summary,
     }));
   return jsonResponse(req, { items });
-}
+});

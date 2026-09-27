@@ -360,6 +360,7 @@ mod tests {
             ("AGENT_MODEL", "m"),
             ("CONGRESS_GOV_API_KEY", "c"),
             ("OPENROUTER_API_KEY", "o"),
+            ("SOCKET_TICKET_SECRET", "t"),
             (
                 "RAILWAY_DATABASE_PUBLIC_URL",
                 "postgresql://u:p@altaria.proxy.rlwy.net:1/railway",

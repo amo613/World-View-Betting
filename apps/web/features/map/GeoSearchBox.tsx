@@ -20,19 +20,25 @@ export function GeoSearchBox({ onSelect }: { onSelect: (result: GeocodeResult) =
   const [results, setResults] = useState<GeocodeResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const requestId = useRef(0);
 
   useEffect(() => {
     if (isQueryTooShort(query)) {
       setResults([]);
       setLoading(false);
+      setBusy(false);
       return;
     }
     setLoading(true);
     const id = ++requestId.current;
     const timer = setTimeout(() => {
       fetch(`/api/geocode?q=${encodeURIComponent(query)}`)
-        .then((res) => (res.ok ? (res.json() as Promise<GeocodeApiResponse>) : { results: [] }))
+        .then((res) => {
+          // Busy (the platform's 1 per second pace) or rate limited: say so, no retry.
+          if (requestId.current === id) setBusy(res.status === 503 || res.status === 429);
+          return res.ok ? (res.json() as Promise<GeocodeApiResponse>) : { results: [] };
+        })
         .then((body) => {
           if (requestId.current !== id) return; // a newer query already superseded this one
           setResults(body.results ?? []);
@@ -68,6 +74,11 @@ export function GeoSearchBox({ onSelect }: { onSelect: (result: GeocodeResult) =
         />
         {loading && <Spinner className="shrink-0" />}
       </div>
+      {busy && !loading && (
+        <p className="hud-surface mt-1 rounded-control px-2 py-1 text-[12px] text-content-muted">
+          {t("map.searchBusy")}
+        </p>
+      )}
       {open && results.length > 0 && (
         <ul className="mt-1 max-h-60 overflow-auto rounded-control border border-hairline bg-surface shadow-xl">
           {results.map((r) => (

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { fromE6 } from "@gev/domain/program";
 import { cn } from "@/lib/cn";
 import type { LeaderRow } from "./db";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 const pnl = (e6: string) => {
   const v = fromE6(BigInt(e6));
@@ -21,7 +22,7 @@ export function LeaderboardPanel({ wallet }: { wallet: string | null }) {
   useEffect(() => {
     let alive = true;
     setData(null);
-    fetch(`/api/leaderboard?period=${period}${wallet ? `&wallet=${wallet}` : ""}`, {
+    backgroundFetch(`/api/leaderboard?period=${period}${wallet ? `&wallet=${wallet}` : ""}`, {
       cache: "no-store",
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`))))

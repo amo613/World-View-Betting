@@ -5,10 +5,11 @@
 // for authorization.
 import { NextResponse } from "next/server";
 import { getViewer, viewerWallet } from "@/lib/auth";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const viewer = await getViewer(req);
   if (!viewer) return NextResponse.json({ authenticated: false, isAdmin: false });
   const admin = process.env.SOLANA_ADMIN_PUBKEY;
@@ -19,4 +20,4 @@ export async function GET(req: Request) {
     address: viewerWallet(viewer)?.address ?? null,
     isAdmin,
   });
-}
+});

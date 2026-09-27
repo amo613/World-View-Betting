@@ -327,74 +327,6 @@ pub fn expire_dispute_ix(
     )
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn builders_carry_the_program_discriminators_and_exact_account_flags() {
-        let keeper = Pubkey::new_unique();
-        let open = open_market_ix(
-            &keeper,
-            OpenMarketParams {
-                market_id: 7,
-                outcome_count: 3,
-                seed_shares: 0,
-                resolve_at: 100,
-                trading_closes_at: 50,
-                binding_hash: [7u8; 32],
-                latitude_e6: 52_520_000,
-                longitude_e6: 13_405_000,
-                creator: Pubkey::default(),
-                resolution_mode: 1,
-            },
-        );
-        assert_eq!(open.program_id, program_id());
-        assert_eq!(open.data[..8], discriminator("open_market"));
-        assert_eq!(open.data[8..16], 7u64.to_le_bytes());
-        assert_eq!(open.data[16], 3);
-        assert_eq!(open.accounts.len(), 7);
-        assert!(open.accounts[0].is_signer && open.accounts[0].is_writable); // keeper pays rent
-        assert!(open.accounts[1].is_writable); // config: total_booked
-        assert_eq!(open.accounts[2].pubkey, market_pda(7));
-        assert_eq!(open.accounts[4].pubkey, seed_reserve_pda());
-
-        let resolve = resolve_ix(&keeper, 7, 2, -5, 1_800_000_000);
-        assert_eq!(resolve.data[..8], discriminator("resolve"));
-        assert_eq!(resolve.data[8], 2);
-        assert_eq!(resolve.accounts[5].pubkey, instructions_sysvar_id());
-
-        let halt = suspend_market_ix(&keeper, 7, 1);
-        assert_eq!(halt.data[..8], discriminator("suspend_market"));
-        assert_eq!(halt.data[8], 1);
-        assert_eq!(void_market_ix(&keeper, 7, 6).data[8], 6);
-    }
-
-    #[test]
-    fn close_passes_the_escrow_only_after_a_proposal_and_settle_accounts_are_ordered() {
-        let payer = Pubkey::new_unique();
-        let keeper = Pubkey::new_unique();
-        let without = close_market_ix(&payer, 9, &keeper, false);
-        let with = close_market_ix(&payer, 9, &keeper, true);
-        // An absent optional account is the program id placeholder.
-        assert_eq!(without.accounts[5].pubkey, program_id());
-        assert_eq!(with.accounts[5].pubkey, bond_escrow_pda(&market_pda(9)));
-        assert_eq!(with.accounts[6].pubkey, keeper);
-
-        let proposer = Pubkey::new_unique();
-        let fin = finalize_proposal_ix(&payer, 9, 2, &proposer);
-        assert_eq!(fin.accounts[3].pubkey, proposal_pda(&market_pda(9), 2));
-        assert_eq!(fin.accounts[4].pubkey, proposer);
-        let d = decide_dispute_ix(&payer, 9, 2, &proposer, Some(keeper), 2, 1);
-        assert_eq!(d.data[..8], discriminator("decide_dispute"));
-        assert_eq!(&d.data[8..10], &[2, 1]);
-        assert_eq!(d.accounts[8].pubkey, keeper);
-        let p = propose_outcome_ix(&payer, &keeper, 9, 2, 1, 42, [5u8; 32], true);
-        assert_eq!(p.data[..8], discriminator("propose_outcome"));
-        assert_eq!(&p.data[8..12], &2u32.to_le_bytes());
-    }
-}
-
 // --- Conditional exits (spec 0019 AC-32) ----------------------------------------
 
 /// Sell a due exit order for its owner; `creator_usdc` when the creator earns a fee part.
@@ -464,5 +396,73 @@ pub fn create_ata_idempotent_ix(payer: &Pubkey, owner: &Pubkey, mint: &Pubkey) -
             AccountMeta::new_readonly(token_program_id(), false),
         ],
         data: vec![1],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builders_carry_the_program_discriminators_and_exact_account_flags() {
+        let keeper = Pubkey::new_unique();
+        let open = open_market_ix(
+            &keeper,
+            OpenMarketParams {
+                market_id: 7,
+                outcome_count: 3,
+                seed_shares: 0,
+                resolve_at: 100,
+                trading_closes_at: 50,
+                binding_hash: [7u8; 32],
+                latitude_e6: 52_520_000,
+                longitude_e6: 13_405_000,
+                creator: Pubkey::default(),
+                resolution_mode: 1,
+            },
+        );
+        assert_eq!(open.program_id, program_id());
+        assert_eq!(open.data[..8], discriminator("open_market"));
+        assert_eq!(open.data[8..16], 7u64.to_le_bytes());
+        assert_eq!(open.data[16], 3);
+        assert_eq!(open.accounts.len(), 7);
+        assert!(open.accounts[0].is_signer && open.accounts[0].is_writable); // keeper pays rent
+        assert!(open.accounts[1].is_writable); // config: total_booked
+        assert_eq!(open.accounts[2].pubkey, market_pda(7));
+        assert_eq!(open.accounts[4].pubkey, seed_reserve_pda());
+
+        let resolve = resolve_ix(&keeper, 7, 2, -5, 1_800_000_000);
+        assert_eq!(resolve.data[..8], discriminator("resolve"));
+        assert_eq!(resolve.data[8], 2);
+        assert_eq!(resolve.accounts[5].pubkey, instructions_sysvar_id());
+
+        let halt = suspend_market_ix(&keeper, 7, 1);
+        assert_eq!(halt.data[..8], discriminator("suspend_market"));
+        assert_eq!(halt.data[8], 1);
+        assert_eq!(void_market_ix(&keeper, 7, 6).data[8], 6);
+    }
+
+    #[test]
+    fn close_passes_the_escrow_only_after_a_proposal_and_settle_accounts_are_ordered() {
+        let payer = Pubkey::new_unique();
+        let keeper = Pubkey::new_unique();
+        let without = close_market_ix(&payer, 9, &keeper, false);
+        let with = close_market_ix(&payer, 9, &keeper, true);
+        // An absent optional account is the program id placeholder.
+        assert_eq!(without.accounts[5].pubkey, program_id());
+        assert_eq!(with.accounts[5].pubkey, bond_escrow_pda(&market_pda(9)));
+        assert_eq!(with.accounts[6].pubkey, keeper);
+
+        let proposer = Pubkey::new_unique();
+        let fin = finalize_proposal_ix(&payer, 9, 2, &proposer);
+        assert_eq!(fin.accounts[3].pubkey, proposal_pda(&market_pda(9), 2));
+        assert_eq!(fin.accounts[4].pubkey, proposer);
+        let d = decide_dispute_ix(&payer, 9, 2, &proposer, Some(keeper), 2, 1);
+        assert_eq!(d.data[..8], discriminator("decide_dispute"));
+        assert_eq!(&d.data[8..10], &[2, 1]);
+        assert_eq!(d.accounts[8].pubkey, keeper);
+        let p = propose_outcome_ix(&payer, &keeper, 9, 2, 1, 42, [5u8; 32], true);
+        assert_eq!(p.data[..8], discriminator("propose_outcome"));
+        assert_eq!(&p.data[8..12], &2u32.to_le_bytes());
     }
 }

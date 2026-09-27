@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { NewsItem } from "./activity";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 function age(ts: number, now: number): string {
   const s = Math.max(0, now - ts);
@@ -22,7 +23,7 @@ export function RelatedNews({ marketId }: { marketId: string }) {
 
   useEffect(() => {
     let ok = true;
-    fetch(`/api/markets/${marketId}/news`, { cache: "no-store" })
+    backgroundFetch(`/api/markets/${marketId}/news`, { cache: "no-store" })
       .then((r) =>
         r.ok
           ? (r.json() as Promise<{ items: NewsItem[]; basis: "match" | "country" }>)

@@ -3,10 +3,11 @@
 import { NextResponse } from "next/server";
 import { checkRpcRequest } from "@/lib/rpc-proxy";
 import { readRpcUrl } from "@/lib/solana";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+export const POST = protect("proxy_rpc", async (request: Request) => {
   const checked = checkRpcRequest(await request.text());
   if (!checked.ok)
     return NextResponse.json(
@@ -30,4 +31,4 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
-}
+});

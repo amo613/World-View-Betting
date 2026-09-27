@@ -7,6 +7,7 @@ import { toneText } from "@/components/trade/palette";
 import { cn } from "@/lib/cn";
 import { useRealtimeChannel } from "@/features/realtime/useMarketChannel";
 import { tradeFromDto, type TradeItem, type TradeItemDto } from "./activity";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-3)}`;
 const amount = (e6: bigint) => fromE6(e6).toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -34,7 +35,7 @@ export function LiveTrades({
 
   useEffect(() => {
     let ok = true;
-    fetch(`/api/markets/${marketId}/trades`, { cache: "no-store" })
+    backgroundFetch(`/api/markets/${marketId}/trades`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ trades: TradeItemDto[] }>) : { trades: [] }))
       .then((j) => ok && setTrades(j.trades.map(tradeFromDto)))
       .catch(() => ok && setTrades([]));

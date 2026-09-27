@@ -6,17 +6,21 @@ import type { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { runAdminAction } from "@/features/admin/action";
 import { clearResolutionFlag } from "@/features/admin/db";
+import { protect } from "@/features/protection/protect";
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const db = getDb();
-  return runAdminAction(
-    db,
-    req,
-    { action: "approve", targetType: "market", targetId: id },
-    async () => {
-      await clearResolutionFlag(db, BigInt(id));
-      return { ok: true, result: { flagged: false } };
-    },
-  );
-}
+export const POST = protect(
+  "admin",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    const db = getDb();
+    return runAdminAction(
+      db,
+      req,
+      { action: "approve", targetType: "market", targetId: id },
+      async () => {
+        await clearResolutionFlag(db, BigInt(id));
+        return { ok: true, result: { flagged: false } };
+      },
+    );
+  },
+);

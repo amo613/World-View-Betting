@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import type { ResolutionDto } from "@/features/resolution/dto";
 import { edgeCasesOf } from "@/features/resolution/types";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -80,13 +81,16 @@ interface Row {
   } | null;
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!/^\d+$/.test(id)) return NextResponse.json({ error: "market id required" }, { status: 400 });
-  let row: Row | undefined;
-  try {
-    row = (
-      await getDb().execute(sql`
+export const GET = protect(
+  "public_read",
+  async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    if (!/^\d+$/.test(id))
+      return NextResponse.json({ error: "market id required" }, { status: 400 });
+    let row: Row | undefined;
+    try {
+      row = (
+        await getDb().execute(sql`
         with m as (select id, kind, resolution_mode, rules_text, deadline_kind, cancel_rule, scheduled_event_id, edge_cases from markets where market_id = ${id}::numeric),
         p as (
           select p.* from market_proposals p join m on m.id = p.market_id order by p.round desc limit 1
@@ -132,92 +136,93 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
              from market_drafts d
              where d.id = (select (mm.market_id - 4503599627370496)::bigint from markets mm where mm.market_id = ${id}::numeric)
                and (d.ai_prior_bps is not null or d.published_by::text = 'system' or d.kind::text = 'free_form')) as ai`)
-    ).rows[0] as Row | undefined;
-  } catch (err) {
-    console.error("markets/resolution: read failed", err);
-    return NextResponse.json({ error: "resolution unavailable" }, { status: 503 });
-  }
-  if (!row?.market) return NextResponse.json({ error: "market not found" }, { status: 404 });
-  const m = row.market;
-  const p = row.proposal;
-  const d = row.dispute;
-  const body: ResolutionDto = {
-    kind: m.kind,
-    mode: m.mode,
-    rulesText: m.rules_text,
-    deadlineKind: m.deadline_kind,
-    cancelRule: m.cancel_rule,
-    voidReason: m.void_reason,
-    event: m.event
-      ? { title: m.event.title, startsAt: Number(m.event.starts_at), status: m.event.status }
-      : null,
-    edgeCases: edgeCasesOf(m.edge_cases),
-    ai: row.ai
-      ? {
-          priorBps: row.ai.prior_bps,
-          model: row.ai.model,
-          promptVersion: row.ai.prompt_version,
-          rules: row.ai.rules
-            ? { model: row.ai.rules.model, promptVersion: row.ai.rules.prompt_version }
-            : null,
-          approval: row.ai.approval
-            ? {
-                model: row.ai.approval.model,
-                promptVersion: row.ai.approval.prompt_version,
-                verdict: row.ai.approval.verdict,
-                at: row.ai.approval.at === null ? null : Number(row.ai.approval.at),
-              }
-            : null,
-          decision: row.ai.decision
-            ? {
-                model: row.ai.decision.model,
-                promptVersion: row.ai.decision.prompt_version,
-                verdict: row.ai.decision.verdict,
-                kind: row.ai.decision.kind,
-                at: row.ai.decision.at === null ? null : Number(row.ai.decision.at),
-              }
-            : null,
-          kindRecord: row.ai.kind_record ?? [],
-        }
-      : null,
-    proposal: p
-      ? {
-          round: p.round,
-          outcome: p.outcome,
-          observedValue: p.observed_value,
-          bond: p.bond ?? "0",
-          proposedAt: Number(p.proposed_at),
-          challengeEndsAt: Number(p.challenge_ends_at),
-          isEarly: p.is_early,
-          status: p.status,
-        }
-      : null,
-    dispute: d
-      ? {
-          disputer: d.disputer,
-          bond: d.bond ?? "0",
-          reason: d.reason,
-          disputedAt: Number(d.disputed_at),
-          decision: d.decision,
-          decidedOutcome: d.decided_outcome,
-          payoutDisputer: d.payout_disputer,
-          payoutProposer: d.payout_proposer,
-          protocolCut: d.protocol_cut,
-          alarmLevel: d.alarm_level,
-        }
-      : null,
-    evidence: row.evidence.map((e) => ({
-      id: e.id,
-      title: e.title,
-      url: e.url && /^https?:\/\//.test(e.url) ? e.url : null,
-      host: e.host,
-      eventAt: e.event_at === null ? null : Number(e.event_at),
-      excerpt: e.excerpt,
-      reviewStatus: e.review_status,
-      origin: e.origin,
-      note: e.note,
-    })),
-    evidenceCount: row.evidence_count,
-  };
-  return NextResponse.json(body);
-}
+      ).rows[0] as Row | undefined;
+    } catch (err) {
+      console.error("markets/resolution: read failed", err);
+      return NextResponse.json({ error: "resolution unavailable" }, { status: 503 });
+    }
+    if (!row?.market) return NextResponse.json({ error: "market not found" }, { status: 404 });
+    const m = row.market;
+    const p = row.proposal;
+    const d = row.dispute;
+    const body: ResolutionDto = {
+      kind: m.kind,
+      mode: m.mode,
+      rulesText: m.rules_text,
+      deadlineKind: m.deadline_kind,
+      cancelRule: m.cancel_rule,
+      voidReason: m.void_reason,
+      event: m.event
+        ? { title: m.event.title, startsAt: Number(m.event.starts_at), status: m.event.status }
+        : null,
+      edgeCases: edgeCasesOf(m.edge_cases),
+      ai: row.ai
+        ? {
+            priorBps: row.ai.prior_bps,
+            model: row.ai.model,
+            promptVersion: row.ai.prompt_version,
+            rules: row.ai.rules
+              ? { model: row.ai.rules.model, promptVersion: row.ai.rules.prompt_version }
+              : null,
+            approval: row.ai.approval
+              ? {
+                  model: row.ai.approval.model,
+                  promptVersion: row.ai.approval.prompt_version,
+                  verdict: row.ai.approval.verdict,
+                  at: row.ai.approval.at === null ? null : Number(row.ai.approval.at),
+                }
+              : null,
+            decision: row.ai.decision
+              ? {
+                  model: row.ai.decision.model,
+                  promptVersion: row.ai.decision.prompt_version,
+                  verdict: row.ai.decision.verdict,
+                  kind: row.ai.decision.kind,
+                  at: row.ai.decision.at === null ? null : Number(row.ai.decision.at),
+                }
+              : null,
+            kindRecord: row.ai.kind_record ?? [],
+          }
+        : null,
+      proposal: p
+        ? {
+            round: p.round,
+            outcome: p.outcome,
+            observedValue: p.observed_value,
+            bond: p.bond ?? "0",
+            proposedAt: Number(p.proposed_at),
+            challengeEndsAt: Number(p.challenge_ends_at),
+            isEarly: p.is_early,
+            status: p.status,
+          }
+        : null,
+      dispute: d
+        ? {
+            disputer: d.disputer,
+            bond: d.bond ?? "0",
+            reason: d.reason,
+            disputedAt: Number(d.disputed_at),
+            decision: d.decision,
+            decidedOutcome: d.decided_outcome,
+            payoutDisputer: d.payout_disputer,
+            payoutProposer: d.payout_proposer,
+            protocolCut: d.protocol_cut,
+            alarmLevel: d.alarm_level,
+          }
+        : null,
+      evidence: row.evidence.map((e) => ({
+        id: e.id,
+        title: e.title,
+        url: e.url && /^https?:\/\//.test(e.url) ? e.url : null,
+        host: e.host,
+        eventAt: e.event_at === null ? null : Number(e.event_at),
+        excerpt: e.excerpt,
+        reviewStatus: e.review_status,
+        origin: e.origin,
+        note: e.note,
+      })),
+      evidenceCount: row.evidence_count,
+    };
+    return NextResponse.json(body);
+  },
+);

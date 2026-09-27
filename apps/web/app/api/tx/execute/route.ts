@@ -11,6 +11,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth";
 import { executeSigned } from "@/lib/execute";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ const schema = z.object({
   disputeReason: z.string().max(2_000).optional(),
 });
 
-export async function POST(request: Request) {
+export const POST = protect("money", async (request: Request) => {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -35,4 +36,4 @@ export async function POST(request: Request) {
       { status: r.httpStatus },
     );
   return NextResponse.json({ signature: r.signature, mirrored: r.mirrored, events: r.events });
-}
+});

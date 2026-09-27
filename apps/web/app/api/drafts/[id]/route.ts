@@ -7,15 +7,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth";
 import { draftStatus } from "@/features/market-create/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!/^\d+$/.test(id)) return NextResponse.json({ error: "draft id required" }, { status: 400 });
-  const viewer = await getViewer(req);
-  if (!viewer) return NextResponse.json({ error: "Sign in" }, { status: 401 });
-  const d = await draftStatus(id);
-  if (!d) return NextResponse.json({ error: "not found" }, { status: 404 });
-  return NextResponse.json(d);
-}
+export const GET = protect(
+  "public_read",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    if (!/^\d+$/.test(id))
+      return NextResponse.json({ error: "draft id required" }, { status: 400 });
+    const viewer = await getViewer(req);
+    if (!viewer) return NextResponse.json({ error: "Sign in" }, { status: 401 });
+    const d = await draftStatus(id);
+    if (!d) return NextResponse.json({ error: "not found" }, { status: 404 });
+    return NextResponse.json(d);
+  },
+);

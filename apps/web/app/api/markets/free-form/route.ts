@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getViewer, viewerWallet } from "@/lib/auth";
 import { createFreeForm } from "@/features/market-create/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ const schema = z.object({
   endsAt: z.number().int(),
 });
 
-export async function POST(request: Request) {
+export const POST = protect("money", async (request: Request) => {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Sign in to create a market." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -33,4 +34,4 @@ export async function POST(request: Request) {
     question: r.question,
     reused: r.reused,
   });
-}
+});

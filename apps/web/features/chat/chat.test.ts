@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPostMessage, containsDeniedWord, isRateLimited } from "./guard";
+import { canPostMessage, containsDeniedWord } from "./guard";
 import {
   DEFAULT_RANK_LIMITS,
   FEED_WEIGHTS_V1,
@@ -16,8 +16,6 @@ describe("send-time guard (AC-9)", () => {
     const result = canPostMessage({
       isBanned: true,
       body: "hi",
-      countInWindow: 0,
-      maxPerWindow: 10,
     });
     expect(result).toEqual({ ok: false, reason: "banned" });
   });
@@ -26,8 +24,6 @@ describe("send-time guard (AC-9)", () => {
     const result = canPostMessage({
       isBanned: false,
       body: "   ",
-      countInWindow: 0,
-      maxPerWindow: 10,
     });
     expect(result).toEqual({ ok: false, reason: "empty" });
   });
@@ -38,30 +34,14 @@ describe("send-time guard (AC-9)", () => {
     const result = canPostMessage({
       isBanned: false,
       body: "go click-here-to-claim your prize",
-      countInWindow: 0,
-      maxPerWindow: 10,
     });
     expect(result).toEqual({ ok: false, reason: "denylist" });
   });
 
-  it("rejects over the rate limit, clearly, never silently", () => {
-    expect(isRateLimited(5, 5)).toBe(true);
-    expect(isRateLimited(4, 5)).toBe(false);
-    const result = canPostMessage({
-      isBanned: false,
-      body: "hello",
-      countInWindow: 5,
-      maxPerWindow: 5,
-    });
-    expect(result).toEqual({ ok: false, reason: "rate_limited" });
-  });
-
-  it("allows a clean message under the limit", () => {
+  it("allows a clean message", () => {
     const result = canPostMessage({
       isBanned: false,
       body: "hello there",
-      countInWindow: 0,
-      maxPerWindow: 5,
     });
     expect(result).toEqual({ ok: true });
   });

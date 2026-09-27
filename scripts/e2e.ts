@@ -24,7 +24,9 @@
 // Every step prints PASS or FAIL (with its Solscan link); the exit code is the number
 // of failures. About 70 minutes, most of it waiting for the resolve time:
 //   npx tsx --tsconfig apps/web/tsconfig.json scripts/e2e.ts
+import { sql } from "drizzle-orm";
 import { admin, sendTx, sleep } from "./lib";
+import { getDb } from "../apps/web/lib/db";
 import { MARKET_STATUS, VOID_REASON } from "../packages/domain/src/program/constants";
 import { seedReservePda, voidMarketIx } from "../packages/domain/src/program/client";
 import { ceilC, settleVoid, settleWinner } from "../packages/domain/src/pricing/pool";
@@ -59,6 +61,43 @@ import {
   type ChainMarket,
 } from "./e2e-lib";
 
+/** A simulated run: each market resolves 18 minutes after it is created (see
+ * createAndPublish), so the whole script takes about 20 minutes. */
+const LIFE_SECS = 18 * 60;
+
+const AIRPORTS = [
+  { name: "Frankfurt Airport", latitude: 50.0379, longitude: 8.5622 },
+  { name: "Munich Airport", latitude: 48.3538, longitude: 11.7861 },
+  { name: "Amsterdam Airport Schiphol", latitude: 52.3105, longitude: 4.7683 },
+  { name: "Paris Charles de Gaulle Airport", latitude: 49.0097, longitude: 2.5479 },
+  { name: "London Heathrow Airport", latitude: 51.47, longitude: -0.4543 },
+  { name: "Madrid Barajas Airport", latitude: 40.4983, longitude: -3.5676 },
+  { name: "Vienna International Airport", latitude: 48.1103, longitude: 16.5697 },
+];
+
+/** The first airport with no open flights market within 250 km (the duplicate check
+ * looks 185 km around). */
+async function freeAirport(): Promise<(typeof AIRPORTS)[number]> {
+  const open = (
+    await getDb().execute(sql`
+      select latitude::float8 as lat, longitude::float8 as lon from markets
+      where status::text = 'open' and trading_closes_at > now() and question ilike '%aircraft%'
+        and latitude is not null and longitude is not null`)
+  ).rows as { lat: number; lon: number }[];
+  const km = (a: number, b: number, c: number, d: number) => {
+    const r = Math.PI / 180;
+    const x =
+      Math.sin(((c - a) * r) / 2) ** 2 +
+      Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(x));
+  };
+  const free = AIRPORTS.find((p) =>
+    open.every((m) => km(p.latitude, p.longitude, m.lat, m.lon) > 250),
+  );
+  if (!free) throw new Error("every test airport has an open flights market; wait an hour");
+  return free;
+}
+
 async function main(): Promise<void> {
   const a = admin();
   const t0 = nowSecs();
@@ -77,17 +116,20 @@ async function main(): Promise<void> {
     `creator ${creator.publicKey.toBase58()}, traders ${t1.publicKey.toBase58()} ${t2.publicKey.toBase58()}`,
   );
 
-  // 1. A yes/no pool through the create dialog's path: flights over Frankfurt in an hour.
-  // A threshold of its own per run: an equal open market would be reused (the dedup).
-  const place = { name: "Frankfurt Airport", latitude: 50.0379, longitude: 8.5622 };
+  // 1. A yes/no pool through the create dialog's path: flights over an airport.
+  // A threshold of its own per run: an equal open market would be reused (the dedup),
+  // and an airport without an open flights market: a new one next to it would open
+  // that one instead (spec 0019 AC-11), so the script can run again within the hour.
+  const place = await freeAirport();
   const threshold = 10 * (5 + (t0 % 30));
   const reserveBefore = await tokenAt(seedReservePda());
-  const yesNo = await createAndPublish("yes/no market", creatorUser, {
-    template: "flights",
-    ...place,
-    threshold,
-    horizonSecs: 3_600,
-  });
+  // Simulated shorter: the hour long market resolves 18 minutes from now.
+  const yesNo = await createAndPublish(
+    "yes/no market",
+    creatorUser,
+    { template: "flights", ...place, threshold, horizonSecs: 3_600 },
+    LIFE_SECS,
+  );
   const s = cfg.seedSharesPerOutcome;
   const m0 = await chainMarket(yesNo);
   must(m0 !== null, "the pool account exists");
@@ -150,14 +192,21 @@ async function main(): Promise<void> {
     "the page's pool equals the chain after the trades",
   );
 
-  // 4. A four outcome range market (AC-9), a buy, then the admin voids it (AC-8).
-  const range = await createAndPublish("range market", creatorUser, {
-    template: "flights",
-    ...place,
-    threshold,
-    boundaries: [threshold, threshold + 30, threshold + 60],
-    horizonSecs: 3_600,
-  });
+  // 4. A four outcome range market (AC-9), a buy, then the admin voids it (AC-8). At
+  // another free airport: next to the yes/no market it would be its duplicate and
+  // creating it would open that one instead (spec 0019 AC-11).
+  const range = await createAndPublish(
+    "range market",
+    creatorUser,
+    {
+      template: "flights",
+      ...(await freeAirport()),
+      threshold,
+      boundaries: [threshold, threshold + 30, threshold + 60],
+      horizonSecs: 3_600,
+    },
+    LIFE_SECS,
+  );
   const r0 = (await chainMarket(range))!;
   check(
     r0.q.length === 4 && r0.seedCost === ceilC([s, s, s, s]),

@@ -6,8 +6,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { readReserve } from "@/lib/reserve";
 import { requireAdmin } from "@/features/admin/auth";
+import { protect } from "@/features/protection/protect";
 
-export async function GET(req: NextRequest) {
+export const GET = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   const gate = await requireAdmin(db, req).catch((err: unknown) => {
     console.error("admin/treasury GET: gate check failed", err);
@@ -24,4 +25,4 @@ export async function GET(req: NextRequest) {
     console.error("admin/treasury GET: chain read failed", err);
     return NextResponse.json({ error: "chain unavailable" }, { status: 503 });
   }
-}
+});

@@ -3,10 +3,11 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export const GET = protect("public_read", async () => {
   try {
     const rows = (
       await getDb().execute(
@@ -23,4 +24,4 @@ export async function GET() {
   } catch {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }
-}
+});

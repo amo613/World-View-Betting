@@ -7,10 +7,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jsonResponse } from "@/lib/json";
 import { listMarkets } from "@/lib/markets";
 import { toDto } from "@/features/trade/dto";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const wallet = sp.get("wallet");
   const country = sp.get("country")?.trim() || undefined;
@@ -34,4 +35,4 @@ export async function GET(req: NextRequest) {
       { status: 502 },
     );
   }
-}
+});

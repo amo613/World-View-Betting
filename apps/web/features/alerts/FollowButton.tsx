@@ -2,13 +2,14 @@
 // Follow a trader with a public profile (spec 0019 AC-24): their trades reach the
 // follower's inbox. Uses the session cookie of a sign in on the map.
 import { useEffect, useState } from "react";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export function FollowButton({ wallet }: { wallet: string }) {
   const [following, setFollowing] = useState<boolean | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/follows", { cache: "no-store" })
+    backgroundFetch("/api/follows", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { items: { wallet: string }[] } | null) =>
         setFollowing(d ? d.items.some((i) => i.wallet === wallet) : null),

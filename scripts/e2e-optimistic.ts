@@ -48,7 +48,7 @@ import {
 import { getDb } from "../apps/web/lib/db";
 import { getProgram } from "../apps/web/lib/solana";
 import { TradeRefused, buildDispute, disputeReasonHash } from "../apps/web/lib/tx";
-import { engineAdmin } from "../apps/web/lib/engine-admin";
+import { engineAdmin } from "./engine-admin-cli";
 import { createDraft, draftStatus } from "../apps/web/features/market-create/db";
 import { marketIdForDraft } from "../apps/web/features/market-create/oracle";
 import {

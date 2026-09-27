@@ -1,0 +1,60 @@
+# The edge test stack (spec 0020, `npm run test:edge`): started on demand, never left
+# running. front (Railway's edge stand in) -> edge (one or more) -> web stub / engine
+# in protection mode, with Redis. Nothing here touches Railway.
+name: gev-edge-test
+
+services:
+  front:
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./front.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      edge:
+        condition: service_healthy
+
+  edge:
+    build:
+      context: ../..
+      dockerfile: infra/edge/Dockerfile
+    environment:
+      EDGE_SECRET: test-edge-secret
+      EDGE_MODE: ${EDGE_MODE:-observe}
+      MODSEC_RULE_ENGINE: ${MODSEC_RULE_ENGINE:-DetectionOnly}
+      WEB_UPSTREAM: web:3000
+      ENGINE_UPSTREAM: engine:8080
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      - web
+      - engine
+
+  web:
+    image: node:22-alpine
+    command: ["node", "/srv/server.mjs"]
+    volumes:
+      - ./stub-web/server.mjs:/srv/server.mjs:ro
+
+  engine:
+    build:
+      context: ../..
+      dockerfile: apps/engine/Dockerfile
+    environment:
+      ENGINE_MODE: protection
+      ENGINE_HTTP_ADDR: 0.0.0.0:8080
+      REDIS_URL: redis://redis:6379
+      EDGE_SECRET: test-edge-secret
+      SOCKET_TICKET_SECRET: test-ticket-secret
+      RUST_LOG: info
+    ports:
+      - "127.0.0.1:8089:8080"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6390:6379"

@@ -18,6 +18,7 @@ import {
   buildSell,
   type BuiltTx,
 } from "@/lib/tx";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ const need = <T>(v: T | undefined, what: string): T => {
   return v;
 };
 
-export async function POST(request: Request) {
+export const POST = protect("money", async (request: Request) => {
   const viewer = await getViewer(request);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -153,4 +154,4 @@ export async function POST(request: Request) {
       { status },
     );
   }
-}
+});

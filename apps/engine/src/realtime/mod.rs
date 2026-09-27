@@ -26,8 +26,8 @@ pub enum Channel {
     Lifecycle(u64),
     /// A wallet's portfolio changed (stateful: the latest change marker; the web refetches).
     UserPortfolio(String),
-    /// A user's new notifications (event), keyed by the HMAC token only the signed in
-    /// web session knows (spec 0019 AC-23).
+    /// A user's new notifications (event), keyed by the user id and served only to a
+    /// socket signed in as that user (spec 0019 AC-23, spec 0020 AC-21).
     Inbox(String),
 }
 
@@ -53,12 +53,18 @@ impl Channel {
             Channel::Presence(room) => format!("room:{room}:presence"),
             Channel::Chat(room) => format!("room:{room}:chat"),
             Channel::UserPortfolio(wallet) => format!("user:{wallet}:portfolio"),
-            Channel::Inbox(token) => format!("inbox:{token}"),
+            Channel::Inbox(user) => format!("inbox:{user}"),
         }
     }
 
     /// Parse a topic key back into a channel (inverse of `key`).
     pub fn parse(key: &str) -> Option<Channel> {
+        // A user's inbox (spec 0020 AC-21): the id itself has colons (`did:privy:...`).
+        if let Some(user) = key.strip_prefix("inbox:") {
+            let ok =
+                !user.is_empty() && user.len() <= 128 && user.bytes().all(|b| b.is_ascii_graphic());
+            return ok.then(|| Channel::Inbox(user.to_string()));
+        }
         let parts: Vec<&str> = key.split(':').collect();
         match parts.as_slice() {
             ["market", id, "odds"] => id.parse().ok().map(Channel::MarketOdds),
@@ -68,11 +74,6 @@ impl Channel {
             ["room", room, "presence"] => Some(Channel::Presence((*room).to_string())),
             ["room", room, "chat"] => Some(Channel::Chat((*room).to_string())),
             ["user", wallet, "portfolio"] => Some(Channel::UserPortfolio((*wallet).to_string())),
-            ["inbox", token]
-                if token.len() == 32 && token.bytes().all(|b| b.is_ascii_hexdigit()) =>
-            {
-                Some(Channel::Inbox((*token).to_string()))
-            }
             _ => None,
         }
     }
@@ -197,11 +198,14 @@ mod tests {
             assert_eq!(Channel::parse(&ch.key()), Some(ch));
         }
         assert_eq!(Channel::parse("bogus:key"), None);
-        // A user's inbox (spec 0019 AC-23): only a 32 hex digit token parses.
-        let inbox = Channel::Inbox("208dcac99430a770a92ac5a43afda981".into());
+        // A user's inbox (spec 0020 AC-21): the rest of the key is the user id.
+        let inbox = Channel::Inbox("did:privy:cm1abc".into());
+        assert_eq!(inbox.key(), "inbox:did:privy:cm1abc");
         assert_eq!(Channel::parse(&inbox.key()), Some(inbox.clone()));
         assert!(!inbox.is_conflatable());
-        assert_eq!(Channel::parse("inbox:not-a-token"), None);
+        assert_eq!(Channel::parse("inbox:"), None);
+        assert_eq!(Channel::parse("inbox:has space"), None);
+        assert_eq!(Channel::parse(&format!("inbox:{}", "x".repeat(129))), None);
     }
 
     #[test]

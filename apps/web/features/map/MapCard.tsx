@@ -22,6 +22,7 @@ import { haversineMeters, type LinkableMarket } from "./linking";
 import { layerById } from "./registry";
 import { TRAIL_MINUTES } from "./track";
 import { ModeBadge } from "@/features/markets/ModeBadge";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export interface MapCardProps {
   feature: ClickedFeature;
@@ -114,7 +115,9 @@ export function MapCard({
     if (feature.layerId !== "quotes" || typeof meta.symbol !== "string") return;
     let ok = true;
     setQuotes(null);
-    fetch(`/api/quotes/${encodeURIComponent(meta.symbol)}?range=24h`, { cache: "no-store" })
+    backgroundFetch(`/api/quotes/${encodeURIComponent(meta.symbol)}?range=24h`, {
+      cache: "no-store",
+    })
       .then((r) => (r.ok ? (r.json() as Promise<{ points?: QuotePoint[] }>) : null))
       .then((j) => ok && setQuotes(j?.points ?? []))
       .catch(() => ok && setQuotes([]));
@@ -127,7 +130,7 @@ export function MapCard({
     setNews(null);
     if (feature.layerId !== "news" || typeof meta._key !== "string") return;
     let ok = true;
-    fetch(`/api/news/${meta._key}`, { cache: "no-store" })
+    backgroundFetch(`/api/news/${meta._key}`, { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(`news request failed (${r.status})`);
         return (await r.json()) as { summary?: string | null; url?: string };

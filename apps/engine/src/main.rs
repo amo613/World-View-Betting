@@ -32,6 +32,7 @@ mod layers;
 mod news;
 mod oracle;
 mod probe;
+mod protection;
 mod publish;
 mod quotes;
 mod radio;
@@ -136,7 +137,6 @@ fn alert_delivery(cfg: &EngineConfig, bus: Bus) -> alerts::deliver::Delivery {
     };
     alerts::deliver::Delivery {
         bus,
-        inbox_secret: cfg.admin_engine_secret.clone(),
         vapid,
         telegram: cfg
             .telegram_bot_token
@@ -189,6 +189,13 @@ async fn main() {
         )
         .init();
 
+    // The Compose test stack runs the engine as protection only (spec 0020): the
+    // socket gateway and the edge's internal routes, no Postgres, no loops.
+    if std::env::var("ENGINE_MODE").as_deref() == Ok("protection") {
+        serve_protection_mode().await;
+        return;
+    }
+
     // Fail fast if any required env var is missing or invalid (AGENTS.md rule).
     let cfg = match EngineConfig::from_env() {
         Ok(c) => c,
@@ -203,6 +210,10 @@ async fn main() {
     match args.get(1).map(String::as_str) {
         Some("void") => {
             one_shot_void(&cfg, &args).await;
+            return;
+        }
+        Some("admin") => {
+            one_shot_admin(&cfg, &args).await;
             return;
         }
         Some("factory") => {
@@ -685,6 +696,8 @@ async fn run(cfg: EngineConfig) {
         params: agent_params.clone(),
     };
     let readouts = oracle::readout::Readouts::new(db.clone(), registry.clone(), cfg.grace_secs);
+    let protection =
+        protection::Protection::from_env(cfg.redis_url.as_deref(), &cfg.socket_ticket_secret).await;
     let app = Router::new()
         .route("/health", get(health))
         .merge(
@@ -695,6 +708,13 @@ async fn run(cfg: EngineConfig) {
         .merge(
             Router::new()
                 .route("/ws", get(realtime::ws::ws_handler))
+                .with_state(realtime::ws::WsState {
+                    bus: bus.clone(),
+                    protection: protection.clone(),
+                }),
+        )
+        .merge(
+            Router::new()
                 .route("/viewers", get(viewers))
                 .with_state(bus),
         )
@@ -707,13 +727,63 @@ async fn run(cfg: EngineConfig) {
                 .route("/admin/market/:id/void", post(admin_void))
                 .with_state(admin_state),
         )
-        .route("/templates/validate", post(templates_validate));
+        .route("/templates/validate", post(templates_validate))
+        .merge(protection::internal_routes(protection));
     let addr = cfg.http_addr.clone();
     tracing::info!("engine listening on {addr}");
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .expect("bind engine port");
-    axum::serve(listener, app).await.expect("serve engine");
+    // The peer address is the socket's last fallback for its client IP (contract 1).
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .expect("serve engine");
+}
+
+/// `ENGINE_MODE=protection` (spec 0020, the Compose test stack): only `/health`,
+/// `/ws` and `/internal/*`, on Redis alone.
+async fn serve_protection_mode() {
+    let redis_url = std::env::var("REDIS_URL").ok();
+    // Required like in the full engine (spec 0020 AC-21, fail fast).
+    let Some(ticket_secret) = std::env::var("SOCKET_TICKET_SECRET")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+    else {
+        eprintln!("engine startup: missing required environment variables: SOCKET_TICKET_SECRET");
+        std::process::exit(1);
+    };
+    let protection = protection::Protection::from_env(redis_url.as_deref(), &ticket_secret).await;
+    let bus = match redis_url.as_deref() {
+        Some(url) => Bus::with_redis(1024, url, 3_600)
+            .await
+            .unwrap_or_else(|_| Bus::in_process(1024)),
+        None => Bus::in_process(1024),
+    };
+    let app = Router::new()
+        .route("/health", get(health))
+        .merge(
+            Router::new()
+                .route("/ws", get(realtime::ws::ws_handler))
+                .with_state(realtime::ws::WsState {
+                    bus,
+                    protection: protection.clone(),
+                }),
+        )
+        .merge(protection::internal_routes(protection));
+    let addr = std::env::var("ENGINE_HTTP_ADDR").unwrap_or_else(|_| "[::]:8080".into());
+    tracing::info!("engine (protection mode) listening on {addr}");
+    let listener = tokio::net::TcpListener::bind(&addr)
+        .await
+        .expect("bind engine port");
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .expect("serve engine");
 }
 
 async fn keeper_loop(
@@ -1004,16 +1074,16 @@ fn admin_hold_ix(
     suspend_market_ix(admin, market_id, HOLD_ADMIN)
 }
 
+fn forbidden() -> (StatusCode, Json<Value>) {
+    (StatusCode::FORBIDDEN, Json(json!({ "error": "forbidden" })))
+}
+
 async fn admin_transition(
     state: &AdminState,
-    headers: &HeaderMap,
     market_id: u64,
     build_ix: MarketAdminIx,
     new_status: &str,
 ) -> (StatusCode, Json<Value>) {
-    if !admin_authorized(state, headers) {
-        return (StatusCode::FORBIDDEN, Json(json!({ "error": "forbidden" })));
-    }
     let ix = build_ix(&state.gateway.keeper_pubkey(), market_id);
     match state.gateway.submit(vec![ix]).await {
         Ok(sig) => (
@@ -1033,7 +1103,10 @@ async fn admin_suspend(
     Path(market_id): Path<u64>,
     headers: HeaderMap,
 ) -> (StatusCode, Json<Value>) {
-    admin_transition(&state, &headers, market_id, admin_hold_ix, "suspended").await
+    if !admin_authorized(&state, &headers) {
+        return forbidden();
+    }
+    admin_transition(&state, market_id, admin_hold_ix, "suspended").await
 }
 
 /// POST /admin/market/:id/unsuspend.
@@ -1042,7 +1115,10 @@ async fn admin_unsuspend(
     Path(market_id): Path<u64>,
     headers: HeaderMap,
 ) -> (StatusCode, Json<Value>) {
-    admin_transition(&state, &headers, market_id, unsuspend_market_ix, "open").await
+    if !admin_authorized(&state, &headers) {
+        return forbidden();
+    }
+    admin_transition(&state, market_id, unsuspend_market_ix, "open").await
 }
 
 /// The answer to an optimistic admin action: its signature, or why it was refused.
@@ -1081,8 +1157,16 @@ async fn admin_decide(
     Json(req): Json<DecideRequest>,
 ) -> (StatusCode, Json<Value>) {
     if !admin_authorized(&state, &headers) {
-        return (StatusCode::FORBIDDEN, Json(json!({ "error": "forbidden" })));
+        return forbidden();
     }
+    admin_decide_as(&state, market_id, req).await
+}
+
+async fn admin_decide_as(
+    state: &AdminState,
+    market_id: u64,
+    req: DecideRequest,
+) -> (StatusCode, Json<Value>) {
     admin_answer(
         market_id,
         agent::admin::decide(
@@ -1111,8 +1195,16 @@ async fn admin_propose(
     Json(req): Json<ProposeRequest>,
 ) -> (StatusCode, Json<Value>) {
     if !admin_authorized(&state, &headers) {
-        return (StatusCode::FORBIDDEN, Json(json!({ "error": "forbidden" })));
+        return forbidden();
     }
+    admin_propose_as(&state, market_id, req).await
+}
+
+async fn admin_propose_as(
+    state: &AdminState,
+    market_id: u64,
+    req: ProposeRequest,
+) -> (StatusCode, Json<Value>) {
     let r = agent::admin::propose_as_admin(
         &state.db,
         &state.gateway,
@@ -1134,12 +1226,80 @@ async fn admin_void(
     headers: HeaderMap,
 ) -> (StatusCode, Json<Value>) {
     if !admin_authorized(&state, &headers) {
-        return (StatusCode::FORBIDDEN, Json(json!({ "error": "forbidden" })));
+        return forbidden();
     }
+    admin_void_as(&state, market_id).await
+}
+
+async fn admin_void_as(state: &AdminState, market_id: u64) -> (StatusCode, Json<Value>) {
     admin_answer(
         market_id,
         agent::admin::takedown(&state.gateway, &state.params.usdc_mint, market_id).await,
     )
+}
+
+/// `engine admin <market_id> <suspend|unsuspend|void|decide|propose> [json]`: one admin
+/// action on the chain, the same code as the admin route, then exit (spec 0020 AC-28:
+/// the acceptance scripts reach it while the engine's HTTP stays private). Prints one
+/// `ADMIN_RESULT {json}` line; exits 1 when the action failed.
+async fn one_shot_admin(cfg: &EngineConfig, args: &[String]) {
+    let fail = |msg: &str| -> ! {
+        eprintln!("engine admin: {msg}");
+        std::process::exit(1)
+    };
+    let market_id: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or_else(|| {
+        fail("usage: engine admin <market_id> <suspend|unsuspend|void|decide|propose> [json]")
+    });
+    let action = args.get(3).map(String::as_str).unwrap_or("");
+    let body = args.get(4).map(String::as_str).unwrap_or("{}");
+    let gateway = Arc::new(
+        RpcGateway::new(
+            cfg.rpc_read_url.clone(),
+            cfg.rpc_write_url.clone(),
+            &cfg.admin_secret_key,
+        )
+        .unwrap_or_else(|e| fail(&format!("admin rpc gateway: {e}"))),
+    );
+    let chain_config = gateway
+        .get_config()
+        .await
+        .unwrap_or_else(|e| fail(&format!("program config: {e}")));
+    let db = Db::connect(&cfg.database_url)
+        .await
+        .unwrap_or_else(|e| fail(&format!("postgres: {e}")));
+    let state = AdminState {
+        gateway,
+        admin_secret: None,
+        db: Arc::new(db),
+        oracle_key: Arc::new(oracle_key(cfg)),
+        params: Arc::new(agent::AgentParams {
+            program_id: program_id().to_bytes(),
+            grace_secs: cfg.grace_secs,
+            samples: cfg.samples,
+            usdc_mint: chain_config.usdc_mint,
+        }),
+    };
+    let parse = |what: &str| -> serde_json::Result<Value> { serde_json::from_str(what) };
+    let (status, Json(answer)) = match action {
+        "suspend" => admin_transition(&state, market_id, admin_hold_ix, "suspended").await,
+        "unsuspend" => admin_transition(&state, market_id, unsuspend_market_ix, "open").await,
+        "void" => admin_void_as(&state, market_id).await,
+        "decide" => match parse(body).and_then(serde_json::from_value) {
+            Ok(req) => admin_decide_as(&state, market_id, req).await,
+            Err(e) => fail(&format!("decide takes {{\"decision\",\"outcome\"}}: {e}")),
+        },
+        "propose" => match parse(body).and_then(serde_json::from_value) {
+            Ok(req) => admin_propose_as(&state, market_id, req).await,
+            Err(e) => fail(&format!(
+                "propose takes {{\"outcome\",\"value\",\"note\"}}: {e}"
+            )),
+        },
+        other => fail(&format!("unknown action {other:?}")),
+    };
+    println!("ADMIN_RESULT {answer}");
+    if !status.is_success() {
+        std::process::exit(1);
+    }
 }
 
 // ---------------------------------------------------------------------------

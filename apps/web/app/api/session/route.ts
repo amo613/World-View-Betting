@@ -8,6 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sql } from "drizzle-orm";
 import { fetchSessionChain } from "@/lib/chain-reads";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ async function mirroredKey(wallet: string): Promise<string | null> {
   }
 }
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const wallet = req.nextUrl.searchParams.get("wallet");
   if (!isKey(wallet)) return NextResponse.json({ error: "wallet required" }, { status: 400 });
   const param = req.nextUrl.searchParams.get("key");
@@ -65,4 +66,4 @@ export async function GET(req: NextRequest) {
       { status: 502 },
     );
   }
-}
+});

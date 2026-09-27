@@ -1,0 +1,14 @@
+# The proxy header baseline (spec 0020, the edge child), included in every proxied
+# location. proxy_set_header in a location replaces everything inherited, so each
+# location includes this file and adds only what it needs after it.
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+# One value: the client address the realip module took from Railway's appended value.
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $gev_proto;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Request-Id $request_id;
+# Replaces anything a client sent: only the edge knows the secret.
+proxy_set_header X-Edge-Auth "${EDGE_SECRET}";
+proxy_set_header Connection "";

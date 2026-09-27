@@ -54,6 +54,7 @@ import {
   advisoryLabel,
   changeLabel,
 } from "./brief";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 type Tab = "overview" | "security" | "economy" | "news" | "markets";
 const TABS: { id: Tab; label: string }[] = [
@@ -155,7 +156,7 @@ export function CountryPanel({
     setTab("overview");
     setAllMarkets(null);
     setStar(watched().has(iso.toUpperCase()));
-    fetch(`/api/country?iso=${encodeURIComponent(iso)}`, { cache: "no-store" })
+    backgroundFetch(`/api/country?iso=${encodeURIComponent(iso)}`, { cache: "no-store" })
       .then(async (r) => {
         const j = (await r.json()) as CountryBrief | { error: string };
         if (!ok) return;
@@ -173,7 +174,7 @@ export function CountryPanel({
   useEffect(() => {
     if (tab !== "markets" || allMarkets !== null) return;
     let ok = true;
-    fetch(`/api/markets?country=${encodeURIComponent(iso)}`, { cache: "no-store" })
+    backgroundFetch(`/api/markets?country=${encodeURIComponent(iso)}`, { cache: "no-store" })
       .then((r) => r.json() as Promise<{ markets?: MarketRow[] }>)
       .then((j) => ok && setAllMarkets(j.markets ?? []))
       .catch(() => ok && setAllMarkets([]));

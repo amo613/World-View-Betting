@@ -16,8 +16,8 @@ export type ChannelKey =
   | { kind: "roomPresence"; room: string }
   | { kind: "mapTile"; layer: string; tile: string }
   | { kind: "global" }
-  /** A user's new notifications (spec 0019 AC-23), by the token only their session knows. */
-  | { kind: "inbox"; token: string };
+  /** A user's new notifications (spec 0019 AC-23), served only to that user (spec 0020 AC-21). */
+  | { kind: "inbox"; userId: string };
 
 export function channelKey(k: ChannelKey): string {
   switch (k.kind) {
@@ -42,7 +42,7 @@ export function channelKey(k: ChannelKey): string {
     case "global":
       return "global";
     case "inbox":
-      return `inbox:${k.token}`;
+      return `inbox:${k.userId}`;
   }
 }
 
@@ -51,8 +51,10 @@ export function channelKey(k: ChannelKey): string {
  * spec 0012's `subscribe` error table: "404 unknown channel"). */
 export function parseChannelKey(s: string): ChannelKey | null {
   if (s === "global") return { kind: "global" };
-  const inbox = /^inbox:([0-9a-f]{32})$/.exec(s);
-  if (inbox) return { kind: "inbox", token: inbox[1]! };
+  // The user id has colons itself (`did:privy:...`): the rest of the key is the id.
+  const inbox = /^inbox:([\x21-\x7e]{1,128})$/.exec(s);
+  if (inbox) return { kind: "inbox", userId: inbox[1]! };
+  if (s.startsWith("inbox:")) return null;
   const parts = s.split(":");
   if (parts.length !== 3) return null;
   const [a, b, c] = parts as [string, string, string];
@@ -93,8 +95,10 @@ export function isStateChannel(k: ChannelKey): boolean {
 
 export type ChannelAuth = "owner" | "public";
 
-/** `user:{id}:*` is served only to that user; every other channel is public and
- * read only (spec 0012 AC-9). */
+/** `user:{id}:*` and the inbox are served only to their owner's signed in socket;
+ * every other channel is public and read only (spec 0012 AC-9, spec 0020 AC-21). */
 export function channelAuth(k: ChannelKey): ChannelAuth {
-  return k.kind === "userPortfolio" || k.kind === "userLp" ? "owner" : "public";
+  return k.kind === "userPortfolio" || k.kind === "userLp" || k.kind === "inbox"
+    ? "owner"
+    : "public";
 }

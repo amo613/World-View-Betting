@@ -3,10 +3,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { upcomingEvents } from "@/features/events/db";
 import { EVENT_KINDS, type EventKind } from "@/features/events/types";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const kind = req.nextUrl.searchParams.get("kind");
   if (kind !== null && !(EVENT_KINDS as readonly string[]).includes(kind))
     return NextResponse.json({ error: "unknown event kind" }, { status: 400 });
@@ -16,4 +17,4 @@ export async function GET(req: NextRequest) {
     console.error("events: read failed", err);
     return NextResponse.json({ error: "events unavailable" }, { status: 503 });
   }
-}
+});

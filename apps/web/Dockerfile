@@ -33,6 +33,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build --chown=node:node /app /app
 USER node
 WORKDIR /app/apps/web
-# `next start` listens on $PORT (Railway injects it; 3000 without it).
+# `next start` listens on $PORT (Railway injects it; 3000 without it), on IPv4 and
+# IPv6 (`::`), so the NGINX edge reaches it over Railway's private network (spec 0020).
 EXPOSE 3000
-CMD ["/app/node_modules/.bin/next", "start", "-H", "0.0.0.0"]
+CMD ["/app/node_modules/.bin/next", "start", "-H", "::"]

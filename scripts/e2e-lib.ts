@@ -275,16 +275,20 @@ export async function run(
   return r.signature;
 }
 
-/** Create as the dialog does, then poll as the dialog polls until the engine opened it. */
+/** Create as the dialog does, then poll as the dialog polls until the engine opened it.
+ * `lifeSecs` simulates a shorter run: the template's horizon is kept, but it counts
+ * from a moment in the past, so the market resolves `lifeSecs` from now (at least
+ * 16 minutes, for the engine's 10 minutes of trading at opening). */
 export async function createAndPublish(
   label: string,
   creator: { userId: string; wallet: PublicKey },
   req: CreateRequest,
+  lifeSecs?: number,
 ): Promise<string> {
   const created = await createDraft(
     { userId: creator.userId, wallet: creator.wallet.toBase58() },
     req,
-    nowSecs(),
+    lifeSecs === undefined ? nowSecs() : nowSecs() - (req.horizonSecs - lifeSecs),
   );
   must(
     created.ok && !created.reused,

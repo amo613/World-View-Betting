@@ -8,6 +8,8 @@ const REQUIRED = [
   "SOLANA_ADMIN_PUBKEY",
   "SOLANA_ADMIN_SECRET_KEY",
   "NEXT_PUBLIC_PRIVY_APP_ID",
+  // Signs socket tickets (spec 0020 AC-21).
+  "SOCKET_TICKET_SECRET",
 ] as const;
 
 export function checkEnvironment(): void {

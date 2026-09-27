@@ -5,19 +5,20 @@
 // proxy the audio. Public, no auth.
 import { NextResponse } from "next/server";
 import { resolvePlay } from "@/features/radio/catalog";
+import { protect } from "@/features/protection/protect";
 
-export async function POST(
-  _req: Request,
-  { params }: { params: Promise<{ stationuuid: string }> },
-) {
-  const { stationuuid } = await params;
-  try {
-    const station = await resolvePlay(stationuuid);
-    if (!station)
-      return NextResponse.json({ error: "unknown or unplayable station" }, { status: 404 });
-    return NextResponse.json({ uuid: station.uuid, url: station.url, name: station.name });
-  } catch (err) {
-    console.error(`radio/play/${stationuuid} failed`, err);
-    return NextResponse.json({ error: "could not resolve station" }, { status: 502 });
-  }
-}
+export const POST = protect(
+  "proxy_radio",
+  async (_req: Request, { params }: { params: Promise<{ stationuuid: string }> }) => {
+    const { stationuuid } = await params;
+    try {
+      const station = await resolvePlay(stationuuid);
+      if (!station)
+        return NextResponse.json({ error: "unknown or unplayable station" }, { status: 404 });
+      return NextResponse.json({ uuid: station.uuid, url: station.url, name: station.name });
+    } catch (err) {
+      console.error(`radio/play/${stationuuid} failed`, err);
+      return NextResponse.json({ error: "could not resolve station" }, { status: 502 });
+    }
+  },
+);

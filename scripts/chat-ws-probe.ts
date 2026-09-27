@@ -1,17 +1,19 @@
-// Probe: chat over the engine's WebSocket. Subscribes `room:global:chat` on the
-// engine (NEXT_PUBLIC_REALTIME_WS_URL), publishes one chat update on Redis the
+// Probe: chat over the engine's WebSocket. Subscribes `room:global:chat` through the
+// edge (`EDGE_PUBLIC_URL`, spec 0020 AC-28), else on the engine
+// (NEXT_PUBLIC_REALTIME_WS_URL), publishes one chat update on Redis the
 // way the web's message route does (features/chat/live.ts), and expects the
 // delta frame back within a few seconds. Run: npx tsx --tsconfig apps/web/tsconfig.json scripts/chat-ws-probe.ts
 import { config } from "dotenv";
 config({ path: ".env.local" });
-import Redis from "ioredis";
+import { redisCall } from "./railway-redis";
 import WebSocket from "ws";
 
 async function main() {
   const { chatUpdate } = await import("../apps/web/features/chat/live");
-  const url = process.env.NEXT_PUBLIC_REALTIME_WS_URL ?? "ws://localhost:8080/ws";
-  const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) throw new Error("REDIS_URL missing");
+  const edge = process.env.EDGE_PUBLIC_URL?.replace(/\/$/, "");
+  const url = edge
+    ? `${edge.replace(/^http/, "ws")}/ws`
+    : (process.env.NEXT_PUBLIC_REALTIME_WS_URL ?? "ws://localhost:8080/ws");
   const ws = new WebSocket(url);
   const frames: string[] = [];
   const opened = new Promise<void>((resolve, reject) => {
@@ -34,11 +36,10 @@ async function main() {
     createdAt: new Date().toISOString(),
     isDeleted: false,
   };
-  const redis = new Redis(redisUrl);
-  const receivers = await redis.publish(
-    "room:global:chat",
-    JSON.stringify(chatUpdate("global", message)),
-  );
+  // Railway's Redis is private: published from inside the web container.
+  const [receivers] = await redisCall([
+    ["PUBLISH", "room:global:chat", JSON.stringify(chatUpdate("global", message))],
+  ]);
   console.log("redis subscribers that got the publish:", receivers);
   const started = Date.now();
   while (Date.now() - started < 5_000) {
@@ -51,7 +52,6 @@ async function main() {
         "ms",
       );
       ws.close();
-      redis.disconnect();
       return;
     }
     await new Promise((r) => setTimeout(r, 100));

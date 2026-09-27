@@ -3,12 +3,13 @@
 // socket. Cached 10 s per process; an unreachable engine answers an empty map.
 import { NextResponse } from "next/server";
 import { engineUrl } from "@/lib/engine";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
 let cache: { at: number; counts: Record<string, number> } | null = null;
 
-export async function GET() {
+export const GET = protect("public_read", async () => {
   if (!cache || Date.now() - cache.at > 10_000) {
     try {
       const res = await fetch(`${engineUrl()}/viewers`, { signal: AbortSignal.timeout(3_000) });
@@ -19,4 +20,4 @@ export async function GET() {
     }
   }
   return NextResponse.json({ counts: cache.counts });
-}
+});

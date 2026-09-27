@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { runAdminAction } from "@/features/admin/action";
 import { createEvent } from "@/features/events/db";
 import { EVENT_KINDS } from "@/features/events/types";
+import { protect } from "@/features/protection/protect";
 
 const body = z.object({
   kind: z.enum(EVENT_KINDS),
@@ -20,7 +21,7 @@ const body = z.object({
   externalRef: z.string().trim().min(3).max(500),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   return runAdminAction(
     db,
@@ -40,4 +41,4 @@ export async function POST(req: NextRequest) {
       return { ok: true, result: e, detail: e };
     },
   );
-}
+});

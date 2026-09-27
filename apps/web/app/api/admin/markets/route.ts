@@ -7,8 +7,9 @@ import { listMarkets } from "@/features/admin/db";
 import { filterMarkets } from "@/features/admin/queue";
 import { sampleMarkets } from "@/features/admin/sample";
 import type { MarketStatus } from "@/features/admin/types";
+import { protect } from "@/features/protection/protect";
 
-export async function GET(req: NextRequest) {
+export const GET = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   const gate = await requireAdmin(db, req).catch((err: unknown) => {
     console.error("admin/markets: gate check failed", err);
@@ -42,4 +43,4 @@ export async function GET(req: NextRequest) {
     });
     return NextResponse.json({ markets: filtered, source: "sample" });
   }
-}
+});

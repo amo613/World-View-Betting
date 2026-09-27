@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { authedFetch } from "@/features/account/useAuth";
 import { AREA_LAYERS, type AreaLayer, type Shape } from "./validate";
+import { limitNotice } from "@/features/protection/notice";
 
 const LABELS: Record<AreaLayer, string> = {
   quakes: "Earthquakes",
@@ -37,7 +38,7 @@ export function WatchAreaDialog({
     setError(null);
     const res = await authedFetch("/api/areas", { name, shape, layers, markets });
     const j = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) return setError(j.error ?? `Not saved (${res.status})`);
+    if (!res.ok) return setError(limitNotice(res) ?? j.error ?? `Not saved (${res.status})`);
     onClose(true);
   };
 

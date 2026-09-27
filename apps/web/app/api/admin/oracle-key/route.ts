@@ -5,11 +5,12 @@
 import type { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { runAdminAction } from "@/features/admin/action";
+import { protect } from "@/features/protection/protect";
 
 // Base58, no 0/O/I/l — a loose sanity check, not full key validation.
 const BASE58_PUBKEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-export async function POST(req: NextRequest) {
+export const POST = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   return runAdminAction(
     db,
@@ -25,4 +26,4 @@ export async function POST(req: NextRequest) {
       return { ok: true, result: { pending: { newPubkey } }, detail: { newPubkey } };
     },
   );
-}
+});

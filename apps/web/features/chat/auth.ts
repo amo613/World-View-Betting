@@ -1,12 +1,6 @@
-// Session resolution for the chat API routes. Privy verification is not wired
-// into apps/web yet (a separate milestone, spec 0001); this reads the verified
-// user id from a trusted internal header that only server-side edge middleware
-// may set once it verifies the Privy session (never the browser directly — a
-// client-supplied identity header would break AC-12's "never client gated").
-// No client code in this feature sets this header; until the middleware
-// exists, every request is simply unauthenticated, which is the correct, fail
-// closed default. Every downstream check here (ban, ownership) is real and
-// testable now, against the same seam the middleware will fill in.
+// Session resolution for the chat API routes: the verified Privy session is the
+// only identity (a client supplied identity header would break AC-12's "never
+// client gated"). Every downstream check (ban, ownership) runs on that user.
 import { eq } from "drizzle-orm";
 import { users, type Database } from "@gev/db";
 import type { NextRequest } from "next/server";
@@ -20,17 +14,9 @@ export interface SessionUser {
   isBanned: boolean;
 }
 
-const SESSION_HEADER = "x-gev-user-id";
-
-export function requestUserId(req: NextRequest): string | null {
-  const id = req.headers.get(SESSION_HEADER);
-  return id && id.trim().length > 0 ? id.trim() : null;
-}
-
 /** The authenticated user for this request, or null if signed out or unknown
  * (AC-2: chat is visible and postable only to a signed in user). Resolves the
- * verified Privy viewer first (upserting the user row on first sight); the
- * `x-gev-user-id` header remains a test-only fallback. */
+ * verified Privy viewer (upserting the user row on first sight). */
 export async function getSessionUser(db: Database, req: NextRequest): Promise<SessionUser | null> {
   const viewer = await getViewer(req);
   if (viewer) {
@@ -53,16 +39,6 @@ export async function getSessionUser(db: Database, req: NextRequest): Promise<Se
       isBanned: row.isBanned,
     };
   }
-  const id = requestUserId(req);
-  if (!id) return null;
-  const rows = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  const row = rows[0];
-  if (!row) return null;
-  return {
-    id: row.id,
-    walletPubkey: row.walletPubkey,
-    handle: row.handle,
-    isAdmin: row.isAdmin,
-    isBanned: row.isBanned,
-  };
+  // Only a verified Privy session identifies a user; no header can stand in for one.
+  return null;
 }

@@ -26,7 +26,11 @@ import type { Shape } from "@/features/alerts/validate";
 import { EventMarketFlow, type EventCreateBody } from "@/features/market-create/EventMarketFlow";
 import { fromDto, type MarketViewDto } from "@/features/trade/dto";
 import { isOddsState, mergeLiveOdds } from "@/features/trade/live";
-import { useRealtimeChannel, useRealtimeStatus } from "@/features/realtime/useMarketChannel";
+import {
+  useRealtimeAuth,
+  useRealtimeChannel,
+  useRealtimeStatus,
+} from "@/features/realtime/useMarketChannel";
 import type { FeeRates } from "@/features/trade/quote";
 import type { MarketView, TradeIntent } from "@/features/trade/types";
 import { authedFetch, useAuth, type ServerViewer } from "@/features/account/useAuth";
@@ -47,6 +51,8 @@ import type { LinkableMarket } from "@/features/map/linking";
 import type { MarketDraftSubmission } from "@/features/market-create/types";
 import { LAYERS, defaultActiveLayers, type LayerId } from "@/features/map/registry";
 import type { LayerFreshness } from "@/features/map/aggregation";
+import { backgroundFetch } from "@/features/protection/backoff";
+import { limitNotice } from "@/features/protection/notice";
 
 /** The right panel's sections; the left column holds markets or layers. */
 type Section = Exclude<Nav, "markets" | "layers">;
@@ -78,7 +84,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     }
     let alive = true;
     const load = () =>
-      fetch(`/api/leaderboard?period=all&wallet=${address}`, { cache: "no-store" })
+      backgroundFetch(`/api/leaderboard?period=all&wallet=${address}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { me?: { rank: number; realizedE6: string } | null } | null) => {
           if (alive) setMyRank(d?.me ? { rank: d.me.rank, realizedE6: d.me.realizedE6 } : null);
@@ -151,7 +157,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   useEffect(() => {
     let ok = true;
     const load = () =>
-      fetch("/api/markets/viewers", { cache: "no-store" })
+      backgroundFetch("/api/markets/viewers", { cache: "no-store" })
         .then((r) => (r.ok ? (r.json() as Promise<{ counts?: Record<string, number> }>) : null))
         .then((j) => ok && j?.counts && setViewers(j.counts))
         .catch(() => {});
@@ -227,7 +233,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   useEffect(() => {
     let ok = true;
     const q = address ? `?wallet=${address}` : "";
-    fetch(`/api/markets${q}`, { cache: "no-store" })
+    backgroundFetch(`/api/markets${q}`, { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(`markets request failed (${r.status})`);
         return (await r.json()) as { markets?: MarketViewDto[] };
@@ -257,7 +263,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       return;
     }
     let ok = true;
-    fetch("/api/me", { cache: "no-store" })
+    backgroundFetch("/api/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((j: { isAdmin?: boolean }) => {
         if (ok) setIsAdmin(!!j.isAdmin);
@@ -311,10 +317,11 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       mergeLiveOdds(prev, liveOdds.latest as Parameters<typeof mergeLiveOdds>[1]),
     );
   }, [liveOdds.latest, liveOdds.version, selected]);
-  const livePortfolio = useRealtimeChannel<unknown>({
-    kind: "userPortfolio",
-    userId: address ?? "none",
-  });
+  // The portfolio channel flows only to this wallet's signed in socket (spec 0020 AC-21).
+  useRealtimeAuth(authenticated);
+  const livePortfolio = useRealtimeChannel<unknown>(
+    address ? { kind: "userPortfolio", userId: address } : null,
+  );
   const seenPortfolioVersion = useRef(-1);
   useEffect(() => {
     if (!address || livePortfolio.version < 0) return;
@@ -338,7 +345,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       return;
     }
     let ok = true;
-    fetch(`/api/portfolio?wallet=${address}`, { cache: "no-store" })
+    backgroundFetch(`/api/portfolio?wallet=${address}`, { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(`portfolio request failed (${r.status})`);
         return (await r.json()) as PortfolioDto;
@@ -487,7 +494,9 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
       };
       if (!res.ok || !created.draftId) {
         setNotice({
-          msg: `Create market failed: ${created.error ?? `request failed (${res.status})`}`,
+          msg:
+            limitNotice(res) ??
+            `Create market failed: ${created.error ?? `request failed (${res.status})`}`,
         });
         return;
       }
@@ -826,6 +835,19 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           dayNight={dayNight}
           timeWindow={timeWindow}
           playhead={playhead}
+          corner={
+            <div className="hidden md:block">
+              <Legend
+                active={active}
+                counts={counts}
+                dayNight={dayNight}
+                onDayNight={toggleDayNight}
+                timeWindow={timeWindow}
+                onTimeWindow={setTimeWindow}
+                onPlayback={() => setPlayhead(Math.floor(Date.now() / 1000) - PLAYBACK_SECS)}
+              />
+            </div>
+          }
         />
       </div>
 
@@ -984,18 +1006,6 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           {noticeNode}
         </div>
       )}
-
-      <div className="pointer-events-none absolute bottom-[4.5rem] right-2 z-10 hidden md:block">
-        <Legend
-          active={active}
-          counts={counts}
-          dayNight={dayNight}
-          onDayNight={toggleDayNight}
-          timeWindow={timeWindow}
-          onTimeWindow={setTimeWindow}
-          onPlayback={() => setPlayhead(Math.floor(Date.now() / 1000) - PLAYBACK_SECS)}
-        />
-      </div>
 
       {playhead !== null && (
         <div className="pointer-events-none absolute inset-x-0 bottom-9 z-30 flex justify-center">

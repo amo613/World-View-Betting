@@ -1,0 +1,4 @@
+# Ask the engine whether this address is banned (spec 0020 AC-11). The answer is
+# cached 30 s per address; any failure lets the request through (fail open).
+auth_request /_gate;
+auth_request_set $gev_ban_until $upstream_http_x_ban_until;

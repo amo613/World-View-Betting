@@ -1,40 +1,15 @@
 // The public reads (spec 0019 AC-30) behind /api/public/v1, the MCP tools and the
-// embed widget, plus the per IP rate limit (60 a minute, in Redis, in memory when
-// Redis is away).
+// embed widget. Their per IP limit is the shared limiter's `public_api` class
+// (spec 0020), applied by `protect()` on the routes.
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { listMarkets } from "@/lib/markets";
-import { readyRedis } from "@/lib/redis";
+import { classRules } from "@gev/domain/protection";
 import { layerById, type LayerId } from "@/features/map/registry";
 import { marketFilter, matches, toPublic, type PublicMarket } from "./shape";
 
-export const RATE_PER_MINUTE = 60;
-const local = new Map<string, number>();
-
-/** Whether this IP may make one more call this minute. */
-export async function allow(ip: string): Promise<boolean> {
-  const key = `rl:pub:${ip}:${Math.floor(Date.now() / 60_000)}`;
-  const redis = await readyRedis(500);
-  if (redis) {
-    try {
-      const n = await redis.incr(key);
-      if (n === 1) await redis.expire(key, 70);
-      return n <= RATE_PER_MINUTE;
-    } catch {
-      /* fall through to the in memory count */
-    }
-  }
-  const n = (local.get(key) ?? 0) + 1;
-  local.set(key, n);
-  if (local.size > 10_000) local.clear();
-  return n <= RATE_PER_MINUTE;
-}
-
-/** The caller's IP as the proxy reports it. */
-export const ipOf = (req: Request): string =>
-  req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-  req.headers.get("x-real-ip") ||
-  "unknown";
+/** The public API's limit per IP and minute (the `public_api` class, spec 0020). */
+export const RATE_PER_MINUTE = classRules("public_api", 0)[0]!.perVisitorIp!;
 
 export async function publicMarkets(input: Record<string, unknown>, origin: string) {
   const f = marketFilter(input);

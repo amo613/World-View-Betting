@@ -1,15 +1,15 @@
 // GET/POST /api/me/inbox: the signed in user's notifications (spec 0019 AC-23), the
-// unread count, and the live channel token (an HMAC only this session can compute;
-// null without the shared engine secret). POST {read: "all" | string[]}.
+// unread count, and the live channel `inbox:<user id>` (served over the socket only
+// to a socket signed in as this user, spec 0020 AC-21). POST {read: "all" | string[]}.
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { signedUser } from "@/features/alerts/db";
-import { inboxToken } from "@/features/alerts/token";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const db = getDb();
@@ -23,15 +23,14 @@ export async function GET(req: Request) {
       sql`select count(*)::int as n from notifications where user_id = ${u.userId} and read_at is null`,
     )
   ).rows[0] as { n: number };
-  const secret = process.env.ADMIN_ENGINE_SECRET;
   return NextResponse.json({
     items: items.map((i) => ({ ...i, at: Number(i.at) })),
     unread: unread.n,
-    channel: secret ? inboxToken(secret, u.userId) : null,
+    channel: `inbox:${u.userId}`,
   });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const body = (await req.json().catch(() => ({}))) as { read?: unknown };
@@ -50,4 +49,4 @@ export async function POST(req: Request) {
       );
   } else return NextResponse.json({ error: 'read: "all" or ids' }, { status: 400 });
   return NextResponse.json({ ok: true });
-}
+});

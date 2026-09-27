@@ -5,14 +5,23 @@ import type { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { runAdminAction } from "@/features/admin/action";
 import { getUserById, setUserFlags } from "@/features/admin/db";
+import { protect } from "@/features/protection/protect";
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const db = getDb();
-  return runAdminAction(db, req, { action: "ban", targetType: "user", targetId: id }, async () => {
-    const user = await getUserById(db, id);
-    if (!user) return { ok: false, status: 404, error: "unknown user" };
-    await setUserFlags(db, id, { isBanned: true });
-    return { ok: true, result: { isBanned: true } };
-  });
-}
+export const POST = protect(
+  "admin",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    const db = getDb();
+    return runAdminAction(
+      db,
+      req,
+      { action: "ban", targetType: "user", targetId: id },
+      async () => {
+        const user = await getUserById(db, id);
+        if (!user) return { ok: false, status: 404, error: "unknown user" };
+        await setUserFlags(db, id, { isBanned: true });
+        return { ok: true, result: { isBanned: true } };
+      },
+    );
+  },
+);

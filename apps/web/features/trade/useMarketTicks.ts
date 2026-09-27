@@ -4,6 +4,7 @@
 // history yet") — never a fabricated sample series.
 import { useEffect, useState } from "react";
 import type { MarketTicksResponse, PriceTick } from "./ticks";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 /** The ranges /api/markets/[id]/ticks serves. */
 export type TickRange = "1h" | "24h" | "7d" | "30d";
@@ -13,7 +14,7 @@ export async function fetchMarketTicks(
   count = 180,
   range: TickRange = "24h",
 ): Promise<MarketTicksResponse> {
-  const res = await fetch(
+  const res = await backgroundFetch(
     `/api/markets/${encodeURIComponent(marketId)}/ticks?count=${count}&range=${range}`,
   );
   if (!res.ok) throw new Error(`ticks fetch failed: ${res.status}`);

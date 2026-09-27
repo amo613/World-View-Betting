@@ -7,7 +7,7 @@
 // dead-reckoned between refreshes so they visibly move. Mirrors osiris (our
 // same-stack reference): no deck.gl GlobeView (it threw), no key-gated CARTO tiles.
 import { useT } from "@/features/i18n/useT";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import * as maplibregl from "maplibre-gl";
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
@@ -78,6 +78,7 @@ import {
   prefersReducedMotion,
   zoomForBinExpand,
 } from "./viewport";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 const INITIAL = { center: [20, 25] as [number, number], zoom: 1.6 };
 // The always on country hit layer (spec 0016 click model child): transparent fill
@@ -134,6 +135,9 @@ interface MapShellProps {
   timeWindow?: TimeWindow;
   /** Playback (spec 0019 AC-27): the moment shown, unix seconds; null when live. */
   playhead?: number | null;
+  /** Stacked above the view buttons in the bottom right corner (the legend), so the
+   * two never overlap. */
+  corner?: ReactNode;
 }
 
 /** What the pointer is over: a layer feature or a market pin, at screen x, y. */
@@ -309,6 +313,7 @@ export function MapShell({
   dayNight = true,
   timeWindow = "live",
   playhead = null,
+  corner,
 }: MapShellProps) {
   const { t } = useT();
   const viewRef = useRef(onView);
@@ -869,7 +874,7 @@ export function MapShell({
     if (!mapRef.current || !loadedRef.current) return;
     if (!active.has("instability") || choroLoadedRef.current) return;
     choroLoadedRef.current = true;
-    void fetch("/api/map/instability")
+    void backgroundFetch("/api/map/instability")
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { geojson?: FeatureCollection } | null) => {
         if (j?.geojson) setData("instability", j.geojson);
@@ -915,9 +920,12 @@ export function MapShell({
     const key = typeof f.meta?._key === "string" ? f.meta._key : null;
     if (!key) return;
     let ok = true;
-    fetch(`/api/map/${f.layerId}/${encodeURIComponent(key)}/track?minutes=${TRAIL_MINUTES}`, {
-      cache: "no-store",
-    })
+    backgroundFetch(
+      `/api/map/${f.layerId}/${encodeURIComponent(key)}/track?minutes=${TRAIL_MINUTES}`,
+      {
+        cache: "no-store",
+      },
+    )
       .then((r) =>
         r.ok ? (r.json() as Promise<{ points: { longitude: number; latitude: number }[] }>) : null,
       )
@@ -986,43 +994,46 @@ export function MapShell({
         )}
       </div>
       <GeoSearchBox onSelect={handleSearchSelect} />
-      <div className="pointer-events-none absolute bottom-10 right-2 z-10 flex gap-1.5">
-        {onWatchArea && (
+      <div className="pointer-events-none absolute bottom-10 right-2 z-10 flex flex-col items-end gap-1.5">
+        {corner}
+        <div className="flex gap-1.5">
+          {onWatchArea && (
+            <button
+              type="button"
+              onClick={() => {
+                const b = mapRef.current?.getBounds();
+                if (!b) return;
+                const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+                onWatchArea({
+                  kind: "rect",
+                  bbox: [
+                    clamp(b.getWest(), -180, 180),
+                    clamp(b.getSouth(), -89, 89),
+                    clamp(b.getEast(), -180, 180),
+                    clamp(b.getNorth(), -89, 89),
+                  ],
+                });
+              }}
+              className="hud-surface pointer-events-auto whitespace-nowrap rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
+            >
+              {t("map.watchView")}
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => {
-              const b = mapRef.current?.getBounds();
-              if (!b) return;
-              const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-              onWatchArea({
-                kind: "rect",
-                bbox: [
-                  clamp(b.getWest(), -180, 180),
-                  clamp(b.getSouth(), -89, 89),
-                  clamp(b.getEast(), -180, 180),
-                  clamp(b.getNorth(), -89, 89),
-                ],
-              });
-            }}
-            className="hud-surface pointer-events-auto rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
+            onClick={() =>
+              mapRef.current?.flyTo({
+                center: INITIAL.center,
+                zoom: globeZoomForHeight(containerRef.current?.clientHeight ?? window.innerHeight),
+                essential: true,
+                duration: flyToDurationMs(prefersReducedMotion()),
+              })
+            }
+            className="hud-surface pointer-events-auto whitespace-nowrap rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
           >
-            {t("map.watchView")}
+            {t("map.resetView")}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() =>
-            mapRef.current?.flyTo({
-              center: INITIAL.center,
-              zoom: globeZoomForHeight(containerRef.current?.clientHeight ?? window.innerHeight),
-              essential: true,
-              duration: flyToDurationMs(prefersReducedMotion()),
-            })
-          }
-          className="hud-surface pointer-events-auto rounded-control px-2 py-1 font-data text-[11px] text-content-muted hover:text-content"
-        >
-          {t("map.resetView")}
-        </button>
+        </div>
       </div>
     </div>
   );

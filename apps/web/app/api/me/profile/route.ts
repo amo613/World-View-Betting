@@ -4,10 +4,11 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getViewer, viewerWallet } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const viewer = await getViewer(req);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const row = (
@@ -20,9 +21,9 @@ export async function GET(req: Request) {
     handle: row?.handle ?? null,
     wallet: viewerWallet(viewer)?.address ?? null,
   });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const viewer = await getViewer(req);
   if (!viewer) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const wallet = viewerWallet(viewer)?.address;
@@ -50,4 +51,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "That name is taken" }, { status: 409 });
   }
   return NextResponse.json({ publicProfile: body.publicProfile, handle });
-}
+});

@@ -4,6 +4,7 @@
 import type { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { runAdminAction } from "@/features/admin/action";
+import { protect } from "@/features/protection/protect";
 
 interface ConfigPatch {
   protocolFeeBps?: number;
@@ -14,7 +15,7 @@ function isValidBps(n: unknown): n is number {
   return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 10_000;
 }
 
-export async function POST(req: NextRequest) {
+export const POST = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   return runAdminAction(
     db,
@@ -39,4 +40,4 @@ export async function POST(req: NextRequest) {
       return { ok: true, result: { pending: patch }, detail: patch };
     },
   );
-}
+});

@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import type { ChartMark } from "@/components/chart/PriceChart";
 import type { ChartEvent } from "./chart-events";
 import type { TickRange } from "./useMarketTicks";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export function useChartEvents(marketId: string, range: TickRange): ChartMark[] {
   const [marks, setMarks] = useState<ChartMark[]>([]);
   useEffect(() => {
     let alive = true;
-    fetch(`/api/markets/${encodeURIComponent(marketId)}/events?range=${range}`, {
+    backgroundFetch(`/api/markets/${encodeURIComponent(marketId)}/events?range=${range}`, {
       cache: "no-store",
     })
       .then((r) => (r.ok ? (r.json() as Promise<{ events: ChartEvent[] }>) : { events: [] }))

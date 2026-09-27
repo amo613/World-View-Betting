@@ -3,12 +3,13 @@
 // move that came at least 30 minutes before any related headline.
 import { useEffect, useState } from "react";
 import type { Lead } from "./moved";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export function MovedBefore({ marketId }: { marketId: string }) {
   const [lead, setLead] = useState<Lead | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch(`/api/markets/${marketId}/analysis`, { cache: "no-store" })
+    backgroundFetch(`/api/markets/${marketId}/analysis`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { leads: [] }))
       .then((d: { leads: Lead[] }) => {
         if (alive) setLead([...d.leads].reverse().find((l) => l.leadMinutes !== null) ?? null);

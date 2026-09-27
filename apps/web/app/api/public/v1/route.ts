@@ -1,11 +1,12 @@
 // GET /api/public/v1: the public read API's index (spec 0019 AC-30).
 import { json, preflight } from "@/features/public-api/respond";
 import { RATE_PER_MINUTE } from "@/features/public-api/reads";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
 
-export function GET() {
+export const GET = protect("public_api", () => {
   return json({
     name: "God's Eye View public API",
     version: "v1",
@@ -21,4 +22,4 @@ export function GET() {
     },
     terms: "Devnet test data. Each layer names its source; follow each source's terms.",
   });
-}
+});

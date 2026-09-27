@@ -20,6 +20,7 @@ import {
   type CreateInput,
   type Validation,
 } from "./oracle";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 type OwnTemplateId = "truth_posts" | "mention_count";
 type TemplateId = OwnTemplateId | EventTemplateId;
@@ -125,7 +126,7 @@ export function EventMarketFlow({
   const eventKind = eventKindOf(templateId);
   useEffect(() => {
     if (!open || !eventKind || events[eventKind]) return;
-    fetch(`/api/events?kind=${eventKind}`, { cache: "no-store" })
+    backgroundFetch(`/api/events?kind=${eventKind}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { events: [] }))
       .then((d: { events?: EventInfo[] }) =>
         setEvents((m) => ({ ...m, [eventKind]: d.events ?? [] })),

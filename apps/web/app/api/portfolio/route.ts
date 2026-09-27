@@ -10,6 +10,7 @@ import { sql } from "drizzle-orm";
 import { MARKET_STATUS } from "@gev/domain/program";
 import { getDb } from "@/lib/db";
 import type { PortfolioDto } from "@/features/portfolio/dto";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ interface Row {
 
 const bps = (price: string | null): number => Math.round(Number(price ?? "0") * 10_000);
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const wallet = req.nextUrl.searchParams.get("wallet");
   if (!wallet || wallet.length < 32)
     return NextResponse.json({ error: "wallet required" }, { status: 400 });
@@ -165,4 +166,4 @@ export async function GET(req: NextRequest) {
     })),
   };
   return jsonResponse(req, dto);
-}
+});

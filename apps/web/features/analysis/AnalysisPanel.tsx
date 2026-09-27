@@ -3,6 +3,7 @@
 // countries whose count of a layer is far above their week (z score), and cells where
 // several signals meet; a cell or a country opens on the map.
 import { useEffect, useState } from "react";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface Spike {
   word: string;
@@ -38,7 +39,7 @@ export function AnalysisPanel({
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    fetch("/api/analysis", { cache: "no-store" })
+    backgroundFetch("/api/analysis", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then(setD)
       .catch(() => setError("The analysis is unavailable right now."));

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { exitDirection, payoutAtChance, validTrigger, type ExitOrderDto } from "./exit";
 import type { FeeRates } from "./quote";
 import type { MarketView } from "./types";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 /** What the ticket needs to place and cancel orders (Home wires runTx). */
 export interface ExitControls {
@@ -43,7 +44,7 @@ export function ExitOrders({
 
   useEffect(() => {
     let live = true;
-    void fetch(`/api/markets/${market.marketId}/exits?wallet=${exit.wallet}`)
+    void backgroundFetch(`/api/markets/${market.marketId}/exits?wallet=${exit.wallet}`)
       .then((r) => (r.ok ? (r.json() as Promise<{ orders: ExitOrderDto[] }>) : { orders: [] }))
       .then((j) => live && setOrders(j.orders))
       .catch(() => {});

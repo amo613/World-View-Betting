@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { authedFetch } from "@/features/account/useAuth";
 import type { DraftRules } from "./types";
+import { limitNotice } from "@/features/protection/notice";
 
 type Phase = "ask" | "writing" | "confirm" | "reviewing" | "rejected";
 interface DraftPoll {
@@ -95,7 +96,7 @@ export function FreeFormFlow({
     const res = await authedFetch("/api/markets/free-form", { question, endsAt: toSecs(endsAt) });
     const created = (await res.json().catch(() => ({}))) as { draftId?: string; error?: string };
     if (!res.ok || !created.draftId) {
-      setMessage(created.error ?? `request failed (${res.status})`);
+      setMessage(limitNotice(res) ?? created.error ?? `request failed (${res.status})`);
       setPhase("ask");
       return;
     }
@@ -110,7 +111,7 @@ export function FreeFormFlow({
     const res = await authedFetch(`/api/drafts/${draftId}/confirm`, {});
     if (!res.ok) {
       const e = (await res.json().catch(() => ({}))) as { error?: string };
-      setMessage(e.error ?? `request failed (${res.status})`);
+      setMessage(limitNotice(res) ?? e.error ?? `request failed (${res.status})`);
       setPhase("confirm");
       return;
     }

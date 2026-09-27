@@ -5,16 +5,17 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { signedUser } from "@/features/alerts/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
 const b64url = /^[A-Za-z0-9_-]+$/;
 
-export function GET() {
+export const GET = protect("public_read", () => {
   return NextResponse.json({ publicKey: process.env.VAPID_PUBLIC_KEY ?? null });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const b = (await req.json().catch(() => ({}))) as {
@@ -35,9 +36,9 @@ export async function POST(req: Request) {
     insert into push_subscriptions (endpoint, user_id, p256dh, auth) values (${endpoint}, ${u.userId}, ${p256dh}, ${auth})
     on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`);
   return NextResponse.json({ ok: true });
-}
+});
 
-export async function DELETE(req: Request) {
+export const DELETE = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const b = (await req.json().catch(() => ({}))) as { endpoint?: unknown };
@@ -47,4 +48,4 @@ export async function DELETE(req: Request) {
     sql`delete from push_subscriptions where endpoint = ${b.endpoint} and user_id = ${u.userId}`,
   );
   return NextResponse.json({ ok: true });
-}
+});

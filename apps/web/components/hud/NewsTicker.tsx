@@ -4,6 +4,7 @@
 // uses (/api/map/news). Self-fetching so every screen shows news; refreshes on an
 // interval. Falls back to a quiet label if the feed is briefly empty.
 import { useEffect, useMemo, useState } from "react";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface NewsPoint {
   name: string;
@@ -19,7 +20,7 @@ export function NewsTicker({ items }: { items?: string[] }) {
     if (items && items.length) return; // caller-provided items win
     let ok = true;
     const load = () => {
-      fetch("/api/map/news?bbox=-180,-85,180,85&zoom=2")
+      backgroundFetch("/api/map/news?bbox=-180,-85,180,85&zoom=2")
         .then((r) => (r.ok ? r.json() : null))
         .then((j: { points?: NewsPoint[] } | null) => {
           if (!ok || !j?.points) return;

@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { freshnessOf } from "@/features/map/aggregation";
 import { countriesGeo, scoreCountries } from "@/features/map/instability-data";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ interface Row {
   } | null;
 }
 
-export async function GET() {
+export const GET = protect("map", async () => {
   let row: Row | undefined;
   try {
     row = (
@@ -54,4 +55,4 @@ export async function GET() {
     freshness: freshnessOf(job, Math.floor(Date.now() / 1_000)),
     geojson,
   });
-}
+});

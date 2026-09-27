@@ -9,15 +9,16 @@ import {
   publicMarket,
   publicMarkets,
 } from "@/features/public-api/reads";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
 
-export function GET() {
+export const GET = protect("public_api", () => {
   return json({ error: "POST JSON-RPC 2.0 messages to this endpoint" }, 405);
-}
+});
 
-export function POST(req: Request) {
+export const POST = protect("public_api", (req: Request) => {
   return limited(req, async () => {
     const origin = originOf(req);
     const reads: Reads = {
@@ -39,4 +40,4 @@ export function POST(req: Request) {
     const out = await handle(body, reads);
     return out ? json(out) : new Response(null, { status: 202 });
   });
-}
+});

@@ -16,6 +16,7 @@ import { draftFromEvent } from "@/features/market-create/prefill";
 import type { MarketDraftSubmission } from "@/features/market-create/types";
 import type { MarketViewDto } from "@/features/trade/dto";
 import { filterInstruments, formatChange, formatPrice, isStaleQuote, type PriceKind } from "./rows";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface PricesResponse {
   instruments: PriceRow[];
@@ -58,7 +59,7 @@ export function PricesPanel({
   useEffect(() => {
     let ok = true;
     const load = () =>
-      fetch("/api/prices", { cache: "no-store" })
+      backgroundFetch("/api/prices", { cache: "no-store" })
         .then((r) =>
           r.ok
             ? (r.json() as Promise<PricesResponse>)
@@ -91,11 +92,13 @@ export function PricesPanel({
     let ok = true;
     setSeries(null);
     setMarkets(null);
-    fetch(`/api/quotes/${encodeURIComponent(row.symbol)}?range=24h`, { cache: "no-store" })
+    backgroundFetch(`/api/quotes/${encodeURIComponent(row.symbol)}?range=24h`, {
+      cache: "no-store",
+    })
       .then((r) => (r.ok ? (r.json() as Promise<{ points?: QuotePoint[] }>) : null))
       .then((j) => ok && setSeries(j?.points ?? []))
       .catch(() => ok && setSeries([]));
-    fetch(`/api/markets?instrumentId=${encodeURIComponent(row.instrumentId)}`, {
+    backgroundFetch(`/api/markets?instrumentId=${encodeURIComponent(row.instrumentId)}`, {
       cache: "no-store",
     })
       .then((r) => (r.ok ? (r.json() as Promise<{ markets?: MarketViewDto[] }>) : null))

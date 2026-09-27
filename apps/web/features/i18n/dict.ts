@@ -153,6 +153,14 @@ const DICT = {
   // The map controls.
   "map.searchPlace": { en: "Search a place…", de: "Ort suchen…" },
   "map.searchLabel": { en: "Search a place", de: "Ort suchen" },
+  "protection.rateLimited": {
+    en: "Too many requests, try again in {n} seconds.",
+    de: "Zu viele Anfragen, versuche es in {n} Sekunden noch einmal.",
+  },
+  "map.searchBusy": {
+    en: "Place search is busy, try again in a moment.",
+    de: "Die Ortssuche ist ausgelastet, versuche es gleich noch einmal.",
+  },
   "map.watchView": { en: "Watch this view", de: "Diesen Ausschnitt beobachten" },
   "map.resetView": { en: "Reset view", de: "Ansicht zurücksetzen" },
 

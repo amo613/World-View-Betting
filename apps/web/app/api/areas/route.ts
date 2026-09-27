@@ -6,10 +6,11 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { signedUser } from "@/features/alerts/db";
 import { MAX_AREAS, parseArea } from "@/features/alerts/validate";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const rows = (
@@ -17,9 +18,9 @@ export async function GET(req: Request) {
       select id::text as id, name, shape, layers, markets from watch_areas where user_id = ${u.userId} order by id`)
   ).rows;
   return NextResponse.json({ items: rows });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const p = parseArea((await req.json().catch(() => ({}))) as Record<string, unknown>);
@@ -39,4 +40,4 @@ export async function POST(req: Request) {
       returning id::text as id`)
   ).rows[0] as { id: string };
   return NextResponse.json({ id: row.id });
-}
+});

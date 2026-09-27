@@ -1,8 +1,7 @@
 // Session resolution and the admin gate for /api/admin/* (spec 0015 AC-1,
-// AC-11). Same placeholder seam as `features/chat/auth.ts`: a trusted internal
-// header only server-side middleware may set once Privy is wired, never the
-// browser directly. Every route still calls `requireAdmin` itself — the gate
-// is enforced per request, never assumed from a prior check.
+// AC-11): the verified Privy session is the only identity. Every route still
+// calls `requireAdmin` itself; the gate is enforced per request, never assumed
+// from a prior check.
 import { eq } from "drizzle-orm";
 import { users, type Database } from "@gev/db";
 import type { NextRequest } from "next/server";
@@ -10,16 +9,8 @@ import { getViewer, viewerWallet } from "@/lib/auth";
 import { isAdmin } from "./authz";
 import type { AdminUser } from "./types";
 
-const SESSION_HEADER = "x-gev-user-id";
-
-export function requestUserId(req: NextRequest): string | null {
-  const id = req.headers.get(SESSION_HEADER);
-  return id && id.trim().length > 0 ? id.trim() : null;
-}
-
-/** Resolve the verified Privy viewer first (upserting the user, and marking the
- * admin wallet as is_admin so the console is reachable), with the `x-gev-user-id`
- * header kept as a test-only fallback. */
+/** Resolve the verified Privy viewer (upserting the user, and marking the admin
+ * wallet as is_admin so the console is reachable); null without one. */
 export async function getSessionUser(db: Database, req: NextRequest): Promise<AdminUser | null> {
   const viewer = await getViewer(req);
   if (viewer) {
@@ -42,18 +33,8 @@ export async function getSessionUser(db: Database, req: NextRequest): Promise<Ad
       isBanned: row.isBanned,
     };
   }
-  const id = requestUserId(req);
-  if (!id) return null;
-  const rows = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  const row = rows[0];
-  if (!row) return null;
-  return {
-    id: row.id,
-    walletPubkey: row.walletPubkey,
-    handle: row.handle,
-    isAdmin: row.isAdmin,
-    isBanned: row.isBanned,
-  };
+  // Only a verified Privy session identifies a user; no header can stand in for one.
+  return null;
 }
 
 export type AdminGate = { ok: true; user: AdminUser } | { ok: false; status: 401 | 403 };

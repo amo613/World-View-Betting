@@ -12,6 +12,8 @@ import { privyService } from "@/lib/privy-service";
 import { isOAuthReturn, withoutOAuthParams } from "./redirect";
 import { signLocally, type LocalSession } from "./session-key";
 import { QuoteChangedError, TxError, explainTxError } from "./tx-errors";
+import { limitNotice } from "@/features/protection/notice";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export interface TxBody {
   kind:
@@ -68,6 +70,8 @@ interface Built {
 
 const readJson = async <T>(res: Response): Promise<T> => {
   const j = (await res.json().catch(() => ({}))) as T & { error?: string; code?: string };
+  const limited = limitNotice(res);
+  if (limited) throw new TxError(limited, "rate_limited");
   if (!res.ok) throw new TxError(j.error ?? `Request failed (${res.status})`, j.code ?? null);
   return j;
 };
@@ -80,15 +84,16 @@ export const apiHeaders = async (): Promise<Record<string, string>> => {
 
 /** A signed in API call (a POST with `body`, else a GET): Privy's cookies first (no
  * root load, so a session trade never touches Privy); on a 401 the root is asked
- * for the identity token once. */
+ * for the identity token once. A GET waits out a 429 (spec 0020 AC-18); a POST
+ * never retries by itself. */
 export const authedFetch = async (url: string, body?: unknown): Promise<Response> => {
+  const get = body === undefined;
   const init = (headers: Record<string, string>): RequestInit =>
-    body === undefined
-      ? { headers, cache: "no-store" }
-      : { method: "POST", headers, body: JSON.stringify(body) };
-  const plain = await fetch(url, init({ "content-type": "application/json" }));
+    get ? { headers, cache: "no-store" } : { method: "POST", headers, body: JSON.stringify(body) };
+  const send = get ? backgroundFetch : fetch;
+  const plain = await send(url, init({ "content-type": "application/json" }));
   if (plain.status !== 401) return plain;
-  return fetch(url, init(await apiHeaders()));
+  return send(url, init(await apiHeaders()));
 };
 
 const stripOAuthParams = () =>

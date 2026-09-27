@@ -25,6 +25,7 @@ import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { cacheGet, cacheGetBuffer } from "@/lib/redis";
 import { listPrices } from "@/lib/prices";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -216,63 +217,69 @@ async function quotePoints(): Promise<{ points: MapLayerPoint[]; freshness?: Lay
   return { points, freshness: freshnessOf(job, nowSecs) };
 }
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ layer: string }> }) {
-  const { layer } = await params;
-  const config = layerById(layer as LayerId);
-  if (!config || config.source.kind !== "dynamic" || config.archetype === "choropleth") {
-    return NextResponse.json({ error: "unknown dynamic layer" }, { status: 404 });
-  }
-  const sp = req.nextUrl.searchParams;
-  const bbox = parseBbox(sp.get("bbox"));
-  if (!bbox)
-    return NextResponse.json(
-      { error: "bbox required: minLon,minLat,maxLon,maxLat" },
-      { status: 400 },
-    );
-  const zoom = Number(sp.get("zoom") ?? "1");
-  const sinceRaw = Number(sp.get("since"));
-  const since =
-    EVENT_LAYERS.has(config.id) && Number.isInteger(sinceRaw) && sinceRaw >= 60
-      ? Math.min(sinceRaw, 7 * 86_400)
-      : null;
-  const base = {
-    layer: config.id,
-    archetype: config.archetype,
-    attribution: config.source.attribution ?? null,
-  };
+export const GET = protect(
+  "map",
+  async (req: NextRequest, { params }: { params: Promise<{ layer: string }> }) => {
+    const { layer } = await params;
+    const config = layerById(layer as LayerId);
+    if (!config || config.source.kind !== "dynamic" || config.archetype === "choropleth") {
+      return NextResponse.json({ error: "unknown dynamic layer" }, { status: 404 });
+    }
+    const sp = req.nextUrl.searchParams;
+    const bbox = parseBbox(sp.get("bbox"));
+    if (!bbox)
+      return NextResponse.json(
+        { error: "bbox required: minLon,minLat,maxLon,maxLat" },
+        { status: 400 },
+      );
+    const zoom = Number(sp.get("zoom") ?? "1");
+    const sinceRaw = Number(sp.get("since"));
+    const since =
+      EVENT_LAYERS.has(config.id) && Number.isInteger(sinceRaw) && sinceRaw >= 60
+        ? Math.min(sinceRaw, 7 * 86_400)
+        : null;
+    const base = {
+      layer: config.id,
+      archetype: config.archetype,
+      attribution: config.source.attribution ?? null,
+    };
 
-  let visible: MapLayerPoint[];
-  let freshness: LayerFreshness | undefined;
-  try {
-    // Satellites are propagated in the browser from their element sets, so the
-    // stored position is not a viewport filter: the whole set is returned. Quotes
-    // are instrument pins with their latest stored quote, not ingest rows.
-    // Quotes are instrument pins with their latest stored quote, not ingest rows;
-    // every other layer reads the engine's Redis snapshot first, then the rows.
-    const whole = config.id === "satellites";
-    ({ points: visible, freshness } =
-      config.id === "quotes"
-        ? await quotePoints()
-        : since !== null
-          ? await rowsFor(config.id, bbox, whole, since)
-          : ((await snapshotFor(config.id, bbox, whole)) ??
-            (await rowsFor(config.id, bbox, whole))));
-  } catch {
-    return NextResponse.json(
-      { ...base, aggregated: false, points: [], error: "database unavailable" },
-      { status: 503 },
-    );
-  }
+    let visible: MapLayerPoint[];
+    let freshness: LayerFreshness | undefined;
+    try {
+      // Satellites are propagated in the browser from their element sets, so the
+      // stored position is not a viewport filter: the whole set is returned. Quotes
+      // are instrument pins with their latest stored quote, not ingest rows.
+      // Quotes are instrument pins with their latest stored quote, not ingest rows;
+      // every other layer reads the engine's Redis snapshot first, then the rows.
+      const whole = config.id === "satellites";
+      ({ points: visible, freshness } =
+        config.id === "quotes"
+          ? await quotePoints()
+          : since !== null
+            ? await rowsFor(config.id, bbox, whole, since)
+            : ((await snapshotFor(config.id, bbox, whole)) ??
+              (await rowsFor(config.id, bbox, whole))));
+    } catch {
+      return NextResponse.json(
+        { ...base, aggregated: false, points: [], error: "database unavailable" },
+        { status: 503 },
+      );
+    }
 
-  // History is shown point by point: a bin has no time to filter by.
-  if (since === null && shouldAggregate(config, zoom, visible.length)) {
-    const bins = hexbinAggregate(visible, bbox, cellSizeDegForZoom(zoom)).slice(0, config.pointCap);
-    return jsonResponse(req, { ...base, freshness, aggregated: true, bins });
-  }
-  return jsonResponse(req, {
-    ...base,
-    freshness,
-    aggregated: false,
-    points: capPoints(config, visible),
-  });
-}
+    // History is shown point by point: a bin has no time to filter by.
+    if (since === null && shouldAggregate(config, zoom, visible.length)) {
+      const bins = hexbinAggregate(visible, bbox, cellSizeDegForZoom(zoom)).slice(
+        0,
+        config.pointCap,
+      );
+      return jsonResponse(req, { ...base, freshness, aggregated: true, bins });
+    }
+    return jsonResponse(req, {
+      ...base,
+      freshness,
+      aggregated: false,
+      points: capPoints(config, visible),
+    });
+  },
+);

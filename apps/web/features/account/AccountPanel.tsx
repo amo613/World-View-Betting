@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge, Card, DataRow, Section, StatTiles } from "@/components/ui/Card";
 import { remaining } from "@/components/hud/StatusBar";
 import type { SessionState } from "./useSession";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface Balances {
   solLamports?: string;
@@ -57,7 +58,7 @@ export function AccountPanel({
   const load = useCallback(async () => {
     if (!address) return;
     try {
-      const b = await fetch(`/api/account?wallet=${address}`, { cache: "no-store" }).then(
+      const b = await backgroundFetch(`/api/account?wallet=${address}`, { cache: "no-store" }).then(
         (r) => r.json() as Promise<Balances>,
       );
       setBal(b);

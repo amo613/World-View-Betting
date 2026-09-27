@@ -6,10 +6,11 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { signedUser } from "@/features/alerts/db";
 import { parseWatch } from "@/features/alerts/validate";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const rows = (
@@ -20,9 +21,9 @@ export async function GET(req: Request) {
       where w.user_id = ${u.userId} and m.market_id is not null order by w.created_at desc`)
   ).rows;
   return NextResponse.json({ items: rows });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const p = parseWatch((await req.json().catch(() => ({}))) as Record<string, unknown>);
@@ -48,4 +49,4 @@ export async function POST(req: Request) {
       chance_below_bps = excluded.chance_below_bps, notify_close = excluded.notify_close,
       notify_resolved = excluded.notify_resolved, last_chance_bps = null`);
   return NextResponse.json({ watching: true });
-}
+});

@@ -6,12 +6,13 @@
 // get):
 //   npm run -w @gev/web build && npm run -w @gev/web start   # port 3003
 //   BASE=http://localhost:3003 BUDGET_MS=400 npx tsx scripts/verify-reads.ts
+// Through the edge (spec 0020 AC-28): EDGE_PUBLIC_URL=https://<edge domain> instead of BASE.
 // BUDGET_MS defaults to 400 (the local budget over the public Railway URL; the in
 // region budget of 150 applies to the deployed service).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-const BASE = process.env.BASE ?? "http://localhost:3003";
+const BASE = process.env.BASE ?? process.env.EDGE_PUBLIC_URL ?? "http://localhost:3003";
 const BUDGET_MS = Number(process.env.BUDGET_MS ?? "400");
 const SAMPLES = Number(process.env.SAMPLES ?? "10");
 const WORLD = "bbox=-180,-85,180,85&zoom=2";

@@ -38,6 +38,9 @@ const subscribe = (f: () => void) => {
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 
+/** Translate outside a component (an error thrown from a helper), in the current language. */
+export const tNow: T = (key, vars) => translate(read(), key, vars);
+
 export function useT(): { lang: Lang; t: T; setLang: (lang: Lang) => void } {
   const lang = useSyncExternalStore(subscribe, read, () => "en" as Lang);
   useEffect(() => {

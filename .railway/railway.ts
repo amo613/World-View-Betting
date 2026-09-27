@@ -3,7 +3,9 @@
 // `railway config apply`. Omitting a resource here deletes it on apply.
 // Secrets are `preserve()`: their values live only on Railway, never in this file.
 // Region: everything next to Postgres in Amsterdam (europe-west4); replicas, limits
-// and the like are set in the dashboard.
+// and the like are set in the dashboard. Restart policy: Railway's default, ON_FAILURE
+// with 10 retries, on every service (spec 0020 AC-22); declaring the default here only
+// leaves a permanent plan difference, since Railway reports it as unset.
 import {
   defineRailway,
   github,
@@ -22,9 +24,11 @@ const REGION = "europe-west4-drams3a";
 export default defineRailway(() => {
   const Postgres = postgres("Postgres", { region: REGION });
   const Redis = redis("Redis", { region: REGION });
+  // A memory cap that evicts keys with an expiry (counters, events, caches) instead of
+  // refusing writes under a flood (spec 0020 AC-16).
   Redis.deploy = {
     startCommand:
-      '/bin/sh -c "rm -rf $RAILWAY_VOLUME_MOUNT_PATH/lost+found/ && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --save 60 1 --dir $RAILWAY_VOLUME_MOUNT_PATH"',
+      '/bin/sh -c "rm -rf $RAILWAY_VOLUME_MOUNT_PATH/lost+found/ && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --save 60 1 --dir $RAILWAY_VOLUME_MOUNT_PATH --maxmemory 768mb --maxmemory-policy volatile-lru"',
   };
   const alerts = { usage: { "100": {}, "80": {}, "95": {} } };
   const postgresVolume = volume("postgres-volume", {
@@ -33,13 +37,8 @@ export default defineRailway(() => {
     region: REGION,
     sizeMB: 5000,
   });
-  const gevDbVolume = volume("gev-db-volume", {
-    alerts,
-    allowOnlineResize: true,
-    region: REGION,
-    sizeMB: 5000,
-  });
-  const redisVolume = volume("redis-volume", {
+  // The live Redis volume (spec 0020): Railway named it at creation.
+  const redisVolume = volume("redis-volume-at1m", {
     alerts,
     allowOnlineResize: true,
     region: REGION,
@@ -105,13 +104,13 @@ export default defineRailway(() => {
         "apps/web/public/map/**",
         "apps/web/features/map/cameras.data.json",
         ".dockerignore",
+        "packages/domain/src/protection/sliding-window.lua",
       ],
     },
     startCommand: "engine",
     healthcheck: "/health",
     // The engine binds its port after reading the program Config and connecting to Postgres.
     healthcheckTimeout: 300,
-    deploy: { restartPolicyType: "ON_FAILURE", restartPolicyMaxRetries: 10 },
     replicas: { [REGION]: 1 },
     env: {
       PORT: "8080",
@@ -146,6 +145,15 @@ export default defineRailway(() => {
       VAPID_PRIVATE_KEY: preserve(),
       // The two more judges of a free form result (spec 0019 AC-29).
       AGENT_JUDGE_MODELS: "openai/gpt-5-mini,google/gemini-2.5-flash",
+      // Telegram alerts (spec 0019 AC-23): the bot token lives here, its name on the web.
+      TELEGRAM_BOT_TOKEN: preserve(),
+      // The edge secret (spec 0020): the gate and /internal/* accept only the edge.
+      EDGE_SECRET: preserve(),
+      // Verifies socket tickets (spec 0020 AC-21), the same value as on the web.
+      SOCKET_TICKET_SECRET: preserve(),
+      // Only the edge may open sockets; without EDGE_SECRET the engine does not start
+      // (spec 0020 AC-2). The engine has no public domain.
+      REQUIRE_EDGE: "1",
     },
   });
 
@@ -164,10 +172,9 @@ export default defineRailway(() => {
         ".dockerignore",
       ],
     },
-    startCommand: "/app/node_modules/.bin/next start -H 0.0.0.0",
+    startCommand: "/app/node_modules/.bin/next start -H ::",
     healthcheck: "/api/health",
     healthcheckTimeout: 300,
-    deploy: { restartPolicyType: "ON_FAILURE", restartPolicyMaxRetries: 10 },
     replicas: { [REGION]: 1 },
     env: {
       RAILWAY_DATABASE_URL: Postgres.env.DATABASE_URL,
@@ -176,10 +183,10 @@ export default defineRailway(() => {
       ENGINE_HTTP_URL: "http://engine.railway.internal:8080",
       TESTUSDC_MINT: "7tdUsgvFhytSueCHhWtxUiZjbZhT5YyQaDVezECNVuPb",
       SOLANA_ADMIN_PUBKEY: "A5u8zXokDHLiV7DxEhZAXZJUPzKpZNFi3Uw2kFKXG3BZ",
-      // Build time (inlined into the bundle): public ids and the engine socket.
+      // Build time (inlined into the bundle): the public Privy ids. The socket is the
+      // page's own host, wss://<edge>/ws (spec 0020 AC-23).
       NEXT_PUBLIC_PRIVY_APP_ID: "cmu8d132500u10cl0n7lmqye1",
       NEXT_PUBLIC_PRIVY_CLIENT_ID: "client-WY6doUfHxhGVvuUM3YWxxg48ziCe5MpkEhrWBbBLtJ2YA",
-      NEXT_PUBLIC_REALTIME_WS_URL: preserve(),
       HELIUS_KEEPER_WRITE_RPC_URL: preserve(),
       HELIUS_KEEPER_READ_RPC_URL: preserve(),
       SOLANA_RPC_URL: preserve(),
@@ -187,6 +194,42 @@ export default defineRailway(() => {
       ADMIN_ENGINE_SECRET: preserve(),
       // Web push (spec 0019 AC-23): the browser subscribes with this key.
       VAPID_PUBLIC_KEY: preserve(),
+      // Telegram alerts (spec 0019 AC-23): the bot's name for the link.
+      TELEGRAM_BOT_USERNAME: preserve(),
+      // The NGINX edge (spec 0020): the fixed private port it proxies to, the secret
+      // it proves itself with, its private URL, and its public URL for the redirect.
+      PORT: "3000",
+      EDGE_SECRET: preserve(),
+      EDGE_INTERNAL_URL: "http://edge.railway.internal:8080",
+      EDGE_PUBLIC_URL: preserve(),
+      // Only traffic through the edge is served; the old domain redirects pages there
+      // and refuses its API (spec 0020 AC-2, AC-24).
+      REQUIRE_EDGE: "1",
+      // Signs socket tickets (spec 0020 AC-21), the same value as on the engine.
+      SOCKET_TICKET_SECRET: preserve(),
+    },
+  });
+
+  // The NGINX edge (spec 0020): ModSecurity with the OWASP CRS, the only public entry.
+  // `/ws` goes to the engine, everything else to the web, both over the private network.
+  // Stateless: scaling out is raising `replicas`.
+  const edge = service("edge", {
+    source: github(REPO, { branch: "main" }),
+    build: {
+      builder: "DOCKERFILE",
+      dockerfilePath: "infra/edge/Dockerfile",
+      watchPatterns: ["infra/edge/**"],
+    },
+    healthcheck: "/healthz",
+    healthcheckTimeout: 120,
+    replicas: { [REGION]: 1 },
+    env: {
+      PORT: "8080",
+      EDGE_SECRET: preserve(),
+      EDGE_MODE: "observe",
+      MODSEC_RULE_ENGINE: "DetectionOnly",
+      WEB_UPSTREAM: "web.railway.internal:3000",
+      ENGINE_UPSTREAM: "engine.railway.internal:8080",
     },
   });
 
@@ -198,8 +241,8 @@ export default defineRailway(() => {
       Redis,
       engine,
       web,
+      edge,
       postgresVolume,
-      gevDbVolume,
       redisVolume,
     ],
   });

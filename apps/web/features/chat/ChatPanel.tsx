@@ -11,6 +11,7 @@ import { GlobalTicker } from "./GlobalTicker";
 import { MessageList } from "./MessageList";
 import { useChatRoom } from "./useChatRoom";
 import type { ForYouItem, TickerItem } from "./types";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 interface ChatPanelProps {
   connected: boolean;
@@ -25,11 +26,11 @@ export function ChatPanel({ connected, onConnect, onSelectMarket }: ChatPanelPro
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/chat/feed/for-you", { signal: controller.signal })
+    backgroundFetch("/api/chat/feed/for-you", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : { items: [] }))
       .then((data: { items?: ForYouItem[] }) => setForYou(data.items ?? []))
       .catch(() => setForYou([]));
-    fetch("/api/chat/feed/global", { signal: controller.signal })
+    backgroundFetch("/api/chat/feed/global", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : { items: [] }))
       .then((data: { items?: TickerItem[] }) => setTicker(data.items ?? []))
       .catch(() => setTicker([]));

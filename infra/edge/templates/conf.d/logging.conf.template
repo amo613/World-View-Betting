@@ -1,0 +1,17 @@
+# JSON access logs (spec 0020 AC-7) to stdout for the Railway logs, and the rejected
+# limit lines (dry run or real) to a file the forwarder sends to the engine.
+map "$limit_req_status$limit_conn_status" $gev_limit_rejected {
+    ~REJECTED 1;
+    default 0;
+}
+
+log_format gev_json escape=json
+    '{"time":"$time_iso8601","request_id":"$request_id","ip":"$remote_addr",'
+    '"method":"$request_method","path":"$uri","status":$status,'
+    '"request_time":$request_time,"upstream_time":"$upstream_response_time",'
+    '"cache":"$upstream_cache_status","limit_req":"$limit_req_status",'
+    '"limit_conn":"$limit_conn_status","ua":"$http_user_agent"}';
+
+access_log /dev/stdout gev_json;
+access_log /var/log/nginx/rejected.log gev_json if=$gev_limit_rejected;
+error_log /dev/stderr ${LOGLEVEL};

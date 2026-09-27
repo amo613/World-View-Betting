@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/features/admin/auth";
 import { runAdminAction } from "@/features/admin/action";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ interface Row {
   sources_agreeing: number | null;
 }
 
-export async function GET(req: NextRequest) {
+export const GET = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   const gate = await requireAdmin(db, req).catch(() => ({
     ok: false as const,
@@ -57,9 +58,9 @@ export async function GET(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = protect("admin", async (req: NextRequest) => {
   const db = getDb();
   return runAdminAction(
     db,
@@ -85,4 +86,4 @@ export async function POST(req: NextRequest) {
       };
     },
   );
-}
+});

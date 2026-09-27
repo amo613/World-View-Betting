@@ -3,13 +3,29 @@
 // (channels.ts + conflate.ts), and jittered exponential backoff on disconnect
 // (AC-15). The socket constructor is injectable so this runs against a real
 // browser WebSocket in the app and a fake one in tests — no network in CI.
+// Signed in, it sends a socket ticket first (spec 0020 AC-21) so its owner channels
+// (portfolio, inbox) flow, and after a reconnect it subscribes every channel in one
+// message (spec 0020 AC-20).
 import { backoffDelayMs } from "./backoff";
-import { channelKey, isStateChannel, type ChannelKey } from "./channels";
+import {
+  channelAuth,
+  channelKey,
+  isStateChannel,
+  parseChannelKey,
+  type ChannelKey,
+} from "./channels";
 import { applyFrame, initialChannelState, type ChannelFrame, type ChannelState } from "./conflate";
 import type { ClientMessage, ServerMessage } from "./types";
 
 export type Listener<T> = (state: ChannelState<T>) => void;
 export type StatusListener = (open: boolean) => void;
+/** A fresh socket ticket, or null when signed out or unavailable. */
+export type TicketSource = () => Promise<string | null>;
+
+const isOwner = (key: string): boolean => {
+  const k = parseChannelKey(key);
+  return k !== null && channelAuth(k) === "owner";
+};
 
 /** The slice of the browser WebSocket interface this client needs, so tests can
  * supply a minimal fake instead of a real socket. */
@@ -54,6 +70,7 @@ export class RealtimeClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly channels = new Map<string, ChannelEntry>();
   private readonly statusListeners = new Set<StatusListener>();
+  private ticketSource: TicketSource | null = null;
 
   /** Whether the socket is open right now (the status bar's live dot). */
   isConnected(): boolean {
@@ -102,6 +119,23 @@ export class RealtimeClient {
     this.setOpen(false);
   }
 
+  /** Sign the socket in with tickets from `source` (null: stay anonymous). Signs the
+   * open socket in at once and every new one before it subscribes. */
+  setTicketSource(source: TicketSource | null): void {
+    this.ticketSource = source;
+    if (source && this.isOpen) void this.authenticate(this.socket);
+  }
+
+  /** Send a fresh ticket, then ask again for the owner channels (the gateway refused
+   * them while the socket was anonymous or its ticket expired). */
+  private async authenticate(socket: WebSocketLike | null): Promise<void> {
+    const ticket = await this.ticketSource?.().catch(() => null);
+    if (!ticket || socket !== this.socket || !this.isOpen) return;
+    this.send({ type: "auth", ticket });
+    const owned = [...this.channels.keys()].filter(isOwner);
+    if (owned.length > 0) this.send({ subscribe: owned });
+  }
+
   /** Subscribe to one channel; returns an unsubscribe function. The channel's
    * first listener sends the wire `subscribe` message, and the last one
    * leaving sends `unsubscribe` — one upstream subscription per channel no
@@ -139,7 +173,7 @@ export class RealtimeClient {
     socket.onopen = () => {
       this.setOpen(true);
       this.attempt = 0;
-      for (const [key, entry] of this.channels) {
+      for (const entry of this.channels.values()) {
         // Any reconnect risks a missed event for a channel that already had
         // data (spec 0012: "no missed update guarantee"); mark it gapped so a
         // consumer knows to wait for the fresh snapshot below, the same
@@ -149,8 +183,15 @@ export class RealtimeClient {
           entry.state = applyFrame(entry.state, { type: "gap" }, entry.isState);
           this.notify(entry);
         }
-        this.send({ type: "subscribe", channel: key });
       }
+      // Every channel in one message, so a redeploy never trips the subscribe rate;
+      // signed in, after the ticket (the gateway reads the socket's messages in order).
+      const all = [...this.channels.keys()];
+      const subscribeAll = () => {
+        if (all.length > 0 && socket === this.socket) this.send({ subscribe: all });
+      };
+      if (this.ticketSource) void this.authenticate(socket).finally(subscribeAll);
+      else subscribeAll();
     };
     socket.onmessage = (ev) => this.handleMessage(ev.data);
     socket.onclose = () => this.scheduleReconnect();
@@ -185,6 +226,11 @@ export class RealtimeClient {
     }
     switch (msg.type) {
       case "pong":
+      case "auth_ok":
+      case "error":
+        return;
+      case "auth_expired":
+        void this.authenticate(this.socket);
         return;
       case "viewer_count":
         // No explicit version on this message; Date.now() is monotone enough

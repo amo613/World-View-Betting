@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { openingPricesBps, type MarketTicksResponse, type PriceTick } from "@/features/trade/ticks";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -25,26 +26,28 @@ interface Row {
   ticks: { t: string | number; p: number[] }[];
 }
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!id || !/^\d+$/.test(id))
-    return NextResponse.json({ error: "market id required" }, { status: 400 });
-  const range = RANGES[req.nextUrl.searchParams.get("range") ?? "24h"];
-  if (!range)
-    return NextResponse.json(
-      { error: "range must be one of 1h, 6h, 24h, 7d, 30d" },
-      { status: 400 },
+export const GET = protect(
+  "public_read",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    if (!id || !/^\d+$/.test(id))
+      return NextResponse.json({ error: "market id required" }, { status: 400 });
+    const range = RANGES[req.nextUrl.searchParams.get("range") ?? "24h"];
+    if (!range)
+      return NextResponse.json(
+        { error: "range must be one of 1h, 6h, 24h, 7d, 30d" },
+        { status: 400 },
+      );
+    const count = Math.min(
+      2_000,
+      Math.max(1, Number(req.nextUrl.searchParams.get("count") ?? "500")),
     );
-  const count = Math.min(
-    2_000,
-    Math.max(1, Number(req.nextUrl.searchParams.get("count") ?? "500")),
-  );
 
-  let row: Row | undefined;
-  try {
-    row = (
-      (
-        await getDb().execute(sql`
+    let row: Row | undefined;
+    try {
+      row = (
+        (
+          await getDb().execute(sql`
           with m as (
             select id, outcome_count, extract(epoch from created_at)::bigint as opened,
                    (select json_agg(o.label order by o.outcome_index) from market_outcomes o where o.market_id = markets.id) as labels
@@ -60,30 +63,31 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           )
           select (select row_to_json(m) from m) as market,
                  (select coalesce(json_agg(json_build_object('t', t, 'p', p) order by t), '[]'::json) from last) as ticks`)
-      ).rows as unknown as Row[]
-    )[0];
-  } catch {
-    return NextResponse.json({ error: "database unavailable" }, { status: 503 });
-  }
-  if (!row?.market) return NextResponse.json({ error: "market not found" }, { status: 404 });
+        ).rows as unknown as Row[]
+      )[0];
+    } catch {
+      return NextResponse.json({ error: "database unavailable" }, { status: 503 });
+    }
+    if (!row?.market) return NextResponse.json({ error: "market not found" }, { status: 404 });
 
-  const n = row.market.outcome_count;
-  const labels =
-    row.market.labels?.length === n
-      ? row.market.labels
-      : Array.from({ length: n }, (_, i) => `Outcome ${i + 1}`);
-  const traded: PriceTick[] = row.ticks.map((x) => ({
-    t: Number(x.t),
-    pricesBps: x.p.slice(0, n),
-  }));
-  // Seed at the market's open (or one bucket before the first trade, whichever is earlier).
-  const firstT = traded[0]?.t ?? Math.floor(Date.now() / 1_000);
-  const seedT = Math.min(Number(row.market.opened), firstT - 60);
-  const ticks = [{ t: seedT, pricesBps: openingPricesBps(n) }, ...traded].slice(-count);
+    const n = row.market.outcome_count;
+    const labels =
+      row.market.labels?.length === n
+        ? row.market.labels
+        : Array.from({ length: n }, (_, i) => `Outcome ${i + 1}`);
+    const traded: PriceTick[] = row.ticks.map((x) => ({
+      t: Number(x.t),
+      pricesBps: x.p.slice(0, n),
+    }));
+    // Seed at the market's open (or one bucket before the first trade, whichever is earlier).
+    const firstT = traded[0]?.t ?? Math.floor(Date.now() / 1_000);
+    const seedT = Math.min(Number(row.market.opened), firstT - 60);
+    const ticks = [{ t: seedT, pricesBps: openingPricesBps(n) }, ...traded].slice(-count);
 
-  return NextResponse.json({
-    marketId: id,
-    outcomeLabels: labels,
-    ticks,
-  } satisfies MarketTicksResponse);
-}
+    return NextResponse.json({
+      marketId: id,
+      outcomeLabels: labels,
+      ticks,
+    } satisfies MarketTicksResponse);
+  },
+);

@@ -1,9 +1,7 @@
 //! What fires an alert (spec 0019 AC-23 to AC-25), pure: a watched market's chance
-//! crossing a line, a place inside a watch area, the text of each alert, and the
-//! inbox channel token. The engine's loop (alerts::run) reads the rows and delivers.
-use hmac::{Hmac, Mac};
+//! crossing a line, a place inside a watch area, and the text of each alert. The
+//! engine's loop (alerts::run) reads the rows and delivers.
 use serde_json::Value;
-use sha2::Sha256;
 
 /// The lines a chance crossed between two readings (bps): "above" when it rose to
 /// or past `above`, "below" when it fell to or under `below`.
@@ -141,20 +139,6 @@ pub fn area_summary(counts: &[(String, i64)]) -> String {
     }
 }
 
-/// The inbox channel of a user: an HMAC of the user id under the shared engine
-/// secret, so only the signed in web session (which computes the same) knows it.
-pub fn inbox_token(secret: &str, user_id: &str) -> String {
-    let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("any key length");
-    mac.update(b"inbox:");
-    mac.update(user_id.as_bytes());
-    mac.finalize()
-        .into_bytes()
-        .iter()
-        .take(16)
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
 /// "62 %" of a chance in bps.
 pub fn pct(bps: i32) -> String {
     format!("{} %", (bps as f64 / 100.0).round())
@@ -211,16 +195,5 @@ mod tests {
             "2 fires, 1 disaster alert and 1 launch"
         );
         assert_eq!(area_summary(&[c("quakes", 0)]), "");
-    }
-
-    #[test]
-    fn the_inbox_token_is_stable_and_secret_bound() {
-        let a = inbox_token("s3cret", "did:privy:abc");
-        assert_eq!(a.len(), 32);
-        // The same vector as apps/web/features/alerts/token.test.ts.
-        assert_eq!(a, "208dcac99430a770a92ac5a43afda981");
-        assert_eq!(a, inbox_token("s3cret", "did:privy:abc"));
-        assert_ne!(a, inbox_token("other", "did:privy:abc"));
-        assert_ne!(a, inbox_token("s3cret", "did:privy:abd"));
     }
 }

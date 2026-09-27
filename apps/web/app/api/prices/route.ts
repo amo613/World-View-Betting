@@ -4,14 +4,15 @@
 import { NextResponse } from "next/server";
 import { jsonResponse } from "@/lib/json";
 import { listPrices } from "@/lib/prices";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   try {
     const { rows, job } = await listPrices();
     return await jsonResponse(req, { instruments: rows, job, asOf: Math.floor(Date.now() / 1000) });
   } catch {
     return NextResponse.json({ error: "database unavailable", instruments: [] }, { status: 503 });
   }
-}
+});

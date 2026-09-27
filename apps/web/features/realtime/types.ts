@@ -17,7 +17,19 @@ export interface PingMessage {
   type: "ping";
 }
 
-export type ClientMessage = SubscribeMessage | UnsubscribeMessage | PingMessage;
+/** Many channels in one message (spec 0020 AC-20): counts once toward the rate. */
+export interface BatchSubscribeMessage {
+  subscribe: string[];
+}
+
+/** Signs the socket in with a ticket from `/api/realtime/ticket` (spec 0020 AC-21). */
+export interface AuthMessage {
+  type: "auth";
+  ticket: string;
+}
+
+export type ClientMessage =
+  SubscribeMessage | UnsubscribeMessage | PingMessage | BatchSubscribeMessage | AuthMessage;
 
 export interface SnapshotMessage {
   type: "snapshot";
@@ -51,5 +63,29 @@ export interface PongMessage {
   type: "pong";
 }
 
+export interface AuthOkMessage {
+  type: "auth_ok";
+  exp: number;
+}
+
+/** The ticket expired: owner channels pause until a fresh `auth`. */
+export interface AuthExpiredMessage {
+  type: "auth_expired";
+}
+
+export interface ErrorMessage {
+  type: "error";
+  code: number;
+  channel: string;
+  message: string;
+}
+
 export type ServerMessage =
-  SnapshotMessage | DeltaMessage | ViewerCountMessage | GapMessage | PongMessage;
+  | SnapshotMessage
+  | DeltaMessage
+  | ViewerCountMessage
+  | GapMessage
+  | PongMessage
+  | AuthOkMessage
+  | AuthExpiredMessage
+  | ErrorMessage;

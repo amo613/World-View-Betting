@@ -10,6 +10,7 @@ import type { MapLayerResponse } from "./aggregation";
 import type { BBox } from "./query";
 import { LAYERS, type LayerId } from "./registry";
 import { EVENT_LAYERS } from "./timeline";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 const DEBOUNCE_MS = 400;
 
@@ -43,7 +44,7 @@ export function useLiveLayerData(
       const bboxParam = `${bbox.minLon},${bbox.minLat},${bbox.maxLon},${bbox.maxLat}`;
       for (const id of layerIds) {
         const since = sinceSecs !== null && EVENT_LAYERS.has(id) ? `&since=${sinceSecs}` : "";
-        fetch(`/api/map/${id}?bbox=${bboxParam}&zoom=${zoom}${since}`, {
+        backgroundFetch(`/api/map/${id}?bbox=${bboxParam}&zoom=${zoom}${since}`, {
           signal: controller.signal,
         })
           .then((res) => (res.ok ? (res.json() as Promise<MapLayerResponse>) : null))

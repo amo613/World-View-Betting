@@ -9,8 +9,9 @@ import { getSessionUser } from "@/features/chat/auth";
 import { feedCandidatesForUser } from "@/features/chat/db";
 import { DEFAULT_RANK_LIMITS, FEED_WEIGHTS_V1, rankForYou } from "@/features/chat/ranking";
 import { sampleForYouFeed } from "@/features/chat/sample";
+import { protect } from "@/features/protection/protect";
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const db = getDb();
   const user = await getSessionUser(db, req).catch((err: unknown) => {
     console.error("chat/feed/for-you: session lookup failed", err);
@@ -47,4 +48,4 @@ export async function GET(req: NextRequest) {
       source: "sample",
     });
   }
-}
+});

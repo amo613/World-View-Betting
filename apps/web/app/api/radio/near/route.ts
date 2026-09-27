@@ -4,11 +4,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCatalog } from "@/features/radio/catalog";
 import { nearHere } from "@/features/radio/near";
+import { protect } from "@/features/protection/protect";
 
 const RADIO_NEAR_LIMIT_DEFAULT = 10;
 const RADIO_NEAR_RADIUS_KM_DEFAULT = 2_000;
 
-export async function GET(req: NextRequest) {
+export const GET = protect("proxy_radio", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const lat = Number(sp.get("lat"));
   const lon = Number(sp.get("lon"));
@@ -26,4 +27,4 @@ export async function GET(req: NextRequest) {
     console.error("radio/near: degrading quietly", err);
     return NextResponse.json({ stations: [], source: "sample", degraded: true });
   }
-}
+});

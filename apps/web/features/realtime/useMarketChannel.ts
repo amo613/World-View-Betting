@@ -4,9 +4,11 @@
 // the same market cost this client one subscription, matching the gateway's own
 // one-upstream-per-channel fan-out (AC-1) instead of one socket per component.
 import { useEffect, useState } from "react";
+import { authedFetch } from "@/features/account/useAuth";
 import { channelKey, type ChannelKey } from "./channels";
 import { RealtimeClient } from "./client";
 import { initialChannelState, type ChannelState } from "./conflate";
+import { socketUrl } from "./socket-url";
 
 let sharedClient: RealtimeClient | null = null;
 
@@ -18,8 +20,7 @@ let sharedClient: RealtimeClient | null = null;
  * silent, safe no-op rather than a thrown error. */
 function getSharedClient(): RealtimeClient | null {
   if (typeof window === "undefined") return null;
-  const url = process.env.NEXT_PUBLIC_REALTIME_WS_URL;
-  if (!url) return null;
+  const url = socketUrl(process.env.NEXT_PUBLIC_REALTIME_WS_URL, window.location);
   sharedClient ??= new RealtimeClient({ url });
   return sharedClient;
 }
@@ -42,6 +43,21 @@ export function useRealtimeChannel<T>(key: ChannelKey | null): ChannelState<T> {
   }, [keyStr]);
 
   return state;
+}
+
+/** A socket ticket for the signed in user (spec 0020 AC-21), null when there is none. */
+async function fetchTicket(): Promise<string | null> {
+  const res = await authedFetch("/api/realtime/ticket");
+  if (!res.ok) return null;
+  return ((await res.json()) as { ticket?: string }).ticket ?? null;
+}
+
+/** Signs the shared socket in while `signedIn`, so the user's portfolio and inbox
+ * channels flow to this browser only (spec 0020 AC-21). */
+export function useRealtimeAuth(signedIn: boolean): void {
+  useEffect(() => {
+    getSharedClient()?.setTicketSource(signedIn ? fetchTicket : null);
+  }, [signedIn]);
 }
 
 /** The socket's connection state for the status bar: null when no gateway is configured. */

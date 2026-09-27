@@ -6,10 +6,11 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { signedUser } from "@/features/alerts/db";
 import { isWallet } from "@/features/alerts/validate";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = protect("public_read", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const rows = (
@@ -18,9 +19,9 @@ export async function GET(req: Request) {
       where f.user_id = ${u.userId} order by f.created_at desc`)
   ).rows;
   return NextResponse.json({ items: rows });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = protect("social", async (req: Request) => {
   const u = await signedUser(req);
   if ("error" in u) return u.error;
   const b = (await req.json().catch(() => ({}))) as { wallet?: unknown; on?: unknown };
@@ -43,4 +44,4 @@ export async function POST(req: Request) {
     sql`insert into follows (user_id, wallet) values (${u.userId}, ${b.wallet}) on conflict do nothing`,
   );
   return NextResponse.json({ following: true });
-}
+});

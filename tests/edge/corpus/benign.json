@@ -1,0 +1,3170 @@
+[
+  {
+    "name": "chat: Will the SELECT committee vote before Friday?",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Will the SELECT committee vote before Friday?"
+    }
+  },
+  {
+    "name": "free form: Will the SELECT committee vote before Friday?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the SELECT committee vote before Friday?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: Will the SELECT committee vote before Friday?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Will the SELECT committee vote before Friday?",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: Drop in Bitcoin below $100k?",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Drop in Bitcoin below $100k?"
+    }
+  },
+  {
+    "name": "free form: Drop in Bitcoin below $100k?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Drop in Bitcoin below $100k?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "chat: O'Brien wins",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "O'Brien wins"
+    }
+  },
+  {
+    "name": "free form: O'Brien wins",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "O'Brien wins",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: O'Brien wins",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "O'Brien wins",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: <3 this market",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "<3 this market"
+    }
+  },
+  {
+    "name": "free form: <3 this market",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "<3 this market",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "chat: Will the union of the two parties hold? (1 = yes; 0 = no)",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Will the union of the two parties hold? (1 = yes; 0 = no)"
+    }
+  },
+  {
+    "name": "free form: Will the union of the two parties hold? (1 = yes; 0 = no)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the union of the two parties hold? (1 = yes; 0 = no)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: Will the union of the two parties hold? (1 = yes; 0 = no)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Will the union of the two parties hold? (1 = yes; 0 = no)",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: Insert coin: will GameStop close above $30 -- or not?",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Insert coin: will GameStop close above $30 -- or not?"
+    }
+  },
+  {
+    "name": "free form: Insert coin: will GameStop close above $30 -- or not?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Insert coin: will GameStop close above $30 -- or not?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "chat: Script ends: will the writers' strike end by June?",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Script ends: will the writers' strike end by June?"
+    }
+  },
+  {
+    "name": "free form: Script ends: will the writers' strike end by June?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Script ends: will the writers' strike end by June?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: Script ends: will the writers' strike end by June?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Script ends: will the writers' strike end by June?",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: Will AT&T & T-Mobile merge?",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Will AT&T & T-Mobile merge?"
+    }
+  },
+  {
+    "name": "free form: Will AT&T & T-Mobile merge?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will AT&T & T-Mobile merge?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "chat: He said \"update your table\" before the vote",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "He said \"update your table\" before the vote"
+    }
+  },
+  {
+    "name": "free form: He said \"update your table\" before the vote",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "He said \"update your table\" before the vote",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: He said \"update your table\" before the vote",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "He said \"update your table\" before the vote",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: 50% chance > 40% chance? #odds",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "50% chance > 40% chance? #odds"
+    }
+  },
+  {
+    "name": "free form: 50% chance > 40% chance? #odds",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "50% chance > 40% chance? #odds",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "chat: C:\\Users\\me won't matter here",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "C:\\Users\\me won't matter here"
+    }
+  },
+  {
+    "name": "free form: C:\\Users\\me won't matter here",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "C:\\Users\\me won't matter here",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "mcp: C:\\Users\\me won't matter here",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "C:\\Users\\me won't matter here",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "chat: Will Côte d'Ivoire beat Senegal? 🇨🇮⚽",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Will Côte d'Ivoire beat Senegal? 🇨🇮⚽"
+    }
+  },
+  {
+    "name": "free form: Will Côte d'Ivoire beat Senegal? 🇨🇮⚽",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Côte d'Ivoire beat Senegal? 🇨🇮⚽",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "tx build",
+    "method": "POST",
+    "path": "/api/tx/build",
+    "body": {
+      "kind": "buy",
+      "marketId": "42",
+      "outcome": 1,
+      "amountE6": "5000000",
+      "address": "A5u8zXokDHLiV7DxEhZAXZJUPzKpZNFi3Uw2kFKXG3BZ"
+    }
+  },
+  {
+    "name": "tx execute: a base64 signed transaction",
+    "method": "POST",
+    "path": "/api/tx/execute",
+    "body": {
+      "signedTransaction": "NAAAAAAAAAAAQABAgABAADggAAAAAEAAAEAAQABAeAAAAAAAAEAAQAAAAAAAAABAAAAAAAAAAAAAAABAgAAAAAAAQABAgAAAAAAAAAAAAECAADmAAAAAAAAAAAAAAEAAAABAAABAAAAAOYDAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAEAAAECAAABAAABAAAAAAAAAQAAAAABAAAAAAAAAAAAAQAAAQAAAAEAAAAAAAEAAAECAwAAAADgAAABAgMAAAAAAQABAAEAAQAAAAECAuQAAQAAAQICAgAAAAABAAAAAAEAAAECAgMAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAABAAEAAQAA4AABAAEAAQABAAAAAAAAAAABAAABAADgAAAAAAAAAAAAAAABAgIAAADgAAAAAAABAgAAAAABAADgAAEAAAAAAQIDAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAAAAQAAAQABAgIAAAEAAAABAAABAAABAgAAAAAAAQABAAAAAQICAwAAAAEAAAECAAEAAAAAAQIDAADmAAEAA",
+      "lastValidBlockHeight": 312000123
+    }
+  },
+  {
+    "name": "rpc: getMultipleAccounts",
+    "method": "POST",
+    "path": "/api/rpc",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "getMultipleAccounts",
+      "params": [
+        [
+          "2ZEq8L6JRFbgKbiLHM9cBPPjCuBEC5yBbeTt1F4ti8t9",
+          "7tdUsgvFhytSueCHhWtxUiZjbZhT5YyQaDVezECNVuPb"
+        ],
+        {
+          "encoding": "base64",
+          "commitment": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "name": "rpc: getLatestBlockhash",
+    "method": "POST",
+    "path": "/api/rpc",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "getLatestBlockhash",
+      "params": [
+        {
+          "commitment": "finalized"
+        }
+      ]
+    }
+  },
+  {
+    "name": "delete a watch area",
+    "method": "DELETE",
+    "path": "/api/areas/17"
+  },
+  {
+    "name": "delete the push subscription",
+    "method": "DELETE",
+    "path": "/api/push",
+    "body": {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/dGhpcyBpcyBhIHRlc3Q:APA91bHgABAAAAAAAAAAAAAAABAAEAAAAAAQABAAAA4AAAAAAAAOAAAAEAAAAAAAAAAAEAAQAAAAEAAAEAAAEAA"
+    }
+  },
+  {
+    "name": "push subscription keys",
+    "method": "POST",
+    "path": "/api/push",
+    "body": {
+      "endpoint": "https://updates.push.services.mozilla.com/wpush/v2/WgAAAAAAQAAAAECAgAAAAABAgMAAAEB4AAAAQIAAAEAAAAAAAABAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAABAAEAAAAAAAECAAAAAAAAA",
+      "keys": {
+        "p256dh": "DgAAQAAAAABAAEAAOYAAQAAAAAAAAECAgABAgAAAAEAAAABAAAAAAAAAAAAAQAAAAABAgABAAAAAQICAAAAAAAA",
+        "auth": "6AAAAAAAAAAAQAAAAABAAA"
+      }
+    }
+  },
+  {
+    "name": "the Privy sign in return",
+    "method": "GET",
+    "path": "/?privy_oauth_code=wgAAAAAAAABAgAAAAAAAQAAAAAAAAAAA&privy_oauth_state=dgAAQIAAAAAAQAAAAABAAEAAQAAAQAAA&privy_oauth_provider=google"
+  },
+  {
+    "name": "hint: a news link",
+    "method": "POST",
+    "path": "/api/markets/1/hints",
+    "body": {
+      "url": "https://www.reuters.com/world/europe/ecb-cuts-rates-again-2026-09-12/"
+    }
+  },
+  {
+    "name": "hint: a link with a query",
+    "method": "POST",
+    "path": "/api/markets/1/hints",
+    "body": {
+      "url": "https://www.bundestag.de/abstimmung?id=2026-114&sort=desc&filter=name,date"
+    }
+  },
+  {
+    "name": "watch area",
+    "method": "POST",
+    "path": "/api/areas",
+    "body": {
+      "name": "Home: Berlin & Potsdam (50 km)",
+      "shape": {
+        "kind": "rect",
+        "bbox": [12.9, 52.3, 13.8, 52.7]
+      },
+      "layers": ["quakes", "fires"],
+      "markets": true
+    }
+  },
+  {
+    "name": "admin void with a reason",
+    "method": "POST",
+    "path": "/api/admin/markets/12/void",
+    "body": {
+      "reason": "Source down since 12:00; refund all -- see #ops"
+    }
+  },
+  {
+    "name": "market list by country",
+    "method": "GET",
+    "path": "/api/markets?country=DE"
+  },
+  {
+    "name": "map layer with bbox",
+    "method": "GET",
+    "path": "/api/map/quakes?bbox=-180,-85,180,85&zoom=2&since=86400"
+  },
+  {
+    "name": "geocode: São Paulo",
+    "method": "GET",
+    "path": "/api/geocode?q=S%C3%A3o%20Paulo"
+  },
+  {
+    "name": "geocode: Köln",
+    "method": "GET",
+    "path": "/api/geocode?q=K%C3%B6ln"
+  },
+  {
+    "name": "geocode: N'Djamena",
+    "method": "GET",
+    "path": "/api/geocode?q=N'Djamena"
+  },
+  {
+    "name": "geocode: Washington, D.C.",
+    "method": "GET",
+    "path": "/api/geocode?q=Washington%2C%20D.C."
+  },
+  {
+    "name": "geocode: Tel Aviv-Yafo",
+    "method": "GET",
+    "path": "/api/geocode?q=Tel%20Aviv-Yafo"
+  },
+  {
+    "name": "geocode: Rue de la Paix 1, Paris",
+    "method": "GET",
+    "path": "/api/geocode?q=Rue%20de%20la%20Paix%201%2C%20Paris"
+  },
+  {
+    "name": "market question: Will the Ottawa Redblacks win their CFL game on September 26, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the Ottawa Redblacks win their CFL game on September 26, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the Ottawa Redblacks win their CFL game on September 26, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20Ottawa%20Redblacks%20win%20their%20CFL%20game%20on%20September%2026%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the Ottawa Redblacks win their CFL game on September 26, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if the Ottawa Redblacks win their scheduled CFL game on September 26, 2026, as confirmed by the official CFL boxscore or league website. It resolves No if the Redblacks lose or if the game ends in a tie. If the game is postponed, cancelled, or not completed by the deadline, the market will be voided and all trades refunded. Resolution is based on official CFL sources or major sports news outlets reporting the final result.\n\nThe deadline is Sep 27, 2026 02:00 UTC. The res",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: What will Dogecoin's price range be at 23:59 UTC on Oct 2, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "What will Dogecoin's price range be at 23:59 UTC on Oct 2, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: What will Dogecoin's price range be at 23:59 UTC on Oct 2, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=What%20will%20Dogecoin's%20price%20range%20be%20at%2023%3A59%20UTC%20on%20Oct%202%2C%202026%3F"
+  },
+  {
+    "name": "market rules: What will Dogecoin's price range be at 23:59 UTC on Oct 2, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the price of Dogecoin (DOGE) in US dollars at 23:59 UTC on October 2, 2026, as reported by major price aggregators such as CoinMarketCap or CoinGecko. The outcome corresponding to the price range containing the recorded closing price wins. If the exact price falls on a boundary, it is counted in the higher range. If data sources are temporarily unreachable, resolution is delayed until reliable data is available, using the closest available timestamp to the deadline.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Faroe Islands beat Kazakhstan in their football match on 26 September 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Faroe Islands beat Kazakhstan in their football match on 26 September 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Faroe Islands beat Kazakhstan in their football match on 26 September 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Faroe%20Islands%20beat%20Kazakhstan%20in%20their%20football%20match%20on%2026%20September%202026%3F"
+  },
+  {
+    "name": "market rules: Will Faroe Islands beat Kazakhstan in their football match on 26 September 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Resolves based on the official final result of the Faroe Islands vs. Kazakhstan football match scheduled for 26 September 2026. Outcome is Faroe Islands if they win in regulation, Kazakhstan if they win in regulation, or Draw if the match ends level after normal time (extra time or penalties, if any, do not count for this market unless the match format specifies a winner is required). Settlement uses official match reports from the relevant football association or competition organizer, and majo",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will more than 220 aircraft be airborne within 100 nautical miles of Munich Airport on Sep 26, 2026, 13:47 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will more than 220 aircraft be airborne within 100 nautical miles of Munich Airport on Sep 26, 2026, 13:47 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will more than 220 aircraft be airborne within 100 nautical miles of Munich Airport on Sep 26, 2026, 13:47 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20more%20than%20220%20aircraft%20be%20airborne%20within%20100%20nautical%20miles%20of%20Munich%20Airport%20on%20Sep%2026%2C%202026%2C%2013%3A47%20UTC%3F"
+  },
+  {
+    "name": "market question: What will Bitcoin's price range be at 23:59 UTC on October 2, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "What will Bitcoin's price range be at 23:59 UTC on October 2, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: What will Bitcoin's price range be at 23:59 UTC on October 2, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=What%20will%20Bitcoin's%20price%20range%20be%20at%2023%3A59%20UTC%20on%20October%202%2C%202026%3F"
+  },
+  {
+    "name": "market rules: What will Bitcoin's price range be at 23:59 UTC on October 2, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the spot price of Bitcoin (BTC/USD) reported by major exchanges (such as Coinbase, Binance, or Kraken) at 23:59 UTC on October 2, 2026. The outcome corresponding to the price range that contains the actual BTC/USD price at that time wins. If exchange prices differ, an average of the top three exchanges by volume will be used. If data sources are unavailable at the deadline, resolution will wait up to 24 hours for data availability. This market cannot be cancelled si",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Ethereum trade above $2,710 on Sep 27, 2026, 09:49 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Ethereum trade above $2,710 on Sep 27, 2026, 09:49 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Ethereum trade above $2,710 on Sep 27, 2026, 09:49 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Ethereum%20trade%20above%20%242%2C710%20on%20Sep%2027%2C%202026%2C%2009%3A49%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Bitcoin trade above $86,100 on Sep 27, 2026, 07:49 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Bitcoin trade above $86,100 on Sep 27, 2026, 07:49 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Bitcoin trade above $86,100 on Sep 27, 2026, 07:49 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Bitcoin%20trade%20above%20%2486%2C100%20on%20Sep%2027%2C%202026%2C%2007%3A49%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Cupid Esports beat Dplus KIA Challengers in their BO1 at the World Star Challengers Invitational (Group C) by 2026-09-25?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Cupid Esports beat Dplus KIA Challengers in their BO1 at the World Star Challengers Invitational (Group C) by 2026-09-25?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Cupid Esports beat Dplus KIA Challengers in their BO1 at the World Star Challengers Invitational (Group C) by 2026-09-25?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Cupid%20Esports%20beat%20Dplus%20KIA%20Challengers%20in%20their%20BO1%20at%20the%20World%20Star%20Challengers%20Invitational%20(Group%20C)%20by%202026-09-25%3F"
+  },
+  {
+    "name": "market rules: Will Cupid Esports beat Dplus KIA Challengers in their BO1 at the World Star Challengers Invitational (Group C) by 2026-09-25?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official result of the Best of 1 match between Cupid Esports and Dplus KIA Challengers in Group C of the World Star Challengers Invitational League of Legends tournament. The outcome is determined by which team wins the single game, as confirmed by official tournament broadcasts or results pages such as Leaguepedia, Liquipedia, or the official tournament organizer's channels. If the match is postponed, resolution will follow the rescheduled match provided it occ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will NYC's 0% rent adjustment for rent-stabilized 1- and 2-year leases (Oct 1, 2026-Sep 30, 2027) be reported as legally in effect by Oct 2, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will NYC's 0% rent adjustment for rent-stabilized 1- and 2-year leases (Oct 1, 2026-Sep 30, 2027) be reported as legally in effect by Oct 2, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will NYC's 0% rent adjustment for rent-stabilized 1- and 2-year leases (Oct 1, 2026-Sep 30, 2027) be reported as legally in effect by Oct 2, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20NYC's%200%25%20rent%20adjustment%20for%20rent-stabilized%201-%20and%202-year%20leases%20(Oct%201%2C%202026-Sep%2030%2C%202027)%20be%20reported%20as%20legally%20in%20effect%20by%20Oct%202%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will NYC's 0% rent adjustment for rent-stabilized 1- and 2-year leases (Oct 1, 2026-Sep 30, 2027) be reported as legally in effect by Oct 2, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if a Source Agency (such as the NYC Rent Guidelines Board, NYC.gov, or a major news outlet like The New York Times, NY1, or Gothamist) reports that the 0% rent adjustment for one- and two-year rent-stabilized leases commencing between October 1, 2026 and September 30, 2027 has taken legal effect on or before October 2, 2026. It resolves No if no such report confirms the adjustment took legal effect by that date, including if the rent guidelines are amended, rejected, del",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: WPG at COL: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "WPG at COL: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: WPG at COL: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=WPG%20at%20COL%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: WPG at COL: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "WPG at COL: who wins?\n\nResolves to the final result of WPG at COL (starting Sat, 26 Sep 2026 00:30:00 GMT), as the official score after regulation and any extra time: WPG win, COL win.\n\nSource: the NHL's score API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids and positions are refunded. The result is proposed with its evid",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Texas Rangers at Minnesota Twins: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Texas Rangers at Minnesota Twins: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Texas Rangers at Minnesota Twins: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Texas%20Rangers%20at%20Minnesota%20Twins%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Texas Rangers at Minnesota Twins: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Texas Rangers at Minnesota Twins: who wins?\n\nResolves to the final result of Texas Rangers at Minnesota Twins (starting Sat, 26 Sep 2026 00:10:00 GMT), as the official score after regulation and any extra time: Texas Rangers win, Minnesota Twins win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids an",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Pakistan and Bangladesh announce a new bilateral trade or economic cooperation agreement by November 1, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Pakistan and Bangladesh announce a new bilateral trade or economic cooperation agreement by November 1, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Pakistan and Bangladesh announce a new bilateral trade or economic cooperation agreement by November 1, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Pakistan%20and%20Bangladesh%20announce%20a%20new%20bilateral%20trade%20or%20economic%20cooperation%20agreement%20by%20November%201%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will Pakistan and Bangladesh announce a new bilateral trade or economic cooperation agreement by November 1, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if, by November 1, 2026, the governments of Pakistan and Bangladesh officially announce, sign, or formalize a new bilateral trade, investment, or economic cooperation agreement, as confirmed by an official government statement, joint communique, or major news outlet such as Reuters, AP, Dawn, or The Daily Star. It resolves No if no such announcement occurs by the deadline. If diplomatic relations are severed or all related talks are indefinitely suspended before any agre",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the US and India announce a trade agreement or major tariff reduction deal by November 15, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the US and India announce a trade agreement or major tariff reduction deal by November 15, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the US and India announce a trade agreement or major tariff reduction deal by November 15, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20US%20and%20India%20announce%20a%20trade%20agreement%20or%20major%20tariff%20reduction%20deal%20by%20November%2015%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the US and India announce a trade agreement or major tariff reduction deal by November 15, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if the United States and India officially announce a bilateral trade agreement, or a significant reduction in tariffs previously imposed on Indian goods, as confirmed by statements from the US Trade Representative, the Indian Ministry of Commerce, or major outlets such as Reuters, Bloomberg, or the Associated Press, on or before November 15, 2026. It resolves No if no such agreement or tariff reduction is announced by that date. If negotiations are formally suspended or ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will NASA FIRMS count more than 55 fire detections within about 100 km of Active fire in the 24 hours before Sep 27, 2026, 08:26 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will NASA FIRMS count more than 55 fire detections within about 100 km of Active fire in the 24 hours before Sep 27, 2026, 08:26 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will NASA FIRMS count more than 55 fire detections within about 100 km of Active fire in the 24 hours before Sep 27, 2026, 08:26 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20NASA%20FIRMS%20count%20more%20than%2055%20fire%20detections%20within%20about%20100%20km%20of%20Active%20fire%20in%20the%2024%20hours%20before%20Sep%2027%2C%202026%2C%2008%3A26%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Jenson Brooksby beat Lorenzo Sonego at the Chengdu Open by September 26, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Jenson Brooksby beat Lorenzo Sonego at the Chengdu Open by September 26, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Jenson Brooksby beat Lorenzo Sonego at the Chengdu Open by September 26, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Jenson%20Brooksby%20beat%20Lorenzo%20Sonego%20at%20the%20Chengdu%20Open%20by%20September%2026%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will Jenson Brooksby beat Lorenzo Sonego at the Chengdu Open by September 26, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official match result of the Chengdu Open ATP tournament match between Jenson Brooksby and Lorenzo Sonego. The outcome resolves to whichever player is declared the winner according to official ATP Tour results. If the match ends in a walkover, retirement, or default, the player who advances to the next round or is credited with the win by the ATP will be considered the winner. If the match is cancelled or postponed such that it does not take place by the deadlin",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: DAL at MIN: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "DAL at MIN: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: DAL at MIN: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=DAL%20at%20MIN%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: DAL at MIN: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "DAL at MIN: who wins?\n\nResolves to the final result of DAL at MIN (starting Sat, 26 Sep 2026 00:00:00 GMT), as the official score after regulation and any extra time: DAL win, MIN win.\n\nSource: the NHL's score API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids and positions are refunded. The result is proposed with its evid",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Pope Leo XIV make an official visit to Italy outside Vatican City by October 9, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Pope Leo XIV make an official visit to Italy outside Vatican City by October 9, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Pope Leo XIV make an official visit to Italy outside Vatican City by October 9, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Pope%20Leo%20XIV%20make%20an%20official%20visit%20to%20Italy%20outside%20Vatican%20City%20by%20October%209%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will Pope Leo XIV make an official visit to Italy outside Vatican City by October 9, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Resolves Yes if the Vatican Press Office or major news outlets (Reuters, AP, ANSA, Vatican News) confirm that Pope Leo XIV conducted an official apostolic or pastoral visit to a location within Italy outside Vatican City between September 25, 2026 and October 9, 2026. Resolves No if no such visit occurs or is confirmed within that window. If the papacy changes or the pope is medically unable to travel, the market resolves No unless a visit by the sitting pope still occurs within the deadline. If",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Strait of Hormuz shipping traffic return to normal levels by September 30, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Strait of Hormuz shipping traffic return to normal levels by September 30, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Strait of Hormuz shipping traffic return to normal levels by September 30, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Strait%20of%20Hormuz%20shipping%20traffic%20return%20to%20normal%20levels%20by%20September%2030%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will Strait of Hormuz shipping traffic return to normal levels by September 30, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if credible public sources, such as maritime tracking data (e.g., Lloyd's List, MarineTraffic, Refinitiv, Kpler, Windward, or Bloomberg shipping reports) or major news outlets (Reuters, AP, Bloomberg), report that vessel transit volumes, tanker traffic, and shipping insurance conditions through the Strait of Hormuz have returned to pre-disruption normal levels by September 30, 2026. Normal is defined as traffic volumes and transit patterns comparable to average levels ob",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: St. Louis Cardinals at Milwaukee Brewers: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "St. Louis Cardinals at Milwaukee Brewers: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: St. Louis Cardinals at Milwaukee Brewers: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=St.%20Louis%20Cardinals%20at%20Milwaukee%20Brewers%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: St. Louis Cardinals at Milwaukee Brewers: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "St. Louis Cardinals at Milwaukee Brewers: who wins?\n\nResolves to the final result of St. Louis Cardinals at Milwaukee Brewers (starting Fri, 25 Sep 2026 23:40:00 GMT), as the official score after regulation and any extra time: St. Louis Cardinals win, Milwaukee Brewers win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve t",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Korea Open: Will Katie Volynets beat Kimberly Birrell by September 26, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Korea Open: Will Katie Volynets beat Kimberly Birrell by September 26, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Korea Open: Will Katie Volynets beat Kimberly Birrell by September 26, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Korea%20Open%3A%20Will%20Katie%20Volynets%20beat%20Kimberly%20Birrell%20by%20September%2026%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Korea Open: Will Katie Volynets beat Kimberly Birrell by September 26, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official result of the Korea Open tennis match between Katie Volynets and Kimberly Birrell. It resolves to whichever player wins the match, as reported by the WTA or official tournament results. If the match is cancelled, postponed beyond September 26, 2026 without completion, or ends in a walkover before a result is recorded, the market will be void and all bets refunded.\n\nThe deadline is Sep 26, 2026 12:00 UTC. The result is proposed with its evidence, and a 2",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Who will win the 2026 Maine U.S. Senate election?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Who will win the 2026 Maine U.S. Senate election?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Who will win the 2026 Maine U.S. Senate election?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Who%20will%20win%20the%202026%20Maine%20U.S.%20Senate%20election%3F"
+  },
+  {
+    "name": "market rules: Who will win the 2026 Maine U.S. Senate election?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official certified results of the 2026 U.S. Senate election in Maine, held on November 3, 2026. It resolves to whichever outcome corresponds to the candidate who wins the election, as determined by the Maine Secretary of State's official certification or widely reported consensus from major U.S. news outlets (e.g., AP, Reuters). 'Democratic candidate' refers to the official Democratic Party nominee, 'Republican candidate' refers to the official Republican Party ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Colorado Rockies at Chicago White Sox: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Colorado Rockies at Chicago White Sox: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Colorado Rockies at Chicago White Sox: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Colorado%20Rockies%20at%20Chicago%20White%20Sox%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Colorado Rockies at Chicago White Sox: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Colorado Rockies at Chicago White Sox: who wins?\n\nResolves to the final result of Colorado Rockies at Chicago White Sox (starting Fri, 25 Sep 2026 23:40:00 GMT), as the official score after regulation and any extra time: Colorado Rockies win, Chicago White Sox win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Cleveland Guardians at Kansas City Royals: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Cleveland Guardians at Kansas City Royals: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Cleveland Guardians at Kansas City Royals: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Cleveland%20Guardians%20at%20Kansas%20City%20Royals%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Cleveland Guardians at Kansas City Royals: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Cleveland Guardians at Kansas City Royals: who wins?\n\nResolves to the final result of Cleveland Guardians at Kansas City Royals (starting Fri, 25 Sep 2026 23:40:00 GMT), as the official score after regulation and any extra time: Cleveland Guardians win, Kansas City Royals win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolv",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will another Austrian parking garage yodeling event be reported by a major news outlet before 2026-10-25?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will another Austrian parking garage yodeling event be reported by a major news outlet before 2026-10-25?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will another Austrian parking garage yodeling event be reported by a major news outlet before 2026-10-25?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20another%20Austrian%20parking%20garage%20yodeling%20event%20be%20reported%20by%20a%20major%20news%20outlet%20before%202026-10-25%3F"
+  },
+  {
+    "name": "market rules: Will another Austrian parking garage yodeling event be reported by a major news outlet before 2026-10-25?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if a credible news outlet (such as AP, Reuters, CTPost, or a major Austrian news source) reports on a new event involving yodeling performed in a parking garage in Austria, occurring and reported before the deadline. It resolves No if no such report appears by the deadline. If the underlying practice of parking-garage yodeling ceases entirely and no such event occurs, this resolves No.\n\nThe deadline is Oct 25, 2026 06:44 UTC. The result is proposed with its evidence, and",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: NYR at NYI: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "NYR at NYI: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: NYR at NYI: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=NYR%20at%20NYI%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: NYR at NYI: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "NYR at NYI: who wins?\n\nResolves to the final result of NYR at NYI (starting Fri, 25 Sep 2026 23:30:00 GMT), as the official score after regulation and any extra time: NYR win, NYI win.\n\nSource: the NHL's score API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids and positions are refunded. The result is proposed with its evid",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Donald Trump have visited at least 9 distinct US states in September 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Donald Trump have visited at least 9 distinct US states in September 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Donald Trump have visited at least 9 distinct US states in September 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Donald%20Trump%20have%20visited%20at%20least%209%20distinct%20US%20states%20in%20September%202026%3F"
+  },
+  {
+    "name": "market rules: Will Donald Trump have visited at least 9 distinct US states in September 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if, according to public tracking of Donald Trump's travel schedule (such as Factbase, official White House press pool reports, or similar VISITAREA-style tracking used by Kalshi) Donald Trump visited at least 9 distinct US states during the calendar month of September 2026. It resolves No if fewer than 9 distinct states were visited during that period. Visits are counted based on physical presence in a state as documented by press pool reports, official schedules, or new",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Atlanta Braves at Miami Marlins: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Atlanta Braves at Miami Marlins: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Atlanta Braves at Miami Marlins: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Atlanta%20Braves%20at%20Miami%20Marlins%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Atlanta Braves at Miami Marlins: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Atlanta Braves at Miami Marlins: who wins?\n\nResolves to the final result of Atlanta Braves at Miami Marlins (starting Fri, 25 Sep 2026 23:10:00 GMT), as the official score after regulation and any extra time: Atlanta Braves win, Miami Marlins win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids and p",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will SMBC announce a deal to increase its stake in Vietnam's VPBank by November 24, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will SMBC announce a deal to increase its stake in Vietnam's VPBank by November 24, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will SMBC announce a deal to increase its stake in Vietnam's VPBank by November 24, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20SMBC%20announce%20a%20deal%20to%20increase%20its%20stake%20in%20Vietnam's%20VPBank%20by%20November%2024%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will SMBC announce a deal to increase its stake in Vietnam's VPBank by November 24, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if Sumitomo Mitsui Financial Group (SMBC) publicly announces, via an official company statement, regulatory filing, or major financial news outlet (Reuters, Bloomberg, Nikkei), a definitive agreement or completed transaction to increase its equity stake in Vietnam Prosperity Joint Stock Commercial Bank (VPBank) beyond its current holding, by November 24, 2026. This includes announcements of increased ownership percentage through share purchase, capital injection, or simi",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Cincinnati Reds at Toronto Blue Jays: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Cincinnati Reds at Toronto Blue Jays: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Cincinnati Reds at Toronto Blue Jays: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Cincinnati%20Reds%20at%20Toronto%20Blue%20Jays%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Cincinnati Reds at Toronto Blue Jays: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Cincinnati Reds at Toronto Blue Jays: who wins?\n\nResolves to the final result of Cincinnati Reds at Toronto Blue Jays (starting Fri, 25 Sep 2026 23:07:00 GMT), as the official score after regulation and any extra time: Cincinnati Reds win, Toronto Blue Jays win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the mar",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Optimism trade above $0.135 on Sep 26, 2026, 04:47 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Optimism trade above $0.135 on Sep 26, 2026, 04:47 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Optimism trade above $0.135 on Sep 26, 2026, 04:47 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Optimism%20trade%20above%20%240.135%20on%20Sep%2026%2C%202026%2C%2004%3A47%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Sui trade above $1.05 on Sep 26, 2026, 04:47 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Sui trade above $1.05 on Sep 26, 2026, 04:47 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Sui trade above $1.05 on Sep 26, 2026, 04:47 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Sui%20trade%20above%20%241.05%20on%20Sep%2026%2C%202026%2C%2004%3A47%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Render trade above $1.89 on Sep 26, 2026, 04:47 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Render trade above $1.89 on Sep 26, 2026, 04:47 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Render trade above $1.89 on Sep 26, 2026, 04:47 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Render%20trade%20above%20%241.89%20on%20Sep%2026%2C%202026%2C%2004%3A47%20UTC%3F"
+  },
+  {
+    "name": "market question: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (9807)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (9807)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (9807)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Did%20the%20Dow%20Jones%20Industrial%20Average%20close%20lower%20on%20September%2024%2C%202026%20than%20on%20the%20trading%20day%20before%3F%20(9807)"
+  },
+  {
+    "name": "market rules: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (9807)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (9807)\n\nResolves Yes if the Dow Jones Industrial Average's official close on September 24, 2026 was below its close on the trading day before, as reported by major financial news; otherwise No.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E M attention first observed: will the mock value be at least 10? (df2bed)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E M attention first observed: will the mock value be at least 10? (df2bed)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E M attention first observed: will the mock value be at least 10? (df2bed)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20M%20attention%20first%20observed%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(df2bed)"
+  },
+  {
+    "name": "market rules: E2E M attention first observed: will the mock value be at least 10? (df2bed)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E M attention first observed: will the mock value be at least 10? (df2bed)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E K no proposal: will the mock value be at least 10? (22993a)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E K no proposal: will the mock value be at least 10? (22993a)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E K no proposal: will the mock value be at least 10? (22993a)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20K%20no%20proposal%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(22993a)"
+  },
+  {
+    "name": "market rules: E2E K no proposal: will the mock value be at least 10? (22993a)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E K no proposal: will the mock value be at least 10? (22993a)\n\nSource: the engine's deterministic mock feed (value nodata). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E J poll: will the mock value be at least 10? (267953)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E J poll: will the mock value be at least 10? (267953)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E J poll: will the mock value be at least 10? (267953)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20J%20poll%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(267953)"
+  },
+  {
+    "name": "market rules: E2E J poll: will the mock value be at least 10? (267953)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E J poll: will the mock value be at least 10? (267953)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I3 cancelled resolve_no: will the mock value be at least 10? (875464)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I3 cancelled resolve_no: will the mock value be at least 10? (875464)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I3 cancelled resolve_no: will the mock value be at least 10? (875464)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I3%20cancelled%20resolve_no%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(875464)"
+  },
+  {
+    "name": "market rules: E2E I3 cancelled resolve_no: will the mock value be at least 10? (875464)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I3 cancelled resolve_no: will the mock value be at least 10? (875464)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I2 cancelled void: will the mock value be at least 10? (b9f177)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I2 cancelled void: will the mock value be at least 10? (b9f177)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I2 cancelled void: will the mock value be at least 10? (b9f177)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I2%20cancelled%20void%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(b9f177)"
+  },
+  {
+    "name": "market rules: E2E I2 cancelled void: will the mock value be at least 10? (b9f177)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I2 cancelled void: will the mock value be at least 10? (b9f177)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I1 moved earlier: will the mock value be at least 10? (5a0c44)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I1 moved earlier: will the mock value be at least 10? (5a0c44)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I1 moved earlier: will the mock value be at least 10? (5a0c44)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I1%20moved%20earlier%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(5a0c44)"
+  },
+  {
+    "name": "market rules: E2E I1 moved earlier: will the mock value be at least 10? (5a0c44)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I1 moved earlier: will the mock value be at least 10? (5a0c44)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E H two keys: will the mock value be at least 10? (fa49c7)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E H two keys: will the mock value be at least 10? (fa49c7)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E H two keys: will the mock value be at least 10? (fa49c7)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20H%20two%20keys%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(fa49c7)"
+  },
+  {
+    "name": "market rules: E2E H two keys: will the mock value be at least 10? (fa49c7)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E H two keys: will the mock value be at least 10? (fa49c7)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Nepal declare a new national disaster or emergency due to flooding between September 25 and October 25, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Nepal declare a new national disaster or emergency due to flooding between September 25 and October 25, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Nepal declare a new national disaster or emergency due to flooding between September 25 and October 25, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Nepal%20declare%20a%20new%20national%20disaster%20or%20emergency%20due%20to%20flooding%20between%20September%2025%20and%20October%2025%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will Nepal declare a new national disaster or emergency due to flooding between September 25 and October 25, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if the Government of Nepal, through its official channels (such as the Ministry of Home Affairs, the National Disaster Risk Reduction and Management Authority, or a formal government statement), declares a new national disaster, emergency, or equivalent official disaster designation specifically due to flooding occurring between September 25, 2026 and October 25, 2026. It resolves No if no such declaration is made by the deadline. Resolution will be based on public state",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (e3fc)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (e3fc)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (e3fc)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Did%20the%20Dow%20Jones%20Industrial%20Average%20close%20lower%20on%20September%2024%2C%202026%20than%20on%20the%20trading%20day%20before%3F%20(e3fc)"
+  },
+  {
+    "name": "market rules: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (e3fc)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (e3fc)\n\nResolves Yes if the Dow Jones Industrial Average's official close on September 24, 2026 was below its close on the trading day before, as reported by major financial news; otherwise No.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E M attention first observed: will the mock value be at least 10? (baebbd)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E M attention first observed: will the mock value be at least 10? (baebbd)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E M attention first observed: will the mock value be at least 10? (baebbd)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20M%20attention%20first%20observed%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(baebbd)"
+  },
+  {
+    "name": "market rules: E2E M attention first observed: will the mock value be at least 10? (baebbd)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E M attention first observed: will the mock value be at least 10? (baebbd)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E K no proposal: will the mock value be at least 10? (aba9b2)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E K no proposal: will the mock value be at least 10? (aba9b2)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E K no proposal: will the mock value be at least 10? (aba9b2)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20K%20no%20proposal%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(aba9b2)"
+  },
+  {
+    "name": "market rules: E2E K no proposal: will the mock value be at least 10? (aba9b2)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E K no proposal: will the mock value be at least 10? (aba9b2)\n\nSource: the engine's deterministic mock feed (value nodata). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E J poll: will the mock value be at least 10? (62f9f9)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E J poll: will the mock value be at least 10? (62f9f9)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E J poll: will the mock value be at least 10? (62f9f9)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20J%20poll%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(62f9f9)"
+  },
+  {
+    "name": "market rules: E2E J poll: will the mock value be at least 10? (62f9f9)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E J poll: will the mock value be at least 10? (62f9f9)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I3 cancelled resolve_no: will the mock value be at least 10? (94671d)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I3 cancelled resolve_no: will the mock value be at least 10? (94671d)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I3 cancelled resolve_no: will the mock value be at least 10? (94671d)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I3%20cancelled%20resolve_no%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(94671d)"
+  },
+  {
+    "name": "market rules: E2E I3 cancelled resolve_no: will the mock value be at least 10? (94671d)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I3 cancelled resolve_no: will the mock value be at least 10? (94671d)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I2 cancelled void: will the mock value be at least 10? (f32ba7)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I2 cancelled void: will the mock value be at least 10? (f32ba7)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I2 cancelled void: will the mock value be at least 10? (f32ba7)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I2%20cancelled%20void%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(f32ba7)"
+  },
+  {
+    "name": "market rules: E2E I2 cancelled void: will the mock value be at least 10? (f32ba7)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I2 cancelled void: will the mock value be at least 10? (f32ba7)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E I1 moved earlier: will the mock value be at least 10? (770ee2)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E I1 moved earlier: will the mock value be at least 10? (770ee2)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E I1 moved earlier: will the mock value be at least 10? (770ee2)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20I1%20moved%20earlier%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(770ee2)"
+  },
+  {
+    "name": "market rules: E2E I1 moved earlier: will the mock value be at least 10? (770ee2)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E I1 moved earlier: will the mock value be at least 10? (770ee2)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E H two keys: will the mock value be at least 10? (a1e47e)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E H two keys: will the mock value be at least 10? (a1e47e)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E H two keys: will the mock value be at least 10? (a1e47e)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20H%20two%20keys%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(a1e47e)"
+  },
+  {
+    "name": "market rules: E2E H two keys: will the mock value be at least 10? (a1e47e)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E H two keys: will the mock value be at least 10? (a1e47e)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: BOS at WSH: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "BOS at WSH: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: BOS at WSH: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=BOS%20at%20WSH%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: BOS at WSH: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "BOS at WSH: who wins?\n\nResolves to the final result of BOS at WSH (starting Fri, 25 Sep 2026 23:00:00 GMT), as the official score after regulation and any extra time: BOS win, WSH win.\n\nSource: the NHL's score API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the market voids and positions are refunded. The result is proposed with its evid",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: How many tweets will Elon Musk post from September 18 to September 25, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "How many tweets will Elon Musk post from September 18 to September 25, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: How many tweets will Elon Musk post from September 18 to September 25, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=How%20many%20tweets%20will%20Elon%20Musk%20post%20from%20September%2018%20to%20September%2025%2C%202026%3F"
+  },
+  {
+    "name": "market rules: How many tweets will Elon Musk post from September 18 to September 25, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Resolution is based on the total number of tweets (posts) made by Elon Musk on X (formerly Twitter) from his account @elonmusk between September 18, 2026 00:00 UTC and September 25, 2026 23:59 UTC, as measured by a public tweet tracking site such as xtracker.io or similar Elon Musk tweet counters used by Polymarket for prior similar markets. The count includes original tweets, replies, and retweets unless otherwise specified by the tracking source. The outcome bucket matching the final tallied c",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: New York Mets at Washington Nationals: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "New York Mets at Washington Nationals: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: New York Mets at Washington Nationals: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=New%20York%20Mets%20at%20Washington%20Nationals%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: New York Mets at Washington Nationals: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "New York Mets at Washington Nationals: who wins?\n\nResolves to the final result of New York Mets at Washington Nationals (starting Fri, 25 Sep 2026 22:45:00 GMT), as the official score after regulation and any extra time: New York Mets win, Washington Nationals win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the Houston Astros beat the Athletics in their MLB game on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the Houston Astros beat the Athletics in their MLB game on September 25, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the Houston Astros beat the Athletics in their MLB game on September 25, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20Houston%20Astros%20beat%20the%20Athletics%20in%20their%20MLB%20game%20on%20September%2025%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the Houston Astros beat the Athletics in their MLB game on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official final result of the MLB game between the Houston Astros and the Athletics scheduled for September 25, 2026. It resolves 'Astros' if Houston wins the game, and 'Athletics' if Oakland/Athletics wins the game, based on the official box score from MLB.com. If the game is postponed and not completed by the deadline, or is cancelled and not rescheduled before the deadline, this market will be voided and all bets refunded. If the game ends in a tie or is suspe",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Trump post at least 3 times on Truth Social on Sep 24, 2026 (US Eastern)?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Trump post at least 3 times on Truth Social on Sep 24, 2026 (US Eastern)?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Trump post at least 3 times on Truth Social on Sep 24, 2026 (US Eastern)?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Trump%20post%20at%20least%203%20times%20on%20Truth%20Social%20on%20Sep%2024%2C%202026%20(US%20Eastern)%3F"
+  },
+  {
+    "name": "market rules: Will Trump post at least 3 times on Truth Social on Sep 24, 2026 (US Eastern)?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Will Trump post at least 3 times on Truth Social on Sep 24, 2026 (US Eastern)?\n\nResolves Yes if Donald J. Trump's Truth Social account (@realDonaldTrump) publishes at least 3 posts from Sep 24, 2026, 00:00 ET until Sep 25, 2026, 00:00 ET, otherwise No.\n\nSource: the public mirror trumpstruth.org (its RSS feed of @realDonaldTrump), polled every 10 minutes and every minute once the count is within 2 of the threshold. Every post seen is stored as evidence.\n\nWhat counts: the account's own posts, quot",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E F takedown: will the mock value be at least 10? (ef3e19)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E F takedown: will the mock value be at least 10? (ef3e19)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E F takedown: will the mock value be at least 10? (ef3e19)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20F%20takedown%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(ef3e19)"
+  },
+  {
+    "name": "market rules: E2E F takedown: will the mock value be at least 10? (ef3e19)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E F takedown: will the mock value be at least 10? (ef3e19)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E C upheld: will the mock value be at least 10? (88124e)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E C upheld: will the mock value be at least 10? (88124e)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E C upheld: will the mock value be at least 10? (88124e)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20C%20upheld%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(88124e)"
+  },
+  {
+    "name": "market rules: E2E C upheld: will the mock value be at least 10? (88124e)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E C upheld: will the mock value be at least 10? (88124e)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E B overturned: will the mock value be at least 10? (03a1d6)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E B overturned: will the mock value be at least 10? (03a1d6)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E B overturned: will the mock value be at least 10? (03a1d6)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20B%20overturned%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(03a1d6)"
+  },
+  {
+    "name": "market rules: E2E B overturned: will the mock value be at least 10? (03a1d6)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E B overturned: will the mock value be at least 10? (03a1d6)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E D expired: will the mock value be at least 10? (072fb7)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E D expired: will the mock value be at least 10? (072fb7)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E D expired: will the mock value be at least 10? (072fb7)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20D%20expired%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(072fb7)"
+  },
+  {
+    "name": "market rules: E2E D expired: will the mock value be at least 10? (072fb7)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E D expired: will the mock value be at least 10? (072fb7)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E A undisputed: will the mock value be at least 10? (4abab7)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E A undisputed: will the mock value be at least 10? (4abab7)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E A undisputed: will the mock value be at least 10? (4abab7)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20A%20undisputed%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(4abab7)"
+  },
+  {
+    "name": "market rules: E2E A undisputed: will the mock value be at least 10? (4abab7)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E A undisputed: will the mock value be at least 10? (4abab7)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E E early rejected: will the mock value be at least 10? (4b817a)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E E early rejected: will the mock value be at least 10? (4b817a)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E E early rejected: will the mock value be at least 10? (4b817a)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20E%20early%20rejected%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(4b817a)"
+  },
+  {
+    "name": "market rules: E2E E early rejected: will the mock value be at least 10? (4b817a)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E E early rejected: will the mock value be at least 10? (4b817a)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: How many aircraft will be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:44 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "How many aircraft will be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:44 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: How many aircraft will be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:44 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=How%20many%20aircraft%20will%20be%20airborne%20within%20100%20nautical%20miles%20of%20Frankfurt%20Airport%20on%20Sep%2025%2C%202026%2C%2003%3A44%20UTC%3F"
+  },
+  {
+    "name": "market question: Will more than 130 aircraft be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:42 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will more than 130 aircraft be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:42 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will more than 130 aircraft be airborne within 100 nautical miles of Frankfurt Airport on Sep 25, 2026, 03:42 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20more%20than%20130%20aircraft%20be%20airborne%20within%20100%20nautical%20miles%20of%20Frankfurt%20Airport%20on%20Sep%2025%2C%202026%2C%2003%3A42%20UTC%3F"
+  },
+  {
+    "name": "market question: Will a candidate win Brazil's presidential election outright in the first round on October 4, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will a candidate win Brazil's presidential election outright in the first round on October 4, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will a candidate win Brazil's presidential election outright in the first round on October 4, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20a%20candidate%20win%20Brazil's%20presidential%20election%20outright%20in%20the%20first%20round%20on%20October%204%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will a candidate win Brazil's presidential election outright in the first round on October 4, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if a single candidate receives more than 50% of valid votes in the first round of Brazil's presidential election held on October 4, 2026, according to results published by Brazil's Tribunal Superior Eleitoral (TSE), thereby avoiding a runoff. It resolves No if no candidate achieves the required majority and the election proceeds to a second round runoff, or if the first round vote does not take place on the scheduled date for any reason other than a brief administrative ",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E E early rejected: will the mock value be at least 10? (a2c4db)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E E early rejected: will the mock value be at least 10? (a2c4db)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E E early rejected: will the mock value be at least 10? (a2c4db)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20E%20early%20rejected%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(a2c4db)"
+  },
+  {
+    "name": "market rules: E2E E early rejected: will the mock value be at least 10? (a2c4db)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E E early rejected: will the mock value be at least 10? (a2c4db)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E A undisputed: will the mock value be at least 10? (29b626)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E A undisputed: will the mock value be at least 10? (29b626)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E A undisputed: will the mock value be at least 10? (29b626)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20A%20undisputed%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(29b626)"
+  },
+  {
+    "name": "market rules: E2E A undisputed: will the mock value be at least 10? (29b626)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E A undisputed: will the mock value be at least 10? (29b626)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E C upheld: will the mock value be at least 10? (699026)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E C upheld: will the mock value be at least 10? (699026)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E C upheld: will the mock value be at least 10? (699026)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20C%20upheld%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(699026)"
+  },
+  {
+    "name": "market rules: E2E C upheld: will the mock value be at least 10? (699026)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E C upheld: will the mock value be at least 10? (699026)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E F takedown: will the mock value be at least 10? (fdab2e)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E F takedown: will the mock value be at least 10? (fdab2e)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E F takedown: will the mock value be at least 10? (fdab2e)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20F%20takedown%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(fdab2e)"
+  },
+  {
+    "name": "market rules: E2E F takedown: will the mock value be at least 10? (fdab2e)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E F takedown: will the mock value be at least 10? (fdab2e)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E B overturned: will the mock value be at least 10? (95a14e)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E B overturned: will the mock value be at least 10? (95a14e)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E B overturned: will the mock value be at least 10? (95a14e)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20B%20overturned%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(95a14e)"
+  },
+  {
+    "name": "market rules: E2E B overturned: will the mock value be at least 10? (95a14e)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E B overturned: will the mock value be at least 10? (95a14e)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: E2E D expired: will the mock value be at least 10? (9b1256)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "E2E D expired: will the mock value be at least 10? (9b1256)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: E2E D expired: will the mock value be at least 10? (9b1256)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=E2E%20D%20expired%3A%20will%20the%20mock%20value%20be%20at%20least%2010%3F%20(9b1256)"
+  },
+  {
+    "name": "market rules: E2E D expired: will the mock value be at least 10? (9b1256)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "E2E D expired: will the mock value be at least 10? (9b1256)\n\nSource: the engine's deterministic mock feed (value 42). Proposed by the agent, 2 minute challenge window on devnet.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Bitcoin be above $100,000 by October 1, 2026 12:00AM ET?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Bitcoin be above $100,000 by October 1, 2026 12:00AM ET?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Bitcoin be above $100,000 by October 1, 2026 12:00AM ET?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Bitcoin%20be%20above%20%24100%2C000%20by%20October%201%2C%202026%2012%3A00AM%20ET%3F"
+  },
+  {
+    "name": "market rules: Will Bitcoin be above $100,000 by October 1, 2026 12:00AM ET?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if the price of Bitcoin (BTC/USD) is above $100,000 at 12:00AM ET on October 1, 2026, according to a major spot price reference such as Coinbase, Binance, or an aggregator like CoinMarketCap or CoinGecko. It resolves No if the price is at or below $100,000 at that time. If reliable price data is unavailable at the exact deadline, the closest available timestamp price will be used. If Bitcoin trading is halted or the exchanges cease to report prices for reasons other than",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the US announce new restrictions on travel to Cuba by October 31, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the US announce new restrictions on travel to Cuba by October 31, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the US announce new restrictions on travel to Cuba by October 31, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20US%20announce%20new%20restrictions%20on%20travel%20to%20Cuba%20by%20October%2031%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the US announce new restrictions on travel to Cuba by October 31, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if, on or before October 31, 2026, the United States government publicly announces new official restrictions or limits on travel to Cuba, as reported by major news outlets (e.g. Reuters, AP, State Department or Treasury Department press releases). This includes new regulatory rules, executive actions, or Treasury/OFAC measures specifically limiting travel to Cuba. General statements of intent without a formal action do not count. If no such announcement is made by the de",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will Arbitrum trade above $0.23 on Sep 26, 2026, 02:29 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Arbitrum trade above $0.23 on Sep 26, 2026, 02:29 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Arbitrum trade above $0.23 on Sep 26, 2026, 02:29 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Arbitrum%20trade%20above%20%240.23%20on%20Sep%2026%2C%202026%2C%2002%3A29%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Cosmos trade above $1.83 on Sep 26, 2026, 02:29 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Cosmos trade above $1.83 on Sep 26, 2026, 02:29 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Cosmos trade above $1.83 on Sep 26, 2026, 02:29 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Cosmos%20trade%20above%20%241.83%20on%20Sep%2026%2C%202026%2C%2002%3A29%20UTC%3F"
+  },
+  {
+    "name": "market question: Will Filecoin trade above $1.006 on Sep 26, 2026, 02:29 UTC?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will Filecoin trade above $1.006 on Sep 26, 2026, 02:29 UTC?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will Filecoin trade above $1.006 on Sep 26, 2026, 02:29 UTC?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20Filecoin%20trade%20above%20%241.006%20on%20Sep%2026%2C%202026%2C%2002%3A29%20UTC%3F"
+  },
+  {
+    "name": "market question: Tampa Bay Rays at Philadelphia Phillies: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Tampa Bay Rays at Philadelphia Phillies: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Tampa Bay Rays at Philadelphia Phillies: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Tampa%20Bay%20Rays%20at%20Philadelphia%20Phillies%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Tampa Bay Rays at Philadelphia Phillies: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Tampa Bay Rays at Philadelphia Phillies: who wins?\n\nResolves to the final result of Tampa Bay Rays at Philadelphia Phillies (starting Fri, 25 Sep 2026 22:40:00 GMT), as the official score after regulation and any extra time: Tampa Bay Rays win, Philadelphia Phillies win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the Tampa Bay Rays beat the New York Yankees on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the Tampa Bay Rays beat the New York Yankees on September 25, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the Tampa Bay Rays beat the New York Yankees on September 25, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20Tampa%20Bay%20Rays%20beat%20the%20New%20York%20Yankees%20on%20September%2025%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the Tampa Bay Rays beat the New York Yankees on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official result of the MLB game between the Tampa Bay Rays and the New York Yankees scheduled for September 25, 2026. It resolves to whichever team wins the game according to MLB's official box score. If the game ends in a tie situation resolved by extra innings, the extra-inning result stands. If the game is postponed and not completed by September 30, 2026, or is cancelled outright, this market will be voided and all bets refunded. Source: MLB.com official gam",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Pittsburgh Pirates at Detroit Tigers: who wins?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Pittsburgh Pirates at Detroit Tigers: who wins?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Pittsburgh Pirates at Detroit Tigers: who wins?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Pittsburgh%20Pirates%20at%20Detroit%20Tigers%3A%20who%20wins%3F"
+  },
+  {
+    "name": "market rules: Pittsburgh Pirates at Detroit Tigers: who wins?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Pittsburgh Pirates at Detroit Tigers: who wins?\n\nResolves to the final result of Pittsburgh Pirates at Detroit Tigers (starting Fri, 25 Sep 2026 22:40:00 GMT), as the official score after regulation and any extra time: Pittsburgh Pirates win, Detroit Tigers win.\n\nSource: MLB's stats API.\n\nDeadline: the match. Trading stops 5 minutes before kickoff, and at once if the start moves earlier. The result is proposed at the final status. If the match is cancelled or moved past the resolve time, the mar",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the 7-day moving average of transit calls through the Strait of Hormuz (IMF PortWatch) exceed 60 before October 1, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the 7-day moving average of transit calls through the Strait of Hormuz (IMF PortWatch) exceed 60 before October 1, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the 7-day moving average of transit calls through the Strait of Hormuz (IMF PortWatch) exceed 60 before October 1, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%207-day%20moving%20average%20of%20transit%20calls%20through%20the%20Strait%20of%20Hormuz%20(IMF%20PortWatch)%20exceed%2060%20before%20October%201%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the 7-day moving average of transit calls through the Strait of Hormuz (IMF PortWatch) exceed 60 before October 1, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves Yes if, at any point before October 1, 2026 00:00 UTC, the IMF PortWatch platform reports a 7-day moving average of daily transit calls through the Strait of Hormuz that is above 60. It resolves No if the 7-day moving average never exceeds 60 before that date, based on official IMF PortWatch data (portwatch.imf.org). If IMF PortWatch discontinues or fails to report this metric before the deadline, the market resolves based on the last available official data as of the deadli",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Will the Cleveland Guardians beat the Boston Red Sox on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Will the Cleveland Guardians beat the Boston Red Sox on September 25, 2026?",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Will the Cleveland Guardians beat the Boston Red Sox on September 25, 2026?",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Will%20the%20Cleveland%20Guardians%20beat%20the%20Boston%20Red%20Sox%20on%20September%2025%2C%202026%3F"
+  },
+  {
+    "name": "market rules: Will the Cleveland Guardians beat the Boston Red Sox on September 25, 2026?",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "This market resolves based on the official final result of the MLB game between the Cleveland Guardians and the Boston Red Sox scheduled for September 25, 2026. It resolves Guardians if Cleveland wins, and Red Sox if Boston wins, according to official MLB.com box scores and standard MLB rules for a completed game (including extra innings). If the game is postponed and not completed by the deadline, or is cancelled and not rescheduled before the deadline, this market will be voided and all bets r",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "market question: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (399c)",
+    "method": "POST",
+    "path": "/api/markets/free-form",
+    "body": {
+      "question": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (399c)",
+      "endsAt": 1800000000
+    }
+  },
+  {
+    "name": "public search: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (399c)",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=Did%20the%20Dow%20Jones%20Industrial%20Average%20close%20lower%20on%20September%2024%2C%202026%20than%20on%20the%20trading%20day%20before%3F%20(399c)"
+  },
+  {
+    "name": "market rules: Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (399c)",
+    "method": "POST",
+    "path": "/api/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "list_markets",
+        "arguments": {
+          "query": "Did the Dow Jones Industrial Average close lower on September 24, 2026 than on the trading day before? (399c)\n\nResolves Yes if the Dow Jones Industrial Average's official close on September 24, 2026 was below its close on the trading day before, as reported by major financial news; otherwise No.",
+          "status": "any",
+          "limit": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "headline search: $$$$[LIVESTREAM]TV!!]South Africa vs Guinea Live Broadcast - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24%24%24%5BLIVESTREAM%5DTV!!%5DSouth%20Africa%20vs%20Guinea%20Live%20Broadcast%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DAZN@TV】 Albania vs Belarus Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DAZN%40TV%E3%80%91%20Albania%20vs%20Belarus%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Albania vs Belarus Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Albania%20vs%20Belarus%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Algeria vs Zambia Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Algeria%20vs%20Zambia%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Colo Colo vs Audax Italiano Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Colo%20Colo%20vs%20Audax%20Italiano%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Egypt vs Angola Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Egypt%20vs%20Angola%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 England vs Spain Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20England%20vs%20Spain%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Indonesia vs Singapore Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Indonesia%20vs%20Singapore%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Japan vs Uruguay Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Japan%20vs%20Uruguay%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Laos vs Brunei Darussalam Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Laos%20vs%20Brunei%20Darussalam%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@𝑇𝓥】 Liberia v Rwanda 𝐋𝐈𝐕𝐄 Ｆｒｅｅ Ｓｔｒｅａｍｓ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ match 25 September 2026 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40%F0%9D%91%87%F0%9D%93%A5%E3%80%91%20Liberia%20v%20Rwanda%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%EF%BD%93%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20match%2025%20September%202026%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~!!$$⚽️▷[DIRECT-TV]* Libye – Botswana En Direct - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~!!%24%24%E2%9A%BD%EF%B8%8F%E2%96%B7%5BDIRECT-TV%5D*%20Libye%20%E2%80%93%20Botswana%20En%20Direct%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Mali vs Cape Verde Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Mali%20vs%20Cape%20Verde%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Morocco vs Gabon Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Morocco%20vs%20Gabon%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 New Zealand vs Palestine Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20New%20Zealand%20vs%20Palestine%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~!!$$⚽️▷[DIRECT-TV]* RD Congo - Guinée équatoriale En Direct - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~!!%24%24%E2%9A%BD%EF%B8%8F%E2%96%B7%5BDIRECT-TV%5D*%20RD%20Congo%20-%20Guin%C3%A9e%20%C3%A9quatoriale%20En%20Direct%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 South Africa vs Guinea Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20South%20Africa%20vs%20Guinea%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Sweden vs Romania Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Sweden%20vs%20Romania%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Türkiye vs France Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20T%C3%BCrkiye%20vs%20France%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Uzbekistan vs Iran Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Uzbekistan%20vs%20Iran%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【DIRECT@TV】 Vietnam vs Philippines Football live streaming Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90DIRECT%40TV%E3%80%91%20Vietnam%20vs%20Philippines%20Football%20live%20streaming%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$~~[EN DIRECT] Libye – Botswana en direct diffusion TV et streaming 24 September 2026 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24~~%5BEN%20DIRECT%5D%20Libye%20%E2%80%93%20Botswana%20en%20direct%20diffusion%20TV%20et%20streaming%2024%20September%202026%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$~~EN DIRECT - RD Congo - Guinée équatoriale En Direct Streaming - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24~~EN%20DIRECT%20-%20RD%20Congo%20-%20Guin%C3%A9e%20%C3%A9quatoriale%20En%20Direct%20Streaming%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$$+[HERE'S WAY TO WATCH]Australia vs Brazil 𝐋𝐈𝐕𝐄 Match Today - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%24%2B%5BHERE'S%20WAY%20TO%20WATCH%5DAustralia%20vs%20Brazil%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20Match%20Today%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$$+[Here's Way To Watch]Brazil vs Australia 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍｓ ... 1570 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%24%2B%5BHere's%20Way%20To%20Watch%5DBrazil%20vs%20Australia%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%EF%BD%93%20...%201570%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$$+[Here’s Way To Watch]Brazil vs Australia 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍｓ ＯＮ Ｔｖ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%24%2B%5BHere%E2%80%99s%20Way%20To%20Watch%5DBrazil%20vs%20Australia%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%EF%BD%93%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$$+[Here’s Way To Watch]Morocco vs Gabon 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍｓ ＯＮ Ｔｖ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%24%2B%5BHere%E2%80%99s%20Way%20To%20Watch%5DMorocco%20vs%20Gabon%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%EF%BD%93%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Albania vs Belarus Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Albania%20vs%20Belarus%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Albania vs Belarus Football Live fRee Score - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Albania%20vs%20Belarus%20Football%20Live%20fRee%20Score%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$（ＬＩＶＥ>）Australia vs Brazil ＬＩＶＥ Football Coverage - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24%EF%BC%88%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%3E%EF%BC%89Australia%20vs%20Brazil%20%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%20Football%20Coverage%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+]Australia vs Brazil 𝐋𝐈𝐕𝐄 Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5DAustralia%20vs%20Brazil%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$（ＬＩＶＥ>）Australia vs Brazil ＬＩＶＥ ｓｔｒｅａｍｓ Ｆｒｅｅ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24%EF%BC%88%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%3E%EF%BC%89Australia%20vs%20Brazil%20%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%20%EF%BD%93%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%EF%BD%93%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Azerbaijan Grand Prix Rugby Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Azerbaijan%20Grand%20Prix%20Rugby%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$（ＬＩＶＥ>）Brazil vs Australia Live Free - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24%EF%BC%88%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%3E%EF%BC%89Brazil%20vs%20Australia%20Live%20Free%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+]Brazil vs Australia 𝐋𝐈𝐕𝐄 Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5DBrazil%20vs%20Australia%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Czechia vs Croatia Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Czechia%20vs%20Croatia%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Egypt vs Angola Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Egypt%20vs%20Angola%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+]Hungary vs Ukraine 𝐋𝐈𝐕𝐄 Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5DHungary%20vs%20Ukraine%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Japan vs Uruguay Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Japan%20vs%20Uruguay%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Laos vs Brunei Darussalam Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Laos%20vs%20Brunei%20Darussalam%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+] Malawi vs South Sudan 𝐋𝐈𝐕𝐄 Ｍａｔｃｈ Ｃｏｖｅｒａｇｅ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5D%20Malawi%20vs%20South%20Sudan%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%AD%EF%BD%81%EF%BD%94%EF%BD%83%EF%BD%88%20%EF%BC%A3%EF%BD%8F%EF%BD%96%EF%BD%85%EF%BD%92%EF%BD%81%EF%BD%87%EF%BD%85%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Morocco vs Gabon Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Morocco%20vs%20Gabon%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+]Morocco vs Gabon 𝐋𝐈𝐕𝐄 Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5DMorocco%20vs%20Gabon%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+] Mozambique vs Senegal 𝐋𝐈𝐕𝐄 Ｆｏｏｔｂａｌｌ Ａｃｔｉｏｎ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5D%20Mozambique%20vs%20Senegal%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%A6%EF%BD%8F%EF%BD%8F%EF%BD%94%EF%BD%82%EF%BD%81%EF%BD%8C%EF%BD%8C%20%EF%BC%A1%EF%BD%83%EF%BD%94%EF%BD%89%EF%BD%8F%EF%BD%8E%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: $$（ＬＩＶＥ>） Mozambique vs Senegal ＬＩＶＥ Ｍａｔｃｈ Ｃｅｎｔｅｒ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%24%24%EF%BC%88%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%3E%EF%BC%89%20Mozambique%20vs%20Senegal%20%EF%BC%AC%EF%BC%A9%EF%BC%B6%EF%BC%A5%20%EF%BC%AD%EF%BD%81%EF%BD%94%EF%BD%83%EF%BD%88%20%EF%BC%A3%EF%BD%85%EF%BD%8E%EF%BD%94%EF%BD%85%EF%BD%92%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+[!LIVE!]+] Mozambique vs Senegal 𝐋𝐈𝐕𝐄 Ｍａｔｃｈ Ｃｏｖｅｒａｇｅ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B%5B!LIVE!%5D%2B%5D%20Mozambique%20vs%20Senegal%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%AD%EF%BD%81%EF%BD%94%EF%BD%83%EF%BD%88%20%EF%BC%A3%EF%BD%8F%EF%BD%96%EF%BD%85%EF%BD%92%EF%BD%81%EF%BD%87%EF%BD%85%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Poland vs Bosnia-Herzegovina Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Poland%20vs%20Bosnia-Herzegovina%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Slovakia vs Moldova Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Slovakia%20vs%20Moldova%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 South Africa vs Guinea Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20South%20Africa%20vs%20Guinea%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: +$$【【Live Streaming】】 Austria vs Israel watch Live free - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=%2B%24%24%E3%80%90%E3%80%90Live%20Streaming%E3%80%91%E3%80%91%20Austria%20vs%20Israel%20watch%20Live%20free%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+(!LIVESTREAMs!)+]Australia vs Brazil 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍ Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B(!LIVESTREAMs!)%2B%5DAustralia%20vs%20Brazil%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$!!【LIVESTREAMs】 Brazil Australia Live free streams September 25, 2026 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24!!%E3%80%90LIVESTREAMs%E3%80%91%20Brazil%20Australia%20Live%20free%20streams%20September%2025%2C%202026%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+(!LIVESTREAMs!)+]Hungary vs Ukraine 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍ Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B(!LIVESTREAMs!)%2B%5DHungary%20vs%20Ukraine%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: !$+∇√$[+(!LIVESTREAMs!)+]Morocco vs Gabon 𝐋𝐈𝐕𝐄 Ｓｔｒｅａｍ Ｆｒｅｅ ＯＮ Ｔｖ Ｃｈａｎｎｅｌ - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=!%24%2B%E2%88%87%E2%88%9A%24%5B%2B(!LIVESTREAMs!)%2B%5DMorocco%20vs%20Gabon%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%EF%BC%B3%EF%BD%94%EF%BD%92%EF%BD%85%EF%BD%81%EF%BD%8D%20%EF%BC%A6%EF%BD%92%EF%BD%85%EF%BD%85%20%EF%BC%AF%EF%BC%AE%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$!!【LIVESTREAMs】 Nations League: Liechtenstein vs Lithuania LIVE ON TV - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24!!%E3%80%90LIVESTREAMs%E3%80%91%20Nations%20League%3A%20Liechtenstein%20vs%20Lithuania%20LIVE%20ON%20TV%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$!!【LIVESTREAMs】 Nations League: Lithuania vs Liechtenstein LIVE STREAM Free REDDIT - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24!!%E3%80%90LIVESTREAMs%E3%80%91%20Nations%20League%3A%20Lithuania%20vs%20Liechtenstein%20LIVE%20STREAM%20Free%20REDDIT%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$!!【LIVESTREAMs】 Turkey - France Live Free ON Tv channel September 25, 2026 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24!!%E3%80%90LIVESTREAMs%E3%80%91%20Turkey%20-%20France%20Live%20Free%20ON%20Tv%20channel%20September%2025%2C%202026%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$!!【LIVESTREAMs】 Wales v Portugal Nations League 𝐋𝐈𝐕𝐄 𝐒𝐭𝐫𝐞𝐚𝐦𝐢𝐧𝐠 Ｔｖ Ｃｈａｎｎｅｌ 24 Sep 2026 - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24!!%E3%80%90LIVESTREAMs%E3%80%91%20Wales%20v%20Portugal%20Nations%20League%20%F0%9D%90%8B%F0%9D%90%88%F0%9D%90%95%F0%9D%90%84%20%F0%9D%90%92%F0%9D%90%AD%F0%9D%90%AB%F0%9D%90%9E%F0%9D%90%9A%F0%9D%90%A6%F0%9D%90%A2%F0%9D%90%A7%F0%9D%90%A0%20%EF%BC%B4%EF%BD%96%20%EF%BC%A3%EF%BD%88%EF%BD%81%EF%BD%8E%EF%BD%8E%EF%BD%85%EF%BD%8C%2024%20Sep%202026%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE-TV】 Japan vs Uruguay Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE-TV%E3%80%91%20Japan%20vs%20Uruguay%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "headline search: ~$$【LIVE】 Vietnam vs Philippines Football Live fRee Reddit - czechinvest.gov.cz",
+    "method": "GET",
+    "path": "/api/public/v1/markets?query=~%24%24%E3%80%90LIVE%E3%80%91%20Vietnam%20vs%20Philippines%20Football%20Live%20fRee%20Reddit%20-%20czechinvest.gov.cz"
+  },
+  {
+    "name": "chat: jjj",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "jjj"
+    }
+  },
+  {
+    "name": "chat: yo",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "yo"
+    }
+  },
+  {
+    "name": "chat: yoo",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "yoo"
+    }
+  },
+  {
+    "name": "chat: hei",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "hei"
+    }
+  },
+  {
+    "name": "chat: y",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "y"
+    }
+  },
+  {
+    "name": "chat: Hello",
+    "method": "POST",
+    "path": "/api/chat/rooms/1/messages",
+    "body": {
+      "body": "Hello"
+    }
+  }
+]

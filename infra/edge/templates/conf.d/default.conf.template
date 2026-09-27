@@ -1,0 +1,250 @@
+# The NGINX edge (spec 0020, the edge child): the only public entry. `/ws` goes to
+# the engine, everything else to the web; bans are asked of the engine's gate;
+# coarse per address limits guard against floods; the public API and the embed
+# widget get a short micro cache. Rendered at start by the image's envsubst, which
+# only replaces variables defined in the environment (NGINX's own $vars stay).
+
+# The real client address: Railway's edge appends the client to X-Forwarded-For, so
+# the last value is the only one a client cannot forge. The edge is reachable only
+# through Railway's edge, so its direct peer is trusted for this one header.
+set_real_ip_from 0.0.0.0/0;
+set_real_ip_from ::/0;
+real_ip_header X-Forwarded-For;
+real_ip_recursive off;
+
+# Private callers (the web asking for the modes). `return` runs before `allow` and
+# `deny`, so the check is a variable tested before the return.
+geo $gev_private {
+    default 0;
+    127.0.0.0/8 1;
+    10.0.0.0/8 1;
+    172.16.0.0/12 1;
+    192.168.0.0/16 1;
+    100.64.0.0/10 1;
+    ::1 1;
+    fc00::/7 1;
+    fe80::/10 1;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+map $http_x_forwarded_proto $gev_proto {
+    default $http_x_forwarded_proto;
+    '' $scheme;
+}
+
+# Coarse per address limits (spec 0020 AC-5); the app layer decides the normal cases.
+limit_req_zone $binary_remote_addr zone=pages:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=api:20m rate=40r/s;
+limit_req_zone $binary_remote_addr zone=ws:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=conn:10m;
+limit_req_status 429;
+# Rejections reach the engine through the rejected log; keep them out of the error log.
+limit_req_log_level notice;
+limit_conn_log_level notice;
+limit_conn_status 429;
+
+# The micro cache (AC-6) and the gate's answers (AC-11), per instance, on local disk.
+proxy_cache_path /tmp/nginx-micro levels=1:2 keys_zone=micro:10m max_size=100m inactive=10m use_temp_path=off;
+proxy_cache_path /tmp/nginx-gate levels=1 keys_zone=gate:5m max_size=20m inactive=5m use_temp_path=off;
+
+# client_body_timeout and keepalive_timeout come from the image's nginx.conf through
+# CLIENT_BODY_TIMEOUT and KEEPALIVE_TIMEOUT (set in the Dockerfile).
+# Responses: map layers are large JSON. Keep them in memory rather than temp files, and
+# compress what the web sends uncompressed (it gzips most JSON itself; nginx never
+# compresses an answer twice).
+proxy_buffer_size 16k;
+proxy_buffers 64 16k;
+proxy_busy_buffers_size 64k;
+gzip on;
+gzip_proxied any;
+gzip_vary on;
+gzip_min_length 2048;
+gzip_types application/json text/plain text/css application/javascript image/svg+xml;
+
+client_max_body_size 256k;
+client_header_timeout 15s;
+server_tokens off;
+
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    limit_conn conn 100;
+
+    # Upstream timeouts; the socket and the long chain routes override the read timeout.
+    proxy_connect_timeout 3s;
+    proxy_send_timeout 60s;
+    proxy_read_timeout 60s;
+
+    # Railway's health check: the edge alone.
+    location = /healthz {
+        access_log off;
+        modsecurity off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # The edge's modes for the admin tab, private callers only.
+    location = /healthz/deep {
+        access_log off;
+        modsecurity off;
+        if ($gev_private = 0) {
+            return 403;
+        }
+        default_type application/json;
+        return 200 '{"edge_mode":"${EDGE_MODE}","modsec_rule_engine":"${MODSEC_RULE_ENGINE}"}';
+    }
+
+    # The gate subrequest: headers only, no WAF, short timeouts, any failure opens.
+    location = /_gate {
+        internal;
+        modsecurity off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Edge-Auth "${EDGE_SECRET}";
+        proxy_cache gate;
+        proxy_cache_key $remote_addr;
+        proxy_cache_valid 204 403 30s;
+        proxy_connect_timeout 100ms;
+        proxy_read_timeout 200ms;
+        proxy_intercept_errors on;
+        error_page 401 404 500 502 503 504 = @gate_open;
+        set $gev_engine ${ENGINE_UPSTREAM};
+        proxy_pass http://$gev_engine/internal/gate;
+    }
+    location @gate_open {
+        return 204;
+    }
+
+    # Static assets: no limits, no gate, no WAF (a cold load fetches many at once).
+    location ^~ /_next/static/ {
+        modsecurity off;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+    location ^~ /map/ {
+        modsecurity off;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+    location ^~ /vendor/ {
+        modsecurity off;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+    location = /sw.js {
+        modsecurity off;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+    location = /favicon.ico {
+        modsecurity off;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    # The engine's socket gateway (spec 0020 AC-4).
+    location = /ws {
+        include snippets/gate.conf;
+        limit_req zone=ws burst=20 nodelay;
+        include snippets/proxy-baseline.conf;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        set $gev_engine ${ENGINE_UPSTREAM};
+        proxy_pass http://$gev_engine;
+    }
+
+    # The public API: micro cache 15 s (AC-6).
+    location ^~ /api/public/v1/ {
+        include snippets/gate.conf;
+        limit_req zone=api burst=400 nodelay;
+        include snippets/proxy-baseline.conf;
+        proxy_cache micro;
+        proxy_cache_methods GET HEAD;
+        proxy_cache_key $scheme$host$request_uri;
+        proxy_cache_valid 200 15s;
+        proxy_cache_lock on;
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_bypass $http_cookie $http_authorization;
+        proxy_no_cache $http_cookie $http_authorization;
+        proxy_hide_header RateLimit-Limit;
+        proxy_hide_header RateLimit-Remaining;
+        proxy_hide_header RateLimit-Reset;
+        add_header X-Cache-Status $upstream_cache_status always;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    # Chain and admin routes may wait up to 90 s for a confirmation (AC-5).
+    location ~ ^/api/(tx|admin|faucet|markets/create|markets/free-form|drafts)(/|$) {
+        include snippets/gate.conf;
+        limit_req zone=api burst=400 nodelay;
+        include snippets/proxy-baseline.conf;
+        proxy_read_timeout 120s;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    location /api/ {
+        include snippets/gate.conf;
+        limit_req zone=api burst=400 nodelay;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    # The embed widget: micro cache 30 s (AC-6); a cached copy may reuse its CSP
+    # nonce for up to 30 s, accepted for a read only card.
+    location ^~ /embed/market/ {
+        include snippets/gate.conf;
+        limit_req zone=pages burst=60 nodelay;
+        include snippets/proxy-baseline.conf;
+        proxy_cache micro;
+        proxy_cache_methods GET HEAD;
+        proxy_cache_key $scheme$host$request_uri;
+        proxy_cache_valid 200 30s;
+        proxy_cache_lock on;
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_bypass $http_cookie $http_authorization;
+        proxy_no_cache $http_cookie $http_authorization;
+        add_header X-Cache-Status $upstream_cache_status always;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    location / {
+        include snippets/gate.conf;
+        limit_req zone=pages burst=60 nodelay;
+        include snippets/proxy-baseline.conf;
+        set $gev_web ${WEB_UPSTREAM};
+        proxy_pass http://$gev_web;
+    }
+
+    # Edge answers as JSON (contract 6): 429 with Retry-After, 403 banned or blocked.
+    error_page 429 = @rate_limited;
+    location @rate_limited {
+        default_type application/json;
+        add_header Retry-After 1 always;
+        return 429 '{"error":"rate_limited","retryAfter":1}';
+    }
+    error_page 403 = @forbidden;
+    location @forbidden {
+        default_type application/json;
+        if ($gev_ban_until) {
+            return 403 '{"error":"banned","until":$gev_ban_until}';
+        }
+        return 403 '{"error":"blocked"}';
+    }
+}

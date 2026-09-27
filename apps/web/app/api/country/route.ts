@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { countriesGeo } from "@/features/map/instability-data";
 import { isoOfFeature, isoOfName } from "@gev/domain/geo";
 import { getDb } from "@/lib/db";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ interface Row {
   computed_at: string | number;
 }
 
-export async function GET(req: NextRequest) {
+export const GET = protect("public_read", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const key = sp.get("iso") ?? sp.get("name");
   if (!key) return NextResponse.json({ error: "iso or name required" }, { status: 400 });
@@ -41,4 +42,4 @@ export async function GET(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }
-}
+});

@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { useRealtimeChannel } from "@/features/realtime/useMarketChannel";
 import { mergeMessages } from "./live";
 import type { ChatMessageView } from "./types";
+import { limitNotice } from "@/features/protection/notice";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export interface ChatRoom {
   messages: ChatMessageView[];
@@ -27,7 +29,7 @@ export function useChatRoom(room: string): ChatRoom {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    fetch(`/api/chat/rooms/${encodeURIComponent(room)}/messages`, {
+    backgroundFetch(`/api/chat/rooms/${encodeURIComponent(room)}/messages`, {
       signal: controller.signal,
       cache: "no-store",
     })
@@ -58,7 +60,7 @@ export function useChatRoom(room: string): ChatRoom {
       });
       if (!res.ok) {
         const payload = (await res.json().catch(() => null)) as { error?: string } | null;
-        setSendError(payload?.error ?? "Message was not sent.");
+        setSendError(limitNotice(res) ?? payload?.error ?? "Message was not sent.");
         return;
       }
       const created = (await res.json()) as ChatMessageView;

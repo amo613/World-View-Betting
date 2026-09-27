@@ -76,4 +76,13 @@ describe("channelAuth (spec 0012 AC-9)", () => {
     expect(channelAuth({ kind: "marketOdds", marketId: "7" })).toBe("public");
     expect(channelAuth({ kind: "global" })).toBe("public");
   });
+
+  it("keys the inbox by the whole user id and serves it to its owner only (spec 0020 AC-21)", () => {
+    const k = { kind: "inbox", userId: "did:privy:cm1abc" } as const;
+    expect(channelKey(k)).toBe("inbox:did:privy:cm1abc");
+    expect(parseChannelKey("inbox:did:privy:cm1abc")).toEqual(k);
+    expect(parseChannelKey("inbox:")).toBeNull();
+    expect(parseChannelKey("inbox:has space")).toBeNull();
+    expect(channelAuth(k)).toBe("owner");
+  });
 });

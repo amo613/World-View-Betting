@@ -18,6 +18,7 @@ import {
 } from "./session-key";
 import { sessionVerdict, type SessionStatus } from "./session-status";
 import type { TxBody } from "./useAuth";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export interface SessionRow {
   sessionPubkey: string;
@@ -64,7 +65,7 @@ async function fetchChainSession(
   key: string | null,
 ): Promise<ChainSession | null> {
   const q = key ? `?wallet=${address}&key=${key}` : `?wallet=${address}`;
-  const res = await fetch(`/api/session${q}`, { cache: "no-store" });
+  const res = await backgroundFetch(`/api/session${q}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`session read failed (${res.status})`);
   const j = (await res.json()) as { session?: ChainSession | null };
   return j.session ?? null;

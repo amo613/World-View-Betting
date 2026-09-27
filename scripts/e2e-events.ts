@@ -16,10 +16,12 @@
 //   N  (--flights) a flights market resolves from the median of adsb.lol, adsb.fi and
 //      OpenSky, matching this script's own median of the three at resolve time
 // Short windows for the run (challenge 120 s, dispute 300 s), restored afterwards.
-// About 40 minutes (N adds an hour). The engine opens drafts a few at a time, so every
-// market keeps more than 20 minutes of trading at creation.
+// About 20 minutes (N adds an hour): a compact timeline in which every pool still keeps
+// the 10 minutes of trading the engine asks when it opens it (publish.rs).
 //   KEEPER_GRACE_SECS=600 in the engine, then:
-//   npx tsx --tsconfig apps/web/tsconfig.json scripts/e2e-events.ts [--flights]
+//   npx tsx --tsconfig apps/web/tsconfig.json scripts/e2e-events.ts [--flights] [--no-grace]
+// --no-grace skips K, for a run against an engine on its normal 24 hour grace (a
+// shorter grace would void every live market that is waiting in its grace).
 import { randomBytes } from "node:crypto";
 import { Keypair } from "@solana/web3.js";
 import { sql } from "drizzle-orm";
@@ -104,8 +106,8 @@ async function flow(): Promise<void> {
   const keeper = loadKeypair(env("KEEPER_SECRET_KEY"));
   const a = admin();
 
-  // Events for I1 to I3, thirty minutes out.
-  const start = t0 + 30 * MIN;
+  // Events for I1 to I3, nineteen minutes out (trading closes 5 minutes before).
+  const start = t0 + 19 * MIN;
   const [e1, e2, e3] = [
     await scheduledEvent("E2E I1 moved", start),
     await scheduledEvent("E2E I2 cancelled", start),
@@ -114,8 +116,8 @@ async function flow(): Promise<void> {
   // Every pool needs 10 minutes of trading when the engine opens it (publish.rs).
   const H = await openSystemMarket({
     label: "H two keys",
-    closeAt: t0 + 22 * MIN,
-    resolveAt: t0 + 23 * MIN,
+    closeAt: t0 + 13 * MIN,
+    resolveAt: t0 + 14 * MIN,
   });
   const ev = {
     closeAt: start - 300,
@@ -150,24 +152,29 @@ async function flow(): Promise<void> {
   const J = await openSystemMarket({
     label: "J poll",
     kind: "poll_threshold",
-    closeAt: t0 + 40 * MIN,
-    resolveAt: t0 + 40 * MIN,
+    closeAt: t0 + 16 * MIN,
+    resolveAt: t0 + 16 * MIN,
   });
-  const K = await openSystemMarket({
-    label: "K no proposal",
-    query: "nodata",
-    closeAt: t0 + 22 * MIN,
-    resolveAt: t0 + 23 * MIN,
-  });
+  const K = process.argv.includes("--no-grace")
+    ? null
+    : await openSystemMarket({
+        label: "K no proposal",
+        query: "nodata",
+        closeAt: t0 + 13 * MIN,
+        resolveAt: t0 + 14 * MIN,
+      });
   const M = await openSystemMarket({
     label: "M attention first observed",
     kind: "attention",
-    closeAt: t0 + 40 * MIN,
-    resolveAt: t0 + 40 * MIN,
+    closeAt: t0 + 16 * MIN,
+    resolveAt: t0 + 16 * MIN,
     params: { first_observed: true },
   });
   // L: a free form market whose own search finds nothing, so only a hint can speak.
-  const day = new Date((t0 - 86_400) * 1000).toLocaleDateString("en-US", {
+  // The last trading day before today (the Dow has no close on a weekend).
+  let back = 86_400;
+  while ([0, 6].includes(new Date((t0 - back) * 1000).getUTCDay())) back += 86_400;
+  const day = new Date((t0 - back) * 1000).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -182,22 +189,22 @@ async function flow(): Promise<void> {
       query: `zzqv e2e ${run} nothing matches this`,
       hints: [],
       window_start: t0 - 2 * 86_400,
-      window_end: t0 + 40 * MIN,
+      window_end: t0 + 16 * MIN,
     },
   };
   const lRow = (
     await getDb().execute(sql`
       insert into market_drafts (question, category, proposed_binding, resolved_binding, proposed_outcomes, proposed_resolve_at, status, validation_status,
                                  dedup_hash, published_by, filled_params, kind, resolution_mode, rules_text, deadline_kind, cancel_rule)
-      values (${lQuestion}, 'Economy', ${JSON.stringify(lBinding)}::jsonb, ${JSON.stringify(lBinding)}::jsonb, '["Yes","No"]'::jsonb, to_timestamp(${t0 + 40 * MIN}),
-              'pending', 'valid', ${randomBytes(16).toString("hex")}, 'system', ${JSON.stringify({ tradingClosesAt: t0 + 40 * MIN })}::jsonb, 'free_form', 'optimistic',
+      values (${lQuestion}, 'Economy', ${JSON.stringify(lBinding)}::jsonb, ${JSON.stringify(lBinding)}::jsonb, '["Yes","No"]'::jsonb, to_timestamp(${t0 + 16 * MIN}),
+              'pending', 'valid', ${randomBytes(16).toString("hex")}, 'system', ${JSON.stringify({ tradingClosesAt: t0 + 16 * MIN })}::jsonb, 'free_form', 'optimistic',
               ${`${lQuestion}\n\nResolves Yes if the Dow Jones Industrial Average's official close on ${day} was below its close on the trading day before, as reported by major financial news; otherwise No.`},
               'by_date', 'void')
       returning id::text as id`)
   ).rows as { id: string }[];
   const L = marketIdForDraft(BigInt(lRow[0]!.id));
 
-  await awaitPublished([H, I1, I2, I3, J, K, M, L]);
+  await awaitPublished([H, I1, I2, I3, J, ...(K === null ? [] : [K]), M, L]);
 
   // I4: resolve_no on three outcomes never opens.
   for (let i = 0; i < 40; i++) {
@@ -430,36 +437,43 @@ async function flow(): Promise<void> {
   );
 
   // K: nothing to propose; the grace (600 s in this run) voids it.
-  const k = await awaitMarket(
-    K,
-    (m) => m === null || m.status === MARKET_STATUS.VOID,
-    t0 + 23 * MIN + 600 + 5 * MIN,
-    "K: voided after the grace (KEEPER_GRACE_SECS=600)",
-  );
-  // Closed right after the void when nobody traded: the mirror keeps the reason.
-  let kReason: string | null = null;
-  for (let i = 0; i < 12 && !kReason; i++) {
-    kReason =
-      (
+  if (K !== null) {
+    const k = await awaitMarket(
+      K,
+      (m) => m === null || m.status === MARKET_STATUS.VOID,
+      t0 + 14 * MIN + 600 + 5 * MIN,
+      "K: voided after the grace (KEEPER_GRACE_SECS=600)",
+    );
+    // Closed right after the void when nobody traded: the mirror keeps the reason.
+    let kReason: string | null = null;
+    for (let i = 0; i < 12 && !kReason; i++) {
+      kReason =
         (
-          await getDb().execute(
-            sql`select r.void_reason::text as reason from resolutions r join markets m on m.id = r.market_id where m.market_id = ${K.toString()}::numeric`,
-          )
-        ).rows[0] as { reason: string | null } | undefined
-      )?.reason ?? null;
-    if (!kReason) await sleep(5_000);
+          (
+            await getDb().execute(
+              sql`select r.void_reason::text as reason from resolutions r join markets m on m.id = r.market_id where m.market_id = ${K.toString()}::numeric`,
+            )
+          ).rows[0] as { reason: string | null } | undefined
+        )?.reason ?? null;
+      if (!kReason) await sleep(5_000);
+    }
+    check(
+      (k === null || k.voidReason === VOID_REASON.nonResolvable) &&
+        kReason === "void_non_resolvable",
+      "K: void reason 1, non resolvable (AC-19)",
+      `chain ${k?.voidReason ?? "closed"}, mirror ${kReason}`,
+    );
+    const kRuns = (
+      await getDb().execute(
+        sql`select count(*)::int as n from agent_runs a join markets m on m.id = a.market_id where m.market_id = ${K.toString()}::numeric and a.verdict = 'not_yet'`,
+      )
+    ).rows[0] as { n: number };
+    check(
+      kRuns.n > 0,
+      "K: the agent recorded why it could not propose",
+      `${kRuns.n} not_yet run(s)`,
+    );
   }
-  check(
-    (k === null || k.voidReason === VOID_REASON.nonResolvable) && kReason === "void_non_resolvable",
-    "K: void reason 1, non resolvable (AC-19)",
-    `chain ${k?.voidReason ?? "closed"}, mirror ${kReason}`,
-  );
-  const kRuns = (
-    await getDb().execute(
-      sql`select count(*)::int as n from agent_runs a join markets m on m.id = a.market_id where m.market_id = ${K.toString()}::numeric and a.verdict = 'not_yet'`,
-    )
-  ).rows[0] as { n: number };
-  check(kRuns.n > 0, "K: the agent recorded why it could not propose", `${kRuns.n} not_yet run(s)`);
 }
 
 /** The mirrored end of a market: its status and winning outcome. */

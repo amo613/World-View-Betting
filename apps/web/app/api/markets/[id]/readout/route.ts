@@ -4,19 +4,24 @@
 // the grace and revision rule, and after resolution the deciding value.
 import { NextResponse } from "next/server";
 import { engineUrl } from "@/lib/engine";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!/^\d+$/.test(id)) return NextResponse.json({ error: "market id required" }, { status: 400 });
-  try {
-    const res = await fetch(`${engineUrl()}/oracle/readout/${id}`, {
-      signal: AbortSignal.timeout(20_000),
-      cache: "no-store",
-    });
-    return NextResponse.json(await res.json(), { status: res.status });
-  } catch {
-    return NextResponse.json({ error: "readout unavailable" }, { status: 503 });
-  }
-}
+export const GET = protect(
+  "public_read",
+  async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    if (!/^\d+$/.test(id))
+      return NextResponse.json({ error: "market id required" }, { status: 400 });
+    try {
+      const res = await fetch(`${engineUrl()}/oracle/readout/${id}`, {
+        signal: AbortSignal.timeout(20_000),
+        cache: "no-store",
+      });
+      return NextResponse.json(await res.json(), { status: res.status });
+    } catch {
+      return NextResponse.json({ error: "readout unavailable" }, { status: 503 });
+    }
+  },
+);

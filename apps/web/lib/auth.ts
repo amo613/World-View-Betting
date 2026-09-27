@@ -127,7 +127,19 @@ export const verifyPrivyAccessToken = async (token: string): Promise<Viewer | nu
 /** The signed-in user of the request, or null. Prefers the identity token (which
  * carries wallets); falls back to the always-issued access token (user id only)
  * so login works even when identity tokens are not enabled on the Privy app. */
-export const getViewer = async (request: Request): Promise<Viewer | null> => {
+export const getViewer = (request: Request): Promise<Viewer | null> => {
+  // Memoized per request (spec 0020): the protection wrapper and the handler both
+  // ask, and the token is verified once.
+  const known = viewers.get(request);
+  if (known) return known;
+  const pending = resolveViewer(request);
+  viewers.set(request, pending);
+  return pending;
+};
+
+const viewers = new WeakMap<Request, Promise<Viewer | null>>();
+
+const resolveViewer = async (request: Request): Promise<Viewer | null> => {
   const idToken = tokenFromRequest(request);
   if (idToken) {
     const viewer = await verifyPrivyIdentityToken(idToken);

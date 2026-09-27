@@ -8,8 +8,9 @@ import { MarketBrowser } from "./MarketBrowser";
 import { ReportQueue } from "./ReportQueue";
 import { ResolutionQueue } from "./ResolutionQueue";
 import { TreasuryPanel } from "./TreasuryPanel";
+import { ProtectionPanel } from "./protection/ProtectionPanel";
 
-type Tab = "markets" | "queues" | "resolution" | "events" | "audit" | "treasury";
+type Tab = "markets" | "queues" | "resolution" | "events" | "audit" | "treasury" | "protection";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "markets", label: "Markets" },
@@ -18,6 +19,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "events", label: "Events" },
   { id: "audit", label: "Audit" },
   { id: "treasury", label: "Treasury" },
+  { id: "protection", label: "Protection" },
 ];
 
 /** The admin console (spec 0015): the human in the loop for the roughly 1-3%
@@ -58,6 +60,7 @@ export function AdminConsole() {
         {tab === "events" && <EventsPanel />}
         {tab === "audit" && <AuditLog />}
         {tab === "treasury" && <TreasuryPanel />}
+        {tab === "protection" && <ProtectionPanel />}
       </Panel>
     </div>
   );

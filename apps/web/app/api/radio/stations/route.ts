@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCatalog } from "@/features/radio/catalog";
 import { clusterStations } from "@/features/radio/near";
 import type { Station } from "@/features/radio/types";
+import { protect } from "@/features/protection/protect";
 
 const RADIO_CLUSTER_ZOOM = 4; // aggregate below this zoom
 const RADIO_LAYER_POINT_CAP = 2_000;
@@ -28,7 +29,7 @@ function inBbox(
   );
 }
 
-export async function GET(req: NextRequest) {
+export const GET = protect("proxy_radio", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const bbox = parseBbox(sp.get("bbox"));
   const zoom = Number(sp.get("zoom") ?? "2");
@@ -53,4 +54,4 @@ export async function GET(req: NextRequest) {
     console.error("radio/stations: degrading quietly", err);
     return NextResponse.json({ aggregated: false, stations: [], source: "sample", degraded: true });
   }
-}
+});

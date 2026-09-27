@@ -4,10 +4,11 @@
 import { NextResponse } from "next/server";
 import { readBalances } from "@/lib/account";
 import { getViewer, viewerWallet } from "@/lib/auth";
+import { protect } from "@/features/protection/protect";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export const GET = protect("public_read", async (request: Request) => {
   const url = new URL(request.url);
   const param = url.searchParams.get("wallet");
   let wallet = param && param.length >= 32 ? param : undefined;
@@ -24,4 +25,4 @@ export async function GET(request: Request) {
       { status: 502 },
     );
   }
-}
+});

@@ -13,6 +13,7 @@ import {
   ruleLines,
   type Readout,
 } from "./readout";
+import { backgroundFetch } from "@/features/protection/backoff";
 
 export function ReadoutBlock({
   marketId,
@@ -31,7 +32,7 @@ export function ReadoutBlock({
   useEffect(() => {
     let alive = true;
     const load = () =>
-      fetch(`/api/markets/${marketId}/readout`, { cache: "no-store" })
+      backgroundFetch(`/api/markets/${marketId}/readout`, { cache: "no-store" })
         .then((res) => (res.ok ? (res.json() as Promise<Readout>) : null))
         .then((v) => {
           if (alive && v) {

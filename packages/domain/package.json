@@ -10,6 +10,7 @@
     "./pool": "./src/pricing/pool.ts",
     "./portfolio": "./src/portfolio.ts",
     "./ranking": "./src/ranking.ts",
+    "./protection": "./src/protection/index.ts",
     "./program": "./src/program/constants.ts",
     "./attestation": "./src/program/attestation.ts",
     "./client": "./src/program/client.ts",

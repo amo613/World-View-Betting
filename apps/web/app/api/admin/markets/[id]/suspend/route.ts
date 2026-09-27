@@ -10,25 +10,29 @@ import {
   setMarketStatus,
 } from "@/features/admin/db";
 import { canSuspend } from "@/features/admin/lifecycle";
+import { protect } from "@/features/protection/protect";
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const db = getDb();
-  return runAdminAction(
-    db,
-    req,
-    { action: "suspend", targetType: "market", targetId: id },
-    async () => {
-      const status = await getMarketStatus(db, BigInt(id));
-      if (!status) return { ok: false, status: 404, error: "unknown market" };
-      if (!canSuspend(status))
-        return { ok: false, status: 409, error: `cannot suspend a market in status "${status}"` };
-      const r = await onChain(db, id, "suspend");
-      if (r.ok) await setMarketStatus(db, BigInt(id), "suspended");
-      return r;
-    },
-    async ({ adminId, auditId }) => {
-      await resolveMarketReportsForMarket(db, BigInt(id), adminId, BigInt(auditId));
-    },
-  );
-}
+export const POST = protect(
+  "admin",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    const db = getDb();
+    return runAdminAction(
+      db,
+      req,
+      { action: "suspend", targetType: "market", targetId: id },
+      async () => {
+        const status = await getMarketStatus(db, BigInt(id));
+        if (!status) return { ok: false, status: 404, error: "unknown market" };
+        if (!canSuspend(status))
+          return { ok: false, status: 409, error: `cannot suspend a market in status "${status}"` };
+        const r = await onChain(db, id, "suspend");
+        if (r.ok) await setMarketStatus(db, BigInt(id), "suspended");
+        return r;
+      },
+      async ({ adminId, auditId }) => {
+        await resolveMarketReportsForMarket(db, BigInt(id), adminId, BigInt(auditId));
+      },
+    );
+  },
+);

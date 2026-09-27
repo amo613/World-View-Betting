@@ -6,22 +6,30 @@ import { runAdminAction } from "@/features/admin/action";
 import { onChain } from "@/features/admin/chain";
 import { getMarketStatus, setMarketStatus } from "@/features/admin/db";
 import { canUnsuspend } from "@/features/admin/lifecycle";
+import { protect } from "@/features/protection/protect";
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const db = getDb();
-  return runAdminAction(
-    db,
-    req,
-    { action: "unsuspend", targetType: "market", targetId: id },
-    async () => {
-      const status = await getMarketStatus(db, BigInt(id));
-      if (!status) return { ok: false, status: 404, error: "unknown market" };
-      if (!canUnsuspend(status))
-        return { ok: false, status: 409, error: `cannot unsuspend a market in status "${status}"` };
-      const r = await onChain(db, id, "unsuspend");
-      if (r.ok) await setMarketStatus(db, BigInt(id), "open");
-      return r;
-    },
-  );
-}
+export const POST = protect(
+  "admin",
+  async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const { id } = await params;
+    const db = getDb();
+    return runAdminAction(
+      db,
+      req,
+      { action: "unsuspend", targetType: "market", targetId: id },
+      async () => {
+        const status = await getMarketStatus(db, BigInt(id));
+        if (!status) return { ok: false, status: 404, error: "unknown market" };
+        if (!canUnsuspend(status))
+          return {
+            ok: false,
+            status: 409,
+            error: `cannot unsuspend a market in status "${status}"`,
+          };
+        const r = await onChain(db, id, "unsuspend");
+        if (r.ok) await setMarketStatus(db, BigInt(id), "open");
+        return r;
+      },
+    );
+  },
+);
