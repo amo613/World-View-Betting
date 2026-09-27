@@ -36,20 +36,22 @@ export function Legend({
   const [open, setOpen] = useState(true);
   const shown = LAYERS.filter((l) => active.has(l.id) && !l.hidden);
   return (
+    // Capped below the status bar (40 px), above the corner's bottom offset and the
+    // view buttons: the header stays in view to fold it, the rows scroll.
     <section
       aria-label={t("legend.title")}
-      className="pointer-events-auto w-56 rounded-panel border border-hairline bg-surface font-data text-[11px] text-content-muted"
+      className="pointer-events-auto flex max-h-[calc(100dvh-8.5rem)] w-56 flex-col rounded-panel border border-hairline bg-surface font-data text-[11px] text-content-muted"
     >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between px-3 py-1.5 uppercase tracking-[0.08em]"
+        className="flex w-full shrink-0 items-center justify-between px-3 py-1.5 uppercase tracking-[0.08em]"
       >
         {t("legend.title")} {open ? <CaretDown size={12} /> : <CaretUp size={12} />}
       </button>
       {open && (
-        <div className="flex flex-col gap-1 border-t border-hairline px-3 py-2">
+        <div className="hud-scroll flex min-h-0 flex-col gap-1 overflow-y-auto border-t border-hairline px-3 py-2">
           {shown.map((l) => {
             const I = LAYER_ICONS[l.id];
             const n = counts[l.id];
