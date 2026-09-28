@@ -5,14 +5,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCatalog } from "@/features/radio/catalog";
 import { nearHere } from "@/features/radio/near";
 import { protect } from "@/features/protection/protect";
+import { numberParam } from "@/lib/params";
 
 const RADIO_NEAR_LIMIT_DEFAULT = 10;
 const RADIO_NEAR_RADIUS_KM_DEFAULT = 2_000;
 
 export const GET = protect("proxy_radio", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
-  const lat = Number(sp.get("lat"));
-  const lon = Number(sp.get("lon"));
+  const lat = numberParam(sp, "lat");
+  const lon = numberParam(sp, "lon");
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     return NextResponse.json({ error: "lat and lon are required" }, { status: 400 });
   }

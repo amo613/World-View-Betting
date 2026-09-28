@@ -10,6 +10,7 @@ import { countriesGeo } from "@/features/map/instability-data";
 import { isoOfName } from "@gev/domain/geo";
 import { getDb } from "@/lib/db";
 import { protect } from "@/features/protection/protect";
+import { numberParam } from "@/lib/params";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,9 @@ interface Row {
 export const GET = protect("public_read", async (req: NextRequest) => {
   const sp = req.nextUrl.searchParams;
   const countryParam = sp.get("country")?.trim() || null;
-  const lat = Number(sp.get("lat"));
-  const lon = Number(sp.get("lon"));
+  // Without lat and lon this is no point query (the News panel reads the latest).
+  const lat = numberParam(sp, "lat");
+  const lon = numberParam(sp, "lon");
   const radiusKm = Math.min(3_000, Number(sp.get("radiusKm") ?? "600"));
   const limit = Math.min(40, Math.max(1, Number(sp.get("limit") ?? "20")));
   const byPoint = !countryParam && Number.isFinite(lat) && Number.isFinite(lon);
