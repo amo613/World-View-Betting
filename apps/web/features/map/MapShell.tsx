@@ -46,7 +46,7 @@ import {
   symbolLayout,
 } from "./basemap";
 import { registerMapIcons } from "./icons";
-import { popupAnchor, resolveClick, type CountryHit } from "./click";
+import { cardMaxHeight, popupAnchor, resolveClick, type CountryHit } from "./click";
 import { cardFields } from "./card-fields";
 import { pinFeatures } from "./pins";
 import { nightPolygon } from "./terminator";
@@ -157,6 +157,8 @@ const INTERACTIVE_LAYER_IDS = LAYERS.filter((l) => l.archetype !== "choropleth")
 interface CardState {
   feature: ClickedFeature;
   linked: LinkableMarket[];
+  /** The room between the HUD bars on the card's side of its point (px). */
+  maxHeight: number;
 }
 
 /** The next `minutes` of a satellite's orbit from its element set, one point a minute. */
@@ -360,14 +362,19 @@ export function MapShell({
     const { markets: mk } = clickState.current;
     const fusion = resolveFusion(feature, mk);
     setTrackOn(false);
-    setCard({ feature, linked: fusion?.linkedMarkets ?? [] });
     popupRef.current?.remove();
     const canvas = map.getCanvas();
+    const anchor = popupAnchor(point, { width: canvas.clientWidth, height: canvas.clientHeight });
+    setCard({
+      feature,
+      linked: fusion?.linkedMarkets ?? [],
+      maxHeight: cardMaxHeight(point, anchor, canvas.clientHeight),
+    });
     const popup = new maplibregl.Popup({
       closeButton: false,
       closeOnClick: false,
       closeOnMove: false,
-      anchor: popupAnchor(point, { width: canvas.clientWidth, height: canvas.clientHeight }),
+      anchor,
       offset: 14,
       maxWidth: "none",
       className: "gev-card",
@@ -970,6 +977,7 @@ export function MapShell({
         createPortal(
           <MapCard
             feature={card.feature}
+            maxHeight={card.maxHeight}
             linkedMarkets={card.linked}
             trackOn={trackOn}
             onToggleTrack={setTrackOn}
@@ -1001,7 +1009,9 @@ export function MapShell({
           </button>
         </div>
       )}
-      {hover && <HoverTip hover={hover} />}
+      {hover && !(hover.kind === "feature" && card && sameFeature(hover.feature, card.feature)) && (
+        <HoverTip hover={hover} />
+      )}
       <div
         className="pointer-events-none absolute bottom-10 left-2 z-10 flex flex-col items-start gap-1.5 md:left-[var(--hud-left)]"
         style={{ ["--hud-left" as string]: `${leftInset + 16}px` }}
@@ -1069,6 +1079,10 @@ const tipAge = (ts: number) => {
 
 /** The hover tooltip: a feature's layer, age, name and first three fields, or a
  * market pin's question and chance. It never takes the pointer. */
+/** The same map feature (its layer and row key): its open card already says it all. */
+const sameFeature = (a: ClickedFeature, b: ClickedFeature) =>
+  a.layerId === b.layerId && a.meta?._key !== undefined && a.meta._key === b.meta?._key;
+
 function HoverTip({ hover }: { hover: Hover }) {
   const style = { left: hover.x + 14, top: hover.y + 14 };
   if (hover.kind === "pin")

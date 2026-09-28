@@ -40,3 +40,24 @@ export function popupAnchor(
   if (below) return nearLeft ? "top-left" : nearRight ? "top-right" : "top";
   return nearLeft ? "bottom-left" : nearRight ? "bottom-right" : "bottom";
 }
+
+/** What the HUD covers at the map's top (status bar) and bottom (reticle, attribution,
+ * ticker), and the popup's offset plus caret. */
+export const CARD_TOP_RESERVE = 44;
+export const CARD_BOTTOM_RESERVE = 104;
+const CARD_GAP = 24;
+/** A card is never squeezed below this; it scrolls inside instead. */
+export const CARD_MIN_HEIGHT = 220;
+
+/** The tallest the card may be so it stays between the HUD bars on its side of the
+ * point (the anchor puts it below or above); a longer card scrolls inside. */
+export function cardMaxHeight(
+  point: { y: number },
+  anchor: ReturnType<typeof popupAnchor>,
+  viewportHeight: number,
+): number {
+  const space = anchor.startsWith("top")
+    ? viewportHeight - CARD_BOTTOM_RESERVE - point.y
+    : point.y - CARD_TOP_RESERVE;
+  return Math.max(CARD_MIN_HEIGHT, Math.floor(space - CARD_GAP));
+}

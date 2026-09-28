@@ -27,6 +27,8 @@ import { OsintCard } from "@/features/osint/OsintCard";
 
 export interface MapCardProps {
   feature: ClickedFeature;
+  /** The room between the HUD bars (px); a taller card scrolls inside. */
+  maxHeight?: number;
   linkedMarkets: LinkableMarket[];
   trackOn: boolean;
   onToggleTrack: (on: boolean) => void;
@@ -59,6 +61,7 @@ const ago = (ts: number) => {
 
 export function MapCard({
   feature,
+  maxHeight,
   linkedMarkets,
   trackOn,
   onToggleTrack,
@@ -98,6 +101,16 @@ export function MapCard({
       : undefined;
   const observed =
     feature.observedAt ?? (typeof meta.observed_at === "number" ? meta.observed_at : null);
+
+  // The wheel scrolls a tall card, never zooms the map under it (MapLibre listens on
+  // its container, which the popup sits in, so a React handler would come too late).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const stop = (e: WheelEvent) => e.stopPropagation();
+    el.addEventListener("wheel", stop, { passive: true });
+    return () => el.removeEventListener("wheel", stop);
+  }, []);
 
   // Focus lands in the card (AC-15a); Escape closes.
   useEffect(() => {
@@ -160,14 +173,17 @@ export function MapCard({
       tabIndex={-1}
       role="dialog"
       aria-label={`${config?.label ?? feature.layerId}: ${feature.name}`}
-      className="flex w-[320px] max-w-[85vw] flex-col gap-2.5 rounded-panel border border-hairline bg-surface p-3 font-sans text-[12px] text-content shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(245,166,35,0.08)] outline-none"
+      style={maxHeight ? { maxHeight } : undefined}
+      className="flex w-[320px] max-w-[85vw] flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-panel border border-hairline bg-surface px-3 pb-3 font-sans text-[12px] text-content shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(245,166,35,0.08)] outline-none"
     >
-      {/* Title row: glyph, layer, name, source badge, close. */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 font-data text-[10px] uppercase tracking-[0.08em] text-content-faint">
+      {/* Header: glyph, layer, age, source badge and close on one line, the name on its
+          own line below. It stays in view while a tall card scrolls; a long source (the
+          full attribution also sits at the bottom of the map) truncates, never the name. */}
+      <div className="sticky top-0 z-10 -mx-3 flex flex-col gap-0.5 border-b border-hairline bg-surface px-3 pb-2 pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap font-data text-[10px] uppercase tracking-[0.08em] text-content-faint">
             <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
               style={{
                 background: config
                   ? `rgba(${config.color.slice(0, 3).join(",")},1)`
@@ -175,26 +191,30 @@ export function MapCard({
               }}
               aria-hidden
             />
-            {config?.label ?? feature.layerId}
-            {observed && <span className="text-content-faint">· {ago(observed)}</span>}
+            <span className="min-w-0 truncate">{config?.label ?? feature.layerId}</span>
+            {observed && <span className="shrink-0 text-content-faint">· {ago(observed)}</span>}
           </div>
-          <p
-            className="truncate text-[14px] font-semibold leading-snug text-content"
-            title={feature.name}
-          >
-            {feature.name}
-          </p>
+          <div className="flex min-w-0 max-w-[35%] shrink-0 items-center gap-1">
+            {source && (
+              <Badge kind="source" title={source} className="min-w-0">
+                <span className="min-w-0 truncate">{source}</span>
+              </Badge>
+            )}
+            <button
+              onClick={onClose}
+              aria-label="Close card"
+              className="shrink-0 rounded-control p-0.5 text-content-muted hover:bg-surface-raised hover:text-content"
+            >
+              <X size={14} />
+            </button>
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {source && <Badge kind="source">{source}</Badge>}
-          <button
-            onClick={onClose}
-            aria-label="Close card"
-            className="rounded-control p-0.5 text-content-muted hover:bg-surface-raised hover:text-content"
-          >
-            <X size={14} />
-          </button>
-        </div>
+        <p
+          className="line-clamp-2 text-[14px] font-semibold leading-snug text-content"
+          title={feature.name}
+        >
+          {feature.name}
+        </p>
       </div>
 
       {camera && <CameraView camera={camera} />}

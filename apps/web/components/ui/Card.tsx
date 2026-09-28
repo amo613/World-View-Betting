@@ -131,9 +131,14 @@ export function Section({
 export function Badge({
   kind = "plain",
   children,
+  className,
+  title,
 }: {
   kind?: "live" | "stale" | "source" | "plain" | "yes" | "no";
   children: ReactNode;
+  className?: string;
+  /** The full text on hover, for a badge that truncates. */
+  title?: string;
 }) {
   const styles: Record<string, string> = {
     live: "border-signal/50 text-signal",
@@ -145,9 +150,11 @@ export function Badge({
   };
   return (
     <span
+      title={title}
       className={cn(
         "inline-flex items-center gap-1 rounded-control border px-1.5 py-px font-data text-[10px] uppercase tracking-wider",
         styles[kind],
+        className,
       )}
     >
       {children}

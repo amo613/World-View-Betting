@@ -1,6 +1,7 @@
 // The OSINT event list filter (spec 0021 API surface), pure: the query of
 // /api/osint/events and its public twin, and the arguments of the MCP tool, checked
 // before any row is read. A bad value is a 400 (or an MCP invalid params error).
+import { parseCursor } from "@/lib/params";
 import {
   OSINT_CAMPS,
   OSINT_CATEGORIES,
@@ -71,12 +72,8 @@ export function parseEventFilter(input: Record<string, unknown>): Parsed<EventFi
     return { ok: false, error: `limit is a whole number from 1 to ${MAX_LIMIT}` };
   let before: EventFilter["before"] = null;
   if (!blank(input.before)) {
-    const m =
-      typeof input.before === "string"
-        ? /^(\d{1,12}(?:\.\d{1,6})?):(\d{1,20})$/.exec(input.before)
-        : null;
-    if (!m) return { ok: false, error: "before is <last post epoch>:<id>" };
-    before = { at: m[1]!, id: m[2]! };
+    before = typeof input.before === "string" ? parseCursor(input.before) : null;
+    if (!before) return { ok: false, error: "before is <last post epoch>:<id>" };
   }
   return {
     ok: true,

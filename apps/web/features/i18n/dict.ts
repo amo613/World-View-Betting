@@ -254,6 +254,8 @@ const DICT = {
   "news.tabNews": { en: "News", de: "Nachrichten" },
   "news.tabOsint": { en: "OSINT", de: "OSINT" },
   "news.empty": { en: "No recent headlines.", de: "Keine aktuellen Schlagzeilen." },
+  "news.more": { en: "More", de: "Mehr" },
+  "news.loading": { en: "Loading headlines…", de: "Lade Schlagzeilen…" },
   "osint.category": { en: "Category", de: "Kategorie" },
   "osint.camp": { en: "Camp", de: "Lager" },
   "osint.statusLabel": { en: "Status", de: "Status" },

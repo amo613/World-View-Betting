@@ -4,6 +4,7 @@
 // link is a secondary affordance, not the only way to see what happened.
 import { ArrowSquareOut } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { useT } from "@/features/i18n/useT";
 
 export interface NewsItem {
   headline: string;
@@ -72,19 +73,64 @@ export function NewsItems({
   );
 }
 
-/** Fetches `endpoint` (an /api/news query) and renders the headlines in-app. */
+/** Fetches `endpoint` (an /api/news query) and renders the headlines in-app; when the
+ * route returns `next` (the world feed), a button loads the next older page. */
 export function NewsList({ endpoint, empty }: { endpoint: string; empty?: string }) {
+  const { t } = useT();
   const [items, setItems] = useState<NewsItem[] | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const page = (before: string | null) => {
+    const url = new URL(endpoint, window.location.origin);
+    if (before) url.searchParams.set("before", before);
+    return fetch(`${url.pathname}${url.search}`, { cache: "no-store" }).then(
+      (r) => r.json() as Promise<{ items?: NewsItem[]; next?: string | null }>,
+    );
+  };
+
   useEffect(() => {
     let ok = true;
-    fetch(endpoint, { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ items?: NewsItem[] }>)
-      .then((j) => ok && setItems(j.items ?? []))
+    setItems(null);
+    page(null)
+      .then((j) => {
+        if (!ok) return;
+        setItems(j.items ?? []);
+        setNext(j.next ?? null);
+      })
       .catch(() => ok && setItems([]));
     return () => {
       ok = false;
     };
+    // Only a new endpoint starts the list again.
   }, [endpoint]);
-  if (items === null) return <p className="text-[12px] text-content-faint">Loading headlines…</p>;
-  return <NewsItems items={items} empty={empty} />;
+
+  const more = () => {
+    if (!next) return;
+    setLoadingMore(true);
+    page(next)
+      .then((j) => {
+        setItems((cur) => [...(cur ?? []), ...(j.items ?? [])]);
+        setNext(j.next ?? null);
+      })
+      .catch(() => setNext(null))
+      .finally(() => setLoadingMore(false));
+  };
+
+  if (items === null) return <p className="text-[12px] text-content-faint">{t("news.loading")}</p>;
+  return (
+    <div className="flex flex-col gap-2">
+      <NewsItems items={items} empty={empty} />
+      {next && (
+        <button
+          type="button"
+          onClick={more}
+          disabled={loadingMore}
+          className="self-center rounded-control border border-hairline px-3 py-1 font-data text-[12px] text-content-muted hover:bg-surface-raised hover:text-content disabled:opacity-50"
+        >
+          {loadingMore ? t("news.loading") : t("news.more")}
+        </button>
+      )}
+    </div>
+  );
 }

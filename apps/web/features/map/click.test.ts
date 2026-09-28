@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { popupAnchor, resolveClick } from "./click";
+import { CARD_MIN_HEIGHT, cardMaxHeight, popupAnchor, resolveClick } from "./click";
 import type { ClickedFeature } from "./fusion";
 
 const plane: ClickedFeature = {
@@ -45,5 +45,12 @@ describe("card anchor never covers its point (AC-15a)", () => {
   it("flips toward the inside near the side edges", () => {
     expect(popupAnchor({ x: 50, y: 100 }, vp)).toBe("top-left");
     expect(popupAnchor({ x: 950, y: 700 }, vp)).toBe("bottom-right");
+  });
+  it("stays between the HUD bars and scrolls when the space is short", () => {
+    // Below a point at y 449 of 900: 900 - 104 - 449 - 24.
+    expect(cardMaxHeight({ y: 449 }, "top", 900)).toBe(323);
+    // Above a point at y 700 of 800: 700 - 44 - 24.
+    expect(cardMaxHeight({ y: 700 }, "bottom-right", 800)).toBe(632);
+    expect(cardMaxHeight({ y: 60 }, "bottom", 800)).toBe(CARD_MIN_HEIGHT);
   });
 });
