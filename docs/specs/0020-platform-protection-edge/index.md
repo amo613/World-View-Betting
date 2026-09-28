@@ -1,7 +1,7 @@
 # 0020. Platform protection and the NGINX edge
 
 **Date**: 2026-09-26
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
