@@ -75,7 +75,8 @@ export async function myAddresses(probes = 24): Promise<string[]> {
     );
     seen = [...stdout.matchAll(line)].map((m) => m[1]!);
     return seen.length >= probes ? seen : null;
-  }, 60_000);
+    // Railway's log ingestion lags up to a minute or two after a flood of lines.
+  }, 150_000);
   const keys = new Set((all ?? seen).map((ip) => ipKey(ip)).filter((k): k is string => !!k));
   if (keys.size === 0) throw new Error(`the edge log shows none of the probes ${route}-*`);
   return [...keys];

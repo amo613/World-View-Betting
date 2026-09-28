@@ -229,8 +229,9 @@ export default defineRailway(() => {
     env: {
       PORT: "8080",
       EDGE_SECRET: preserve(),
-      EDGE_MODE: "observe",
-      MODSEC_RULE_ENGINE: "DetectionOnly",
+      // Spec 0020 task 24: both enforced after the observe window (2026-09-28).
+      EDGE_MODE: "enforce",
+      MODSEC_RULE_ENGINE: "On",
       WEB_UPSTREAM: "web.railway.internal:3000",
       ENGINE_UPSTREAM: "engine.railway.internal:8080",
     },
