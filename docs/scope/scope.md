@@ -32,7 +32,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 19 | Parimutuel pool markets (from spec 0018) | Slice 9 | in-progress |
 | 20 | Event markets and optimistic resolution (from spec 0017) | Slice 9 | in-progress |
 | 21 | Information and engagement wave (from spec 0019) | Slice 10 | in-progress |
-| 22 | Platform protection and the NGINX edge (from spec 0020) | Slice 11 | in-progress |
+| 22 | Platform protection and the NGINX edge (from spec 0020) | Slice 11 | done |
 | 23 | OSINT channel intelligence (from spec 0021) | Slice 12 | in-progress |
 
 ## Foundations
@@ -342,7 +342,7 @@ Spec [0019](../specs/0019-information-and-engagement-wave/index.md)
 
 ## Slice 11: Protection and the edge (from spec 0020)
 
-### 22. Platform protection and the NGINX edge · in-progress · GA · from spec 0020
+### 22. Platform protection and the NGINX edge · done · GA · from spec 0020
 One front door for the whole platform and our own protection instead of Arcjet: an NGINX edge with ModSecurity and the OWASP CRS as the only public entry, a shared Redis rate limiter per route class and per user (the map budget grows with the layer registry), strikes and bans with an admin Protection tab, the WebSocket limits and socket sign in spec 0012 asked for, and a cleaned up Railway setup. Everything starts in observe mode and switches to enforce only after a calibration with real heavy use. (basis: the engineer's request of 2026-09-26; the former Deferred item "Abuse protection (own)".)
 **Done when:** every AC of spec 0020 holds live on Railway, the load profile shows zero would block events for a heavy real session, each layer runs in enforce, and the engineer has clicked through.
 - [x] Design it (spec): spec 0020
@@ -351,7 +351,7 @@ One front door for the whole platform and our own protection instead of Arcjet: 
    - [x] Every route limited, shield and bans in observe: all classes and the map budget, Redis fallback, proxies, 429 client, CRS and own rules, forwarder, strikes, gate, full Protection tab (AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-14, AC-15, AC-16, AC-18, AC-19)
    - [x] Realtime and edge hardening: socket limits, socket tickets and owner channels, edge limits with dry run, micro cache, logs, two instance run (AC-3, AC-5, AC-6, AC-7, AC-20, AC-21, AC-26)
    - [x] Verification and calibration: corpora, load profile, calibration session, live acceptance (AC-8, AC-26, AC-27, AC-28) · live 2026-09-28: benign corpus 344/344 pass and attack corpus 43/43 blocked through the edge with the CRS on
-   - [x] Cut over, clean up, enforce: redirect and private engine, Railway file and orphan volumes, layer by layer to enforce (AC-1, AC-2, AC-5, AC-8, AC-9, AC-10, AC-17, AC-20, AC-22, AC-24, AC-28) · 2026-09-28: web limits, socket limits, edge (`EDGE_MODE=enforce`), bans and the CRS (`MODSEC_RULE_ENGINE=On`) enforced after ~20 h of observe data with no event from real use; `scripts/e2e-protection.ts --edge enforce --crs On` 24/24 PASS; two tab heavy use 0 x 403/429; the engineer's click through is open
+   - [x] Cut over, clean up, enforce: redirect and private engine, Railway file and orphan volumes, layer by layer to enforce (AC-1, AC-2, AC-5, AC-8, AC-9, AC-10, AC-17, AC-20, AC-22, AC-24, AC-28) · 2026-09-28: web limits, socket limits, edge (`EDGE_MODE=enforce`), bans and the CRS (`MODSEC_RULE_ENGINE=On`) enforced after ~20 h of observe data with no event from real use; `scripts/e2e-protection.ts --edge enforce --crs On` 24/24 PASS; two tab heavy use 0 x 403/429; accepted by the engineer 2026-09-28
 - [ ] Verify it: /check verify Platform protection and the NGINX edge
 - [ ] Test it: /test Platform protection and the NGINX edge
 - [ ] Review it (fresh model): /check review Platform protection and the NGINX edge
