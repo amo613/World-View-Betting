@@ -171,7 +171,7 @@ pub async fn run(db: Arc<Db>, every: Duration) {
         match pending(&db).await {
             Ok(list) => {
                 for h in &list {
-                    if let Err(e) = check(&db, h).await {
+                    if let Err(e) = super::unwind_safe(check(&db, h)).await {
                         tracing::warn!(evidence = h.id, error = %e, "hint check failed");
                     }
                 }

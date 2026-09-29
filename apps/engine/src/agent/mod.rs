@@ -167,7 +167,7 @@ async fn pass(
     let states = gateway.get_markets(&ids).await?;
     for (om, m) in markets.iter().zip(states) {
         let Some(m) = m else { continue }; // closed after it ended: the mirror has it
-        if let Err(e) = step_one(
+        if let Err(e) = unwind_safe(step_one(
             db,
             gateway,
             registry,
@@ -178,13 +178,36 @@ async fn pass(
             config.dispute_timeout_secs,
             om,
             m,
-        )
+        ))
         .await
         {
             tracing::warn!(market_id = om.market_id, error = %e, "agent: market pass failed");
         }
     }
     Ok(())
+}
+
+/// One market's step (or one hint's check) with a panic turned into an error. Both
+/// parse arbitrary web pages; a parser bug on one page then fails that item for this
+/// pass only, and the loop keeps running the finalize, expiry and void cranks every
+/// optimistic market depends on. A bare `tokio::spawn` loop would end on the panic,
+/// silently, while `/health` stays green.
+pub(crate) async fn unwind_safe<F>(work: F) -> anyhow::Result<()>
+where
+    F: std::future::Future<Output = anyhow::Result<()>>,
+{
+    use futures_util::FutureExt;
+    match std::panic::AssertUnwindSafe(work).catch_unwind().await {
+        Ok(result) => result,
+        Err(panic) => {
+            let msg = panic
+                .downcast_ref::<&str>()
+                .map(|s| s.to_string())
+                .or_else(|| panic.downcast_ref::<String>().cloned())
+                .unwrap_or_else(|| "unknown panic".into());
+            Err(anyhow::anyhow!("panicked: {msg}"))
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -557,5 +580,31 @@ mod tests {
             associated_token(&owner, &mint).to_string(),
             "5os4kc32895qa1smTDGsAVXRiisXRo4UJWauUePnas1u"
         );
+    }
+
+    #[tokio::test]
+    async fn a_panicking_step_is_an_error_and_the_next_step_still_runs() {
+        let mut results = Vec::new();
+        for i in 0..3 {
+            results.push(
+                unwind_safe(async move {
+                    match i {
+                        1 => panic!("boom {i}"),
+                        2 => anyhow::bail!("plain error"),
+                        _ => Ok(()),
+                    }
+                })
+                .await,
+            );
+        }
+        assert!(results[0].is_ok());
+        assert_eq!(
+            results[1].as_ref().unwrap_err().to_string(),
+            "panicked: boom 1"
+        );
+        assert_eq!(results[2].as_ref().unwrap_err().to_string(), "plain error");
+        // A static message panics with a &str payload.
+        let r = unwind_safe(async { panic!("static") }).await;
+        assert_eq!(r.unwrap_err().to_string(), "panicked: static");
     }
 }

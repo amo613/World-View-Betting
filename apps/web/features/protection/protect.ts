@@ -59,6 +59,15 @@ export function checksFor(rules: Rule[], ip: string, userId: string | null): Che
   return out;
 }
 
+/** The rules one request runs: its class, the route's extra rules, and for a request
+ * without a User-Agent the public API numbers on top (spec 0020: a request that fits
+ * two classes takes the stricter one). On top, never instead: replacing the class
+ * would let a client drop the header to trade 20 money calls per user for 60 per IP. */
+export function rulesFor(cls: ProtectionClass, extra: ExtraRule[], hasAgent: boolean): Rule[] {
+  const rules = [...classRules(cls, MAP_LAYER_COUNT), ...extra.map((x) => EXTRA_RULES[x])];
+  return hasAgent ? rules : [...rules, NO_AGENT_RULE];
+}
+
 const rateHeaders = (limit: number, d: Decision): Record<string, string> => ({
   "RateLimit-Limit": String(limit),
   "RateLimit-Remaining": String(d.remaining),
@@ -90,10 +99,11 @@ export function protect<R extends Request, C>(
     const isAdmin = !!viewer && !!adminWallet && viewerWallet(viewer)?.address === adminWallet;
     if (privateAddr || st.allowlisted || isAdmin) return handler(req, ctx);
 
-    const rules = req.headers.get("user-agent")
-      ? [...classRules(cls, MAP_LAYER_COUNT), ...(opts.extra ?? []).map((x) => EXTRA_RULES[x])]
-      : [NO_AGENT_RULE];
-    const checks = checksFor(rules, ip, userId);
+    const checks = checksFor(
+      rulesFor(cls, opts.extra ?? [], !!req.headers.get("user-agent")),
+      ip,
+      userId,
+    );
     let tightest: { limit: number; d: Decision } | null = null;
     for (const c of checks) {
       const d = await hit(c.key, c.limit, now);

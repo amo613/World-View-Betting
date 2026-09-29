@@ -1,7 +1,9 @@
 "use client";
 // Fetches dynamic layer data by viewport + zoom (spec 0005 AC-3, AC-6): one
 // debounced request per active dynamic layer whenever the bbox, zoom, or the set
-// of active layers changes. Every layer request is independent (spec 0016 AC-7):
+// of active layers changes, and on the refresh clock (every 30 s while the tab is
+// visible), since live layers move while the map stands still. Every layer
+// request is independent (spec 0016 AC-7):
 // each response updates its own entry as it arrives, so a slow or failed layer
 // never delays another's data, and a failed refresh keeps the previous data.
 // The choropleth (instability) has its own polygon shaped payload (MapShell).
@@ -10,6 +12,7 @@ import type { MapLayerResponse } from "./aggregation";
 import type { BBox } from "./query";
 import { LAYERS, type LayerId } from "./registry";
 import { EVENT_LAYERS } from "./timeline";
+import { LAYER_REFRESH_MS, refreshTicks } from "./refresh";
 import { backgroundFetch } from "@/features/protection/backoff";
 
 const DEBOUNCE_MS = 400;
@@ -36,6 +39,9 @@ export function useLiveLayerData(
   const layerIds = fetchableDynamicLayers(activeIds);
   const layerKey = layerIds.join(",");
   const bboxToken = bbox ? bboxKey(bbox) : null;
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => refreshTicks(() => setTick((t) => t + 1), LAYER_REFRESH_MS, document), []);
 
   useEffect(() => {
     if (!bbox || layerIds.length === 0) return;
@@ -62,7 +68,7 @@ export function useLiveLayerData(
       controller.abort();
     };
     // layerKey/bboxToken are the stable primitives layerIds/bbox reduce to.
-  }, [layerKey, bboxToken, zoom, sinceSecs]);
+  }, [layerKey, bboxToken, zoom, sinceSecs, tick]);
 
   return data;
 }

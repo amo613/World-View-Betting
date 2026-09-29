@@ -21,7 +21,7 @@ export const GET = protect("public_read", async (req: NextRequest) => {
     return NextResponse.json({ error: "sign in for a personalized feed" }, { status: 401 });
 
   try {
-    const candidates = await feedCandidatesForUser(db, user.id);
+    const candidates = await feedCandidatesForUser(db, user.walletPubkey);
     const rankedIds = rankForYou(
       candidates,
       FEED_WEIGHTS_V1,

@@ -9,10 +9,13 @@ export function MarketChat({
   marketId,
   connected,
   onConnect,
+  currentUserId,
 }: {
   marketId: string;
   connected: boolean;
   onConnect: () => void;
+  /** The signed in viewer's Privy id, so their own messages carry no report action. */
+  currentUserId: string | null;
 }) {
   const room = useChatRoom(marketId);
   return (
@@ -38,7 +41,11 @@ export function MarketChat({
             Loading messages…
           </p>
         ) : (
-          <MessageList messages={room.messages} onReport={room.report} currentUserId="me" />
+          <MessageList
+            messages={room.messages}
+            onReport={room.report}
+            currentUserId={currentUserId}
+          />
         )}
       </div>
       <div className="border-t border-hairline p-2">

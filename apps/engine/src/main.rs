@@ -58,7 +58,6 @@ use feeds::{
 use keeper::rules::HOLD_ADMIN;
 use keeper::{process_market, KeeperOutcome, KeeperParams};
 use realtime::bus::Bus;
-use realtime::{Channel, Update};
 
 /// The feed adapters the resolution oracle can bind markets to (spec 0006).
 fn build_registry() -> FeedRegistry {
@@ -169,15 +168,6 @@ fn force_void_timeout_ok(config: &chain::accounts::ConfigState, grace_secs: i64)
 
 fn now_ts() -> i64 {
     chrono::Utc::now().timestamp()
-}
-
-/// A market lifecycle update for the realtime bus (spec 0012).
-fn lifecycle(market_id: u64, seq: i64, payload: &str) -> Update {
-    Update {
-        channel: Channel::Lifecycle(market_id),
-        seq: seq.max(0) as u64,
-        payload: payload.to_string(),
-    }
 }
 
 #[tokio::main]
@@ -533,7 +523,6 @@ async fn run(cfg: EngineConfig) {
                 db.clone(),
                 gateway.clone(),
                 registry.clone(),
-                bus.clone(),
             ));
             // An event count that reached its threshold stops trading at once (spec 0008 AC-5).
             tokio::spawn(keeper::early::run(
@@ -808,7 +797,6 @@ async fn keeper_loop(
     db: Arc<Db>,
     gateway: Arc<RpcGateway>,
     registry: Arc<FeedRegistry>,
-    bus: Bus,
 ) {
     let key = oracle_key(&cfg);
     // The program's own limits bound what the keeper may still submit.
@@ -835,7 +823,7 @@ async fn keeper_loop(
         "keeper loop started"
     );
     loop {
-        if let Err(e) = tick(&db, &gateway, &registry, &key, &params, &bus).await {
+        if let Err(e) = tick(&db, &gateway, &registry, &key, &params).await {
             tracing::error!(error = %e, "keeper tick failed");
         }
         tokio::time::sleep(interval).await;
@@ -852,7 +840,6 @@ async fn tick(
     registry: &FeedRegistry,
     key: &SigningKey,
     params: &KeeperParams,
-    bus: &Bus,
 ) -> anyhow::Result<()> {
     let due = db.due_markets().await?;
     if due.is_empty() {
@@ -863,7 +850,7 @@ async fn tick(
     // hold back a price market due at the same moment.
     futures_util::stream::iter(due)
         .for_each_concurrent(KEEPER_CONCURRENCY, |d| async move {
-            if let Err(e) = keep_one(db, gateway, registry, key, params, bus, &d).await {
+            if let Err(e) = keep_one(db, gateway, registry, key, params, &d).await {
                 tracing::error!(market_id = d.market_id, error = %e, "keeper: market pass failed");
             }
         })
@@ -881,7 +868,6 @@ async fn keep_one(
     registry: &FeedRegistry,
     key: &SigningKey,
     params: &KeeperParams,
-    bus: &Bus,
     d: &db::DueMarket,
 ) -> anyhow::Result<()> {
     let market = match gateway.get_market(d.market_id).await {
@@ -892,7 +878,7 @@ async fn keep_one(
         }
     };
     if is_final(market.status) {
-        return mirror_final(db, bus, d, &market, None).await;
+        return mirror_final(db, d, &market, None).await;
     }
     let now = now_ts();
     let outcome = match &d.binding {
@@ -914,7 +900,7 @@ async fn keep_one(
     let retry = match outcome {
         Ok(KeeperOutcome::Resolved { sig, .. } | KeeperOutcome::Voided { sig, .. }) => {
             match await_final(gateway, d.market_id).await {
-                Some(m) => return mirror_final(db, bus, d, &m, Some(&sig)).await,
+                Some(m) => return mirror_final(db, d, &m, Some(&sig)).await,
                 None => {
                     tracing::warn!(
                         market_id = d.market_id,
@@ -983,11 +969,13 @@ fn settlement_of(m: &MarketState) -> indexer::store::SettlementUpdate {
 }
 
 /// Mirror a market the chain shows final: the attempt, the resolutions row with the
-/// attested value and the signature, the markets row at the chain's finalize time,
-/// and the lifecycle event.
+/// attested value and the signature, and the markets row at the chain's finalize
+/// time. The lifecycle event comes from the indexer, which sees the same resolve or
+/// void on chain and stamps it with its slot like every other chain event; a second
+/// publish from here, stamped in unix seconds, outranked every later slot and made
+/// the web drop the market's following lifecycle frames.
 async fn mirror_final(
     db: &Db,
-    bus: &Bus,
     d: &db::DueMarket,
     m: &MarketState,
     sig: Option<&str>,
@@ -1020,12 +1008,6 @@ async fn mirror_final(
             at,
         )
         .await?;
-        let payload = format!(
-            "{{\"event\":\"resolved\",\"outcome\":{}}}",
-            m.winning_outcome
-        );
-        bus.publish(lifecycle(d.market_id, m.finalized_ts, &payload))
-            .await;
         tracing::info!(
             market_id = d.market_id,
             outcome = m.winning_outcome,
@@ -1040,9 +1022,6 @@ async fn mirror_final(
             .await?;
         indexer::store::set_market_final(db, d.db_id, "voided", None, &settlement_of(m), at)
             .await?;
-        let payload = format!("{{\"event\":\"voided\",\"reason\":{}}}", m.void_reason);
-        bus.publish(lifecycle(d.market_id, m.finalized_ts, &payload))
-            .await;
         tracing::info!(market_id = d.market_id, reason, "voided");
     }
     Ok(())

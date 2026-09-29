@@ -24,6 +24,14 @@ pub const MARKET_ACCOUNT_DISC: [u8; 8] = [219, 190, 213, 55, 0, 227, 198, 154];
 /// Market.status: after the 8 byte discriminator and the u64 market_id.
 const MARKET_STATUS_OFFSET: usize = 16;
 
+/// One JSON-RPC request's whole budget. Without a limit a hung RPC answer blocks the
+/// keeper, the publisher and the indexer that await it, for good. The largest reads
+/// (getProgramAccounts over every market, getMultipleAccounts in chunks of 100)
+/// answer in a few seconds; a failed call is retried on the loop's next pass.
+const RPC_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+/// Reaching the RPC host at all.
+const RPC_CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
 #[derive(Debug, thiserror::Error)]
 pub enum GatewayError {
     #[error("rpc error: {0}")]
@@ -191,7 +199,11 @@ impl RpcGateway {
             write_url,
             keeper,
             signing,
-            http: reqwest::Client::new(),
+            http: reqwest::Client::builder()
+                .timeout(RPC_TIMEOUT)
+                .connect_timeout(RPC_CONNECT_TIMEOUT)
+                .build()
+                .map_err(|e| GatewayError::Rpc(e.to_string()))?,
             backlog: std::sync::OnceLock::new(),
         })
     }
@@ -682,5 +694,39 @@ mod rpc_tests {
     #[test]
     fn rejects_a_wrong_length_key() {
         assert!(RpcGateway::new("http://r".into(), "http://w".into(), &[0u8; 10]).is_err());
+    }
+
+    /// An RPC host that accepts the connection and never answers: the call must end
+    /// with an error at the request timeout, not hang the loop that awaits it.
+    #[tokio::test(start_paused = true)]
+    async fn a_silent_rpc_host_times_out_instead_of_hanging() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            let mut held = Vec::new();
+            while let Ok((sock, _)) = listener.accept().await {
+                held.push(sock); // read nothing, answer nothing
+            }
+        });
+        let mut secret = [0u8; 64];
+        let seed = [9u8; 32];
+        secret[..32].copy_from_slice(&seed);
+        secret[32..].copy_from_slice(
+            &ed25519_dalek::SigningKey::from_bytes(&seed)
+                .verifying_key()
+                .to_bytes(),
+        );
+        let gw = RpcGateway::new(url.clone(), url, &secret).unwrap();
+        let started = tokio::time::Instant::now();
+        // The outer limit turns a missing client timeout into a failure, not a hang.
+        let res = tokio::time::timeout(RPC_TIMEOUT * 2, gw.get_config())
+            .await
+            .expect("the RPC call hung past twice its timeout");
+        assert!(res.is_err(), "a silent host must fail the call");
+        assert!(
+            started.elapsed() <= RPC_TIMEOUT + std::time::Duration::from_secs(1),
+            "ended after {:?}",
+            started.elapsed()
+        );
     }
 }

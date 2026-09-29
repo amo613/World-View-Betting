@@ -9,3 +9,5 @@ docs
 .agents
 .claude
 skills-lock.json
+# Written byte for byte by crates/pool/tests/vectors.rs, which compares the file as text.
+tests/vectors

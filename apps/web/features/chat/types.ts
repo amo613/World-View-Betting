@@ -79,3 +79,9 @@ export function displayName(user: { walletPubkey: string; handle: string | null 
     ? user.handle
     : shortenWallet(user.walletPubkey);
 }
+
+/** Whether the signed in viewer wrote this message (their own carries no report
+ * action). Both ids are the Privy user id: `chat_messages.user_id` and `/api/me`. */
+export function isOwnMessage(message: ChatMessageView, viewerId: string | null): boolean {
+  return viewerId !== null && message.author.userId === viewerId;
+}

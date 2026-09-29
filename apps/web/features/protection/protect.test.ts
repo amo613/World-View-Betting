@@ -21,7 +21,7 @@ vi.mock("@/lib/auth", () => ({
   viewerWallet: (v: { wallets: { address: string }[] }) => v.wallets[0] ?? null,
 }));
 
-const { protect, checksFor } = await import("./protect");
+const { protect, checksFor, rulesFor } = await import("./protect");
 
 let n = 0;
 const req = (ua: string | null = "vitest", ip?: string) => {
@@ -107,6 +107,29 @@ describe("protect() (spec 0020)", () => {
     // With a user agent the map budget applies.
     for (let i = 0; i < 100; i++)
       expect((await map(req("vitest", "203.0.113.71"), {})).status).toBe(200);
+  });
+
+  it("adds the public API numbers to a request without a user agent, never swaps its class", () => {
+    const names = (hasAgent: boolean) =>
+      rulesFor("social", ["chat_post"], hasAgent).map((r) => r.name);
+    expect(names(true)).toEqual(["social", "chat_post"]);
+    expect(names(false)).toEqual(["social", "chat_post", "no_agent"]);
+  });
+
+  it("keeps the money and chat limits for a signed in user who drops the user agent", async () => {
+    state.webMode = "enforce";
+    state.viewer = { userId: "did:privy:noagent", wallets: [] };
+    const money = protect("money", ok);
+    for (let i = 0; i < 20; i++)
+      expect((await money(req(null, "203.0.113.72"), {})).status).toBe(200);
+    // The 21st: the money class's 20 per user holds; the no agent rule alone allowed 60.
+    expect((await money(req(null, "203.0.113.72"), {})).status).toBe(429);
+
+    state.viewer = { userId: "did:privy:noagent-chat", wallets: [] };
+    const post = protect("social", ok, { extra: ["chat_post"] });
+    for (let i = 0; i < 10; i++)
+      expect((await post(req(null, "203.0.113.73"), {})).status).toBe(200);
+    expect((await post(req(null, "203.0.113.73"), {})).status).toBe(429);
   });
 
   it("adds the chat rule on top of the class", async () => {

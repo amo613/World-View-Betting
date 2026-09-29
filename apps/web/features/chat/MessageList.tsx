@@ -3,7 +3,7 @@ import { Flag } from "@phosphor-icons/react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/cn";
 import { redactMessage } from "./tombstone";
-import type { ChatMessageView } from "./types";
+import { isOwnMessage, type ChatMessageView } from "./types";
 
 const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
@@ -17,7 +17,8 @@ export function MessageList({
   onReport,
 }: {
   messages: ChatMessageView[];
-  currentUserId?: string | null;
+  /** The signed in viewer's Privy id (null when signed out). */
+  currentUserId: string | null;
   onReport: (messageId: string) => void;
 }) {
   if (messages.length === 0) {
@@ -32,7 +33,7 @@ export function MessageList({
     <ul className="flex flex-col gap-2 overflow-y-auto">
       {messages.map((raw) => {
         const message = redactMessage(raw);
-        const isMine = currentUserId != null && message.author.userId === currentUserId;
+        const isMine = isOwnMessage(message, currentUserId);
         return (
           <li
             key={message.id}

@@ -49,8 +49,10 @@ const MONTHS: [&str; 12] = [
 /// written one (`September 22, 2026`, `Sept. 22, 2026`, `22 September 2026`).
 fn date_in(s: &str) -> Option<NaiveDate> {
     let t = s.trim();
-    if t.len() >= 10 {
-        if let Ok(d) = NaiveDate::parse_from_str(&t[..10], "%Y-%m-%d") {
+    // `get`, not `&t[..10]`: page text is any language, and byte 10 can sit inside a
+    // character ("23 сентября 2026"), where slicing panics and ends the agent loop.
+    if let Some(head) = t.get(..10) {
+        if let Ok(d) = NaiveDate::parse_from_str(head, "%Y-%m-%d") {
             return Some(d);
         }
     }
@@ -246,6 +248,28 @@ mod tests {
         assert_eq!(
             event_date(meta, &url("https://x.com/a"), "", ""),
             NaiveDate::from_ymd_opt(2026, 9, 21)
+        );
+    }
+
+    #[test]
+    fn a_date_in_another_script_is_no_date_and_never_a_panic() {
+        // Byte 10 of each falls inside a multi byte character.
+        for s in [
+            "23 сентября 2026",
+            "2026年9月22日 星期二",
+            "٢٠٢٦-٠٩-٢٢ مساء",
+        ] {
+            assert_eq!(date_in(s), None, "{s}");
+        }
+        let meta = r#"<meta property="article:published_time" content="23 сентября 2026">"#;
+        assert_eq!(
+            event_date(meta, &url("https://x.com/2026/09/22/a"), "", ""),
+            NaiveDate::from_ymd_opt(2026, 9, 22),
+            "falls through to the URL date"
+        );
+        assert_eq!(
+            date_in("2026-09-22T10:00:00Z"),
+            NaiveDate::from_ymd_opt(2026, 9, 22)
         );
     }
 }

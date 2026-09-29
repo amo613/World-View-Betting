@@ -16,10 +16,12 @@ import { backgroundFetch } from "@/features/protection/backoff";
 interface ChatPanelProps {
   connected: boolean;
   onConnect: () => void;
+  /** The signed in viewer's Privy id, so their own messages carry no report action. */
+  currentUserId: string | null;
   onSelectMarket?: (marketId: string) => void;
 }
 
-export function ChatPanel({ connected, onConnect, onSelectMarket }: ChatPanelProps) {
+export function ChatPanel({ connected, onConnect, currentUserId, onSelectMarket }: ChatPanelProps) {
   const room = useChatRoom("global");
   const [forYou, setForYou] = useState<ForYouItem[]>([]);
   const [ticker, setTicker] = useState<TickerItem[]>([]);
@@ -51,7 +53,11 @@ export function ChatPanel({ connected, onConnect, onSelectMarket }: ChatPanelPro
             </div>
           ) : (
             <div className="max-h-96 min-h-24 overflow-y-auto">
-              <MessageList messages={room.messages} onReport={room.report} currentUserId="me" />
+              <MessageList
+                messages={room.messages}
+                onReport={room.report}
+                currentUserId={currentUserId}
+              />
             </div>
           )}
           <Composer

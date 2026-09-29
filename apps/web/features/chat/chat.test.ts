@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toFeedCandidates } from "./db";
 import { canPostMessage, containsDeniedWord } from "./guard";
 import {
   DEFAULT_RANK_LIMITS,
@@ -9,7 +10,7 @@ import {
 } from "./ranking";
 import { redactMessage, TOMBSTONE_BODY } from "./tombstone";
 import type { ChatMessageView } from "./types";
-import { displayName, shortenWallet } from "./types";
+import { displayName, isOwnMessage, shortenWallet } from "./types";
 
 describe("send-time guard (AC-9)", () => {
   it("rejects a banned user before anything else", () => {
@@ -165,5 +166,62 @@ describe("for-you ranker (AC-8)", () => {
     ];
     const ranked = rankForYou(coldStart, FEED_WEIGHTS_V1, now, DEFAULT_RANK_LIMITS);
     expect(ranked.length).toBeGreaterThan(0);
+  });
+});
+
+describe("for-you candidates from rows (AC-8)", () => {
+  const row = (id: bigint, chainId: string | null, question: string | null = "Q?") => ({
+    id,
+    chainId,
+    question,
+    category: "quakes",
+    createdAt: new Date("2026-09-29T10:00:00Z"),
+    volume: "1500",
+  });
+
+  it("links every item by the on chain id the UI opens, not the mirror row id", () => {
+    const [c] = toFeedCandidates([row(12n, "4503599627370508")], new Set());
+    expect(c).toMatchObject({
+      id: "market:4503599627370508",
+      marketId: "4503599627370508",
+      source: "trending",
+      affinity: 0,
+      impact: 1500,
+      createdAt: 1_790_676_000,
+    });
+  });
+
+  it("marks held or traded markets by their row id and names untitled ones by chain id", () => {
+    const out = toFeedCandidates(
+      [row(12n, "4503599627370508"), row(13n, "4503599627370509", null)],
+      new Set(["13"]),
+    );
+    expect(out.map((c) => [c.marketId, c.source, c.affinity])).toEqual([
+      ["4503599627370508", "trending", 0],
+      ["4503599627370509", "held", 1],
+    ]);
+    expect(out[1]?.title).toBe("Market #4503599627370509");
+  });
+
+  it("leaves out a market not opened on chain yet", () => {
+    expect(toFeedCandidates([row(14n, null)], new Set(["14"]))).toEqual([]);
+  });
+});
+
+describe("own messages (AC-11)", () => {
+  const msg = (userId: string): ChatMessageView => ({
+    id: "1",
+    roomId: "1",
+    author: { userId, displayName: "x" },
+    body: "hi",
+    createdAt: "2026-09-29T10:00:00Z",
+    isDeleted: false,
+  });
+
+  it("matches the signed in viewer's Privy id and nothing else", () => {
+    expect(isOwnMessage(msg("did:privy:me"), "did:privy:me")).toBe(true);
+    expect(isOwnMessage(msg("did:privy:other"), "did:privy:me")).toBe(false);
+    // Signed out: nobody's message is "mine" (the old literal "me" matched nobody either).
+    expect(isOwnMessage(msg("did:privy:me"), null)).toBe(false);
   });
 });

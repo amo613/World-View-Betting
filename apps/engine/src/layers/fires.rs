@@ -61,13 +61,16 @@ pub fn parse_csv(text: &str, now: i64) -> Result<Vec<MapEvent>, LayerError> {
             .and_then(|i| c.get(i))
             .map(|t| format!("{:0>4}", t))
             .unwrap_or_else(|| "0000".into());
-        let observed_at = chrono::NaiveDateTime::parse_from_str(
-            &format!("{date} {}:{}", &hhmm[..2], &hhmm[2..]),
-            "%Y-%m-%d %H:%M",
-        )
-        .ok()
-        .map(|t| t.and_utc().timestamp())
-        .unwrap_or(now);
+        // A garbled time is a corrupt row: skip it. Slicing non ASCII text at byte 2
+        // could split a character and panic, which would end the fires job for good.
+        let Some((hh, mm)) = hhmm.is_ascii().then(|| hhmm.split_at(2)) else {
+            continue;
+        };
+        let observed_at =
+            chrono::NaiveDateTime::parse_from_str(&format!("{date} {hh}:{mm}"), "%Y-%m-%d %H:%M")
+                .ok()
+                .map(|t| t.and_utc().timestamp())
+                .unwrap_or(now);
         if now - observed_at > WINDOW_SECS {
             continue;
         }
@@ -87,7 +90,7 @@ pub fn parse_csv(text: &str, now: i64) -> Result<Vec<MapEvent>, LayerError> {
                 "confidence": i_conf.and_then(|i| c.get(i)).and_then(|s| confidence_score(s)),
                 "frp_mw": frp,
                 "satellite": satellite,
-                "acq_time": format!("{date}T{}:{}:00Z", &hhmm[..2], &hhmm[2..]),
+                "acq_time": format!("{date}T{hh}:{mm}:00Z"),
                 "source": "NASA FIRMS (VIIRS)",
             }),
         });
@@ -175,6 +178,17 @@ mod tests {
         assert_eq!(f.props["satellite"], "N20");
         assert_eq!(f.props["acq_time"], "2026-09-22T01:30:00Z");
         assert_eq!(f.observed_at, 1_790_040_600);
+    }
+
+    #[test]
+    fn a_row_with_a_garbled_time_is_skipped_not_a_panic() {
+        // Full width digits: three bytes each, so byte 2 sits inside the first one.
+        let csv = "latitude,longitude,acq_date,acq_time,satellite\n\
+            40.4,-104.8,2026-09-22,\u{ff11}\u{ff13}\u{ff10},N20\n\
+            40.5,-104.9,2026-09-22,130,N20\n";
+        let out = parse_csv(csv, 1_790_080_000).unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].props["acq_time"], "2026-09-22T01:30:00Z");
     }
 
     #[test]

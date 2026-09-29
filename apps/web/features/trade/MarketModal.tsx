@@ -65,6 +65,7 @@ export function MarketModal({
   fees,
   connected,
   onConnect,
+  currentUserId,
   onTrade,
   onClaim,
   onDispute,
@@ -78,6 +79,8 @@ export function MarketModal({
   fees: FeeRates;
   connected: boolean;
   onConnect: () => void;
+  /** The signed in viewer's Privy id (the market chat's own messages). */
+  currentUserId: string | null;
   onTrade: (intent: TradeIntent) => Promise<void>;
   onClaim: (marketId: string) => void;
   onDispute: (marketId: string, reason: string) => Promise<void>;
@@ -348,7 +351,12 @@ export function MarketModal({
                 exit={exit}
               />
             </section>
-            <MarketChat marketId={market.marketId} connected={connected} onConnect={onConnect} />
+            <MarketChat
+              marketId={market.marketId}
+              connected={connected}
+              onConnect={onConnect}
+              currentUserId={currentUserId}
+            />
           </aside>
         </div>
       </div>

@@ -11,7 +11,7 @@ config({ path: ".env.local" });
 
 export interface CorpusItem {
   name: string;
-  method: "GET" | "POST" | "DELETE";
+  method: "GET" | "POST" | "DELETE" | "PATCH";
   path: string;
   body?: unknown;
 }
@@ -120,6 +120,12 @@ function handWritten(): CorpusItem[] {
       },
     },
     { name: "delete a watch area", method: "DELETE", path: "/api/areas/17" },
+    {
+      name: "pause an OSINT channel (admin)",
+      method: "PATCH",
+      path: "/api/admin/osint/channels/12",
+      body: { reason: "Posts only reposts since Monday", confirm: true, status: "paused" },
+    },
     {
       name: "delete the push subscription",
       method: "DELETE",

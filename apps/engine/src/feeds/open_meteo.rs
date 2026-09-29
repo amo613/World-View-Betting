@@ -18,13 +18,15 @@ impl OpenMeteoAdapter {
     pub fn new() -> Self {
         Self {
             base_url: DEFAULT_BASE.into(),
-            client: reqwest::Client::new(),
+            // The shared client: the real user agent and a 30 s limit (a resolution
+            // awaits this reading; a bare client would wait forever on a hung answer).
+            client: crate::layers::http(),
         }
     }
     pub fn with_base(base_url: impl Into<String>) -> Self {
         Self {
             base_url: base_url.into(),
-            client: reqwest::Client::new(),
+            client: crate::layers::http(),
         }
     }
 }

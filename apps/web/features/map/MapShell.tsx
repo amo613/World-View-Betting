@@ -74,6 +74,7 @@ import {
   type TimeWindow,
 } from "./timeline";
 import { useLiveLayerData } from "./useLiveLayerData";
+import { INSTABILITY_REFRESH_MS, refreshTicks } from "./refresh";
 import {
   flyToDurationMs,
   globeZoomForHeight,
@@ -885,8 +886,22 @@ export function MapShell({
   }, [active, setData, loaded]);
 
   // Instability choropleth (spec 0005 AC-7): its own polygon-shaped endpoint,
-  // fetched when the layer turns on (kept fresh by the server's 15-min cache).
+  // fetched when the layer turns on and again every 15 minutes while it stays on
+  // (the engine rebuilds the index on that cadence).
   const choroLoadedRef = useRef(false);
+  const [choroTick, setChoroTick] = useState(0);
+  const instabilityOn = active.has("instability");
+  useEffect(() => {
+    if (!instabilityOn) return;
+    return refreshTicks(
+      () => {
+        choroLoadedRef.current = false;
+        setChoroTick((t) => t + 1);
+      },
+      INSTABILITY_REFRESH_MS,
+      document,
+    );
+  }, [instabilityOn]);
   useEffect(() => {
     if (!mapRef.current || !loadedRef.current) return;
     if (!active.has("instability") || choroLoadedRef.current) return;
@@ -899,7 +914,7 @@ export function MapShell({
       .catch(() => {
         choroLoadedRef.current = false;
       });
-  }, [active, setData, loaded]);
+  }, [active, setData, loaded, choroTick]);
 
   // Static layers: fetch the bundled GeoJSON once when the layer first turns on.
   useEffect(() => {

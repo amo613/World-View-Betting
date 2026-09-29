@@ -26,6 +26,8 @@ impl GdeltAdapter {
             timespan: "1d".to_string(),
             client: reqwest::Client::builder()
                 .user_agent("gods-eye-view/0.1 (+https://github.com)")
+                // A resolution awaits this reading: never without a limit.
+                .timeout(std::time::Duration::from_secs(30))
                 .build()
                 .expect("build reqwest client"),
         }

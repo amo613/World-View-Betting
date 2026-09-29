@@ -16,7 +16,7 @@ Tracer Bullet: prove the whole pipe with one thin real thread through every laye
 ## Commands
 
 - Install `npm install`; web dev `npm run web` (port 3003); lint `npm run lint`; typecheck `npm run typecheck`.
-- Tests: `npm test` (TypeScript), `cargo test -p engine` and `cargo clippy -p engine -- -D warnings` (Rust), `npm run program:build` then `npm run test:program` (LiteSVM).
+- Tests: `npm test` (TypeScript), `cargo test -p engine -p pool -p shared -p market` and `cargo clippy -p engine -- -D warnings` (Rust; `pool` holds the byte exact vector test), `npm run program:build` then `npm run test:program` (LiteSVM), `npm run test:edge` (the edge in Docker Compose).
 - Engine: `cargo build -p engine --release && ./target/release/engine` from the repo root (reads `.env.local`; `OPENROUTER_API_KEY`, `AGENT_MODEL`, `SEARXNG_URL` and `CONGRESS_GOV_API_KEY` are required). One shot: `engine probe` (every event source once, spec 0017 Part 1), `engine factory-events`, `engine factory`.
 - Prod web: `NEXT_DIST_DIR=.next-prod npm run -w @gev/web build`, then `cd apps/web && NEXT_DIST_DIR=.next-prod npx next start -p 3004`.
 - Database: Railway only. `npm run migrate -- drizzle/<file>.sql` applies a hand written migration; `npx tsx scripts/db-query.ts "<select>"` reads.

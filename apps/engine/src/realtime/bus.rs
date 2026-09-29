@@ -36,6 +36,11 @@ redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[3])
 return 1
 "#;
 
+/// The Redis topics every instance listens on: one per channel family of
+/// `Channel::key`. A publish into Redis reaches sockets only through these, so a
+/// family missing here is silently never delivered (the inbox once was).
+const TOPIC_PATTERNS: [&str; 4] = ["market:*", "room:*", "user:*", "inbox:*"];
+
 #[derive(Clone)]
 pub struct Bus {
     tx: broadcast::Sender<Update>,
@@ -103,7 +108,7 @@ impl Bus {
                     )))
                 }) {
                     Ok(mut pubsub) => {
-                        for pattern in ["market:*", "room:*", "user:*"] {
+                        for pattern in TOPIC_PATTERNS {
                             let _ = pubsub.psubscribe(pattern).await;
                         }
                         let mut stream = pubsub.on_message();
@@ -300,6 +305,47 @@ impl Bus {
 mod tests {
     use super::*;
     use crate::realtime::Channel;
+
+    /// One channel of every kind. The match fails to compile when a kind is added,
+    /// so the new kind gets an example here and the pattern check below covers it.
+    fn one_of_each_kind() -> Vec<Channel> {
+        let all = vec![
+            Channel::MarketOdds(7),
+            Channel::ViewerCount(7),
+            Channel::Presence("global".into()),
+            Channel::Trades(7),
+            Channel::Chat("global".into()),
+            Channel::Lifecycle(7),
+            Channel::UserPortfolio("Wallet111".into()),
+            Channel::Inbox("did:privy:abc".into()),
+        ];
+        for c in &all {
+            match c {
+                Channel::MarketOdds(_)
+                | Channel::ViewerCount(_)
+                | Channel::Presence(_)
+                | Channel::Trades(_)
+                | Channel::Chat(_)
+                | Channel::Lifecycle(_)
+                | Channel::UserPortfolio(_)
+                | Channel::Inbox(_) => {}
+            }
+        }
+        all
+    }
+
+    #[test]
+    fn every_channel_kind_is_on_a_subscribed_redis_topic() {
+        for c in one_of_each_kind() {
+            let key = c.key();
+            assert!(
+                TOPIC_PATTERNS
+                    .iter()
+                    .any(|p| key.starts_with(p.trim_end_matches('*'))),
+                "{key} is published into Redis but no instance subscribes to it"
+            );
+        }
+    }
 
     #[tokio::test]
     async fn an_in_process_bus_keeps_the_latest_state_per_channel_and_ignores_older_versions() {

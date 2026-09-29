@@ -117,6 +117,10 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   const [radioAt, setRadioAt] = useState<{ lat: number; lon: number; label: string } | null>(null);
   const [markets, setMarkets] = useState<MarketView[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  // The signed in viewer's Privy id (chat: their own messages carry no report
+  // action). The server knows it from the cookies; /api/me confirms it below, also
+  // after a sign in that did not reload the page (the OAuth return).
+  const [viewerId, setViewerId] = useState<string | null>(server.userId);
   const [notice, setNotice] = useState<{ msg: string; sig?: string } | null>(null);
   const [tradeNonce, setTradeNonce] = useState(0);
   const [eventOpen, setEventOpen] = useState(false);
@@ -268,13 +272,16 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
   useEffect(() => {
     if (!authenticated) {
       setIsAdmin(false);
+      setViewerId(null);
       return;
     }
     let ok = true;
     backgroundFetch("/api/me", { cache: "no-store" })
       .then((r) => r.json())
-      .then((j: { isAdmin?: boolean }) => {
-        if (ok) setIsAdmin(!!j.isAdmin);
+      .then((j: { isAdmin?: boolean; userId?: string | null }) => {
+        if (!ok) return;
+        setIsAdmin(!!j.isAdmin);
+        setViewerId(j.userId ?? null);
       })
       .catch(() => {
         if (ok) setIsAdmin(false);
@@ -727,7 +734,14 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
     if (section === "chat")
       return {
         title: t("nav.chat"),
-        body: <ChatPanel connected={authenticated} onConnect={login} onSelectMarket={openMarket} />,
+        body: (
+          <ChatPanel
+            connected={authenticated}
+            onConnect={login}
+            currentUserId={viewerId}
+            onSelectMarket={openMarket}
+          />
+        ),
         close,
       };
     if (section === "account")
@@ -980,6 +994,7 @@ export function Home({ server, fees }: { server: ServerViewer; fees: FeeRates })
           fees={fees}
           connected={authenticated}
           onConnect={login}
+          currentUserId={viewerId}
           onTrade={onTrade}
           onClaim={onClaim}
           onDispute={onDispute}
